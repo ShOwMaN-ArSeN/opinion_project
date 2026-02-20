@@ -1,5 +1,5 @@
 import { TextInput, TextInputProps, StyleSheet } from 'react-native';
-import { Colors } from './tokens';
+import { Colors } from '../shared/tokens';
 
 export function Input(props: TextInputProps) {
   return(
@@ -20,5 +20,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 16,
     fontSize: 18,
+    fontFamily: 'robotMedium'
   },
 });

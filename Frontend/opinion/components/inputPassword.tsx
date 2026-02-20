@@ -1,5 +1,5 @@
 import { TextInput, TextInputProps, StyleSheet, View, Pressable } from 'react-native';
-import { Colors } from './tokens';
+import { Colors } from '../shared/tokens';
 import { useState } from 'react';
 import EyeClose from '../assets/images/eyeClose';
 import EyeOpen from '../assets/images/eyeOpen';
@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 16,
     fontSize: 18,
+    fontFamily: 'robotMedium'
   },
   eye: {
     position: 'absolute',
