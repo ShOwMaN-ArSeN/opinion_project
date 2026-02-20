@@ -17,5 +17,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     letterSpacing: 0.9,
     fontWeight: '500',
+    fontFamily: 'robotMedium'
   },
 });

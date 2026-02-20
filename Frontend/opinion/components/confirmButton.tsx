@@ -1,5 +1,5 @@
 import { TouchableOpacityProps, TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { Colors } from './tokens';
+import { Colors } from '../shared/tokens';
 
 interface confirmButtonProps extends TouchableOpacityProps {
   title: string;
@@ -27,5 +27,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.9,
     fontWeight: '500',
     color: Colors.white,
+    fontFamily: 'robotMedium'
   },
 });
