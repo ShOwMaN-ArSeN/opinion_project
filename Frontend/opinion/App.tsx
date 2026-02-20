@@ -1,7 +1,12 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { StyleSheet, Text, Image, View, TextInput, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, Image, View, TouchableOpacity } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { Input } from './shared/input';
+import { InputPassword } from './shared/inputPassword';
+import { TouchableText } from './shared/touchableText';
+import { ConfirmButton } from './shared/confirmButton';
+import { Colors } from './shared/tokens';
 
 export default function App() {
   const [email, setEmail] = useState('');
@@ -16,29 +21,23 @@ export default function App() {
         </View>
 
         <View style={styles.formEnter}>
-          <TextInput style={styles.input}
+          <Input 
             placeholder="Your Email"
-            placeholderTextColor="#6e6e6e"
             value={email}
             onChangeText={setEmail}
           />
-          <TextInput style={styles.input}
+
+          <InputPassword 
             placeholder="Your Password"
-            placeholderTextColor="#6e6e6e"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry={true}
           />
         </View>
 
         <View style={styles.formButton}>
-          <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.forgotPassword}>Forgot password?</Text>
-          </TouchableOpacity>
+          <TouchableText title="Forgot password?" />
 
-          <TouchableOpacity style={styles.signInButton} activeOpacity={0.7}>
-              <Text style={styles.signInButtonText}>Sing In</Text>
-          </TouchableOpacity>
+          <ConfirmButton title='Sing In'/>
 
           <TouchableOpacity style={styles.signInGoogleButton} activeOpacity={0.7}>
             <View style={styles.signInGoogleButtonContent}>
@@ -46,10 +45,8 @@ export default function App() {
               <Text style={styles.signInGoogleButtonText}>Sign In With Google</Text>
             </View>
           </TouchableOpacity>
-          
-          <TouchableOpacity activeOpacity={0.7}>
-            <Text style={styles.createNewAccount}>Don' have an account?</Text>
-          </TouchableOpacity>
+
+          <TouchableText title="Don't have an account?" />
         </View> 
        </SafeAreaView>
     </SafeAreaProvider>
@@ -60,7 +57,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 25,
-    backgroundColor: '#ffffff',
+    backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -88,40 +85,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 35,
   },
-  input: {
-    backgroundColor: '#e3e4e6',
-    width: '100%',
-    height: 60,  
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    fontSize: 18,
-  },
   formButton: {
     gap: 15,
     alignItems: 'center',
     width: '100%',
   },
-  forgotPassword: {
-    fontSize: 18,
-    letterSpacing: 0.9,
-    fontWeight: '500',
-  },
-  signInButton: {
-    backgroundColor: '#000000',
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 60, 
-    width: '100%',
-  },
-  signInButtonText: {
-    fontSize: 18,
-    letterSpacing: 0.9,
-    fontWeight: '500',
-    color: '#ffffff',
-  },
   signInGoogleButton: {
-    backgroundColor: '#e3e4e6',
+    backgroundColor: Colors.liteGray,
     borderRadius: 12,
     height: 60,
     alignContent: 'center',
@@ -134,18 +104,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   signInGoogleIcon: {
-    width: 25,
-    height: 25,
+    width: 23,
+    height: 23,
     marginRight: 12,
   },
   signInGoogleButtonText: {
     fontSize: 18,
     fontWeight: '500',
-    color: '#000000',
-  },
-  createNewAccount: {
-    fontSize: 18,
-    letterSpacing: 0.9,
-    fontWeight: '500',
+    color: Colors.black,
   },
 });
