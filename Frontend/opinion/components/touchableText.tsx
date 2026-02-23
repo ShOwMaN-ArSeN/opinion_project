@@ -15,8 +15,8 @@ export function TouchableText({title, ...props}: touchableTextProps) {
 const styles = StyleSheet.create({
   touchableText: {
     fontSize: 18,
-    letterSpacing: 0.9,
+    letterSpacing: 0.5,
     fontWeight: '500',
-    fontFamily: 'robotMedium'
+    fontFamily: 'openSansSemiBold',
   },
 });
