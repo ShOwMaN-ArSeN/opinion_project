@@ -7,9 +7,10 @@ import { TouchableText } from '../components/touchableText';
 import { ConfirmButton } from '../components/confirmButton';
 import { Colors } from '../shared/tokens';
 
-export function LogInScreen() {
+export function SignInScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
@@ -35,7 +36,9 @@ export function LogInScreen() {
         <View style={styles.formButton}>
           <TouchableText title="Forgot password?" />
 
-          <ConfirmButton title='Sing In'/>
+          <ConfirmButton title='Sing In' 
+            onPress={() => navigation.replace('posts')}
+          />
 
           <TouchableOpacity style={styles.signInGoogleButton} activeOpacity={0.7}>
             <View style={styles.signInGoogleButtonContent}>
@@ -44,7 +47,9 @@ export function LogInScreen() {
             </View>
           </TouchableOpacity>
 
-          <TouchableText title="Don't have an account?" />
+          <TouchableText title="Don't have an account?" 
+            onPress={() => navigation.replace('signUp')}
+          />
         </View> 
        </SafeAreaView>
     </SafeAreaProvider>
@@ -59,9 +64,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  content: {
-    alignItems: 'center',
-  },
   logo: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -73,16 +75,16 @@ const styles = StyleSheet.create({
     height: 90,
   },
   logoText: {
-    fontSize: 55,
-    letterSpacing: 0.9,
+    fontSize: 60,
+    letterSpacing: 0.5,
     fontWeight: '500',
-    fontFamily: 'robot',
+    fontFamily: 'openSansSemiBold',
   },
   formEnter: {
     width: '100%',
     gap: 15,
     alignItems: 'center',
-    marginBottom: 35,
+    marginBottom: 45,
   },
   formButton: {
     gap: 15,
@@ -111,6 +113,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '500',
     color: Colors.black,
-    fontFamily: 'robotBold'
+    letterSpacing: 0.5,
+    fontFamily: 'openSansSemiBold',
   },
 });
