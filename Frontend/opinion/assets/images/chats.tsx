@@ -2,8 +2,8 @@ import * as React from "react"
 import Svg, { Path } from "react-native-svg"
 const Chats = (props) => (
   <Svg
-    width={32}
-    height={32}
+    width={29}
+    height={29}
     fill="none"
     viewBox="0 0 24 24"
     {...props}
@@ -13,7 +13,7 @@ const Chats = (props) => (
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={2}
-      d="M7 8h10M7 11h10M7 14h4m1.707 6.293 1.707-1.707A2 2 0 0 1 15.828 18H19a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3.172a2 2 0 0 1 1.414.586l1.707 1.707a1 1 0 0 0 1.414 0z"
+      d="M19 4H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3.172a2 2 0 0 1 1.414.586l1.707 1.707a1 1 0 0 0 1.414 0l1.707-1.707A2 2 0 0 1 15.828 18H19a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"
     />
   </Svg>
 )

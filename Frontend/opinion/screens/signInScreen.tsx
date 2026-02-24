@@ -18,35 +18,29 @@ export function SignInScreen({ navigation }) {
           <Image style={styles.logoImage} source={require('../assets/images/logo.jpg')}/>
           <Text style={styles.logoText}>Opinion</Text>
         </View>
-
         <View style={styles.formEnter}>
           <Input 
             placeholder="Your Email"
             value={email}
             onChangeText={setEmail}
           />
-
           <InputPassword 
             placeholder="Your Password"
             value={password}
             onChangeText={setPassword}
           />
         </View>
-
         <View style={styles.formButton}>
           <TouchableText title="Forgot password?" />
-
           <ConfirmButton title='Sing In' 
             onPress={() => navigation.replace('posts')}
           />
-
           <TouchableOpacity style={styles.signInGoogleButton} activeOpacity={0.7}>
             <View style={styles.signInGoogleButtonContent}>
               <Image source={require('../assets/images/google.png')} style={styles.signInGoogleIcon}/>
               <Text style={styles.signInGoogleButtonText}>Sign In With Google</Text>
             </View>
           </TouchableOpacity>
-
           <TouchableText title="Don't have an account?" 
             onPress={() => navigation.replace('signUp')}
           />
@@ -77,7 +71,6 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: 60,
     letterSpacing: 0.5,
-    fontWeight: '500',
     fontFamily: 'openSansSemiBold',
   },
   formEnter: {
@@ -107,11 +100,10 @@ const styles = StyleSheet.create({
   signInGoogleIcon: {
     width: 23,
     height: 23,
-    marginRight: 12,
+    marginRight: 7,
   },
   signInGoogleButtonText: {
     fontSize: 18,
-    fontWeight: '500',
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: 'openSansSemiBold',

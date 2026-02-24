@@ -1,10 +1,10 @@
 import * as React from "react"
 import Svg, { Path } from "react-native-svg"
-const Home = (props) => (
+const Posts = (props) => (
   <Svg
-    width={32}
-    height={32}
-    fill={props}
+    width={29}
+    height={29}
+    fill="none"
     viewBox="0 0 24 24"
     {...props}
   >
@@ -17,4 +17,4 @@ const Home = (props) => (
     />
   </Svg>
 )
-export default Home
+export default Posts

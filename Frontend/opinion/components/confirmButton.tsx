@@ -25,7 +25,6 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     fontSize: 18,
     letterSpacing: 0.5,
-    fontWeight: '500',
     color: Colors.white,
     fontFamily: 'openSansSemiBold',
   },

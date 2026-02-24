@@ -3,8 +3,8 @@ import Svg, { Path } from "react-native-svg"
 
 const Activity = (props) => (
   <Svg
-    width={33}
-    height={33}
+    width={29}
+    height={29}
     fill="none"
     viewBox="0 0 24 24"
     {...props}
@@ -14,7 +14,7 @@ const Activity = (props) => (
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={2}
-      d="m4 20 5-5m0 0 3.956 3.956a1 1 0 0 0 1.626-.314l2.255-5.261a1 1 0 0 1 .548-.535l3.207-1.283a1 1 0 0 0 .336-1.635l-6.856-6.856a1 1 0 0 0-1.635.336l-1.283 3.207a1 1 0 0 1-.535.548L5.358 9.418a1 1 0 0 0-.314 1.626L9 15z"
+      d="M3 11.172V5a2 2 0 0 1 2-2h6.172a2 2 0 0 1 1.414.586l8 8a2 2 0 0 1 0 2.828l-6.172 6.172a2 2 0 0 1-2.828 0l-8-8A2 2 0 0 1 3 11.172zM7 7h.001"
     />
   </Svg>
 )
