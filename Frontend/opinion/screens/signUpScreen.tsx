@@ -20,46 +20,38 @@ export function SignUpScreen({ navigation }) {
           <Text style={styles.textOne}>Create your</Text>
           <Text style={styles.textTwo}>account</Text>
         </View>
-
         <View style={styles.formEnter}>
           <Input 
             placeholder="Enter Name"
             value={name}
             onChangeText={setName}
           />
-
           <Input 
             placeholder="Enter Email"
             value={email}
             onChangeText={setEmail}
           />
-
           <InputPassword 
             placeholder="Enter Password"
             value={password}
             onChangeText={setPassword}
           />
-
           <InputPassword 
             placeholder="Confirm Password"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
           />
         </View>
-
         <View style={styles.formButton}>
           <ConfirmButton title='Sing Up'/>
-
           <TouchableOpacity style={styles.signUpGoogleButton} activeOpacity={0.7}>
             <View style={styles.signUpGoogleButtonContent}>
               <Image source={require('../assets/images/google.png')} style={styles.signUpGoogleIcon}/>
               <Text style={styles.signUpGoogleButtonText}>Sign Up With Google</Text>
             </View>
           </TouchableOpacity>
-
           <View style={styles.haveAccount}>
             <Text style={styles.haveAccountText}>Already have an account?</Text>
-
             <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.replace('signIn')}>
               <Text style={styles.touchableSignInText}>Sign In</Text>
             </TouchableOpacity>
@@ -86,13 +78,11 @@ const styles = StyleSheet.create({
   textOne: {
     fontSize: 50,
     letterSpacing: 0.5,
-    fontWeight: '500',
     fontFamily: 'openSansSemiBold',
   },
   textTwo: {
     fontSize: 50,
     letterSpacing: 0.5,
-    fontWeight: '500',
     fontFamily: 'openSansSemiBold',
   },
   formEnter: {
@@ -122,11 +112,10 @@ const styles = StyleSheet.create({
   signUpGoogleIcon: {
     width: 23,
     height: 23,
-    marginRight: 12,
+    marginRight: 7,
   },
   signUpGoogleButtonText: {
     fontSize: 18,
-    fontWeight: '500',
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: 'openSansSemiBold',
@@ -138,17 +127,15 @@ const styles = StyleSheet.create({
   },
   haveAccountText: {
     fontSize: 18,
-    fontWeight: '500',
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: 'openSansSemiBold',
   },
   touchableSignInText: {
     fontSize: 18,
-    fontWeight: '900',
     color: Colors.black,
     letterSpacing: 0.5,
-    fontFamily: 'openSansSemiBold',
+    fontFamily: 'openSansBold',
     textDecorationLine: 'underline', 
   },
 });

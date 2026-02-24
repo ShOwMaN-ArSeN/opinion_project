@@ -2,8 +2,8 @@ import * as React from "react"
 import Svg, { Path, Circle  } from "react-native-svg"
 const Profile = (props) => (
   <Svg
-    width={32}
-    height={32}
+    width={29}
+    height={29}
     fill="none"
     viewBox="0 0 24 24"
     {...props}
@@ -11,7 +11,7 @@ const Profile = (props) => (
     <Circle
       cx={12}
       cy={8}
-      r={5}
+      r={4}
       stroke="#000"
       strokeLinecap="round"
       strokeLinejoin="round"

@@ -2,8 +2,8 @@ import * as React from "react"
 import Svg, { Path } from "react-native-svg"
 const Plus = (props) => (
   <Svg
-    width={32}
-    height={32}
+    width={29}
+    height={29}
     fill="none"
     viewBox="0 0 24 24"
     {...props}

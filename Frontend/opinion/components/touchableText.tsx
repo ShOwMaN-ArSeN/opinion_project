@@ -16,7 +16,6 @@ const styles = StyleSheet.create({
   touchableText: {
     fontSize: 18,
     letterSpacing: 0.5,
-    fontWeight: '500',
     fontFamily: 'openSansSemiBold',
   },
 });
