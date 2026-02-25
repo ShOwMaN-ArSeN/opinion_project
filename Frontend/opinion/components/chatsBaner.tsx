@@ -1,0 +1,60 @@
+import { View, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
+import { Colors } from '../shared/tokens';
+
+export function ChatsBaner() {
+  return(
+    <View style={styles.chatsBaner}>
+      <Image source={require('../assets/images/chatsBaner.png')} style={styles.chatsBanerPhoto}/>
+      <View style={styles.chatsBanerText}>
+        <Text style={styles.upText}>Never miss a message</Text>
+        <Text style={styles.downText}>Turn on notification for your new inbox</Text>
+      </View>
+      <TouchableOpacity style={styles.turnButton} activeOpacity={1}>
+        <Text style={styles.turnButtonText}>Turn on notificatios</Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  chatsBaner: {
+    alignItems: 'center',
+    gap: 25,
+    marginTop: 100,
+  },
+  chatsBanerPhoto: {
+    width: 250,
+    height: 55,
+  },
+  chatsBanerText: {
+    alignItems: 'center',
+    gap: 2,
+  },
+  upText: {
+    fontSize: 21,
+    fontFamily: 'openSansSemiBold',
+    letterSpacing: 0.5,
+  },
+  downText: {
+    fontSize: 14,
+    width: 210,
+    textAlign: 'center',
+    fontFamily: 'openSansSemiBold',
+    color: Colors.gray,
+    letterSpacing: 0.5,
+  },
+  turnButton: {
+    backgroundColor: Colors.black,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 40, 
+    width: '50%',
+  },
+  turnButtonText: {
+    fontSize: 14,
+    letterSpacing: 0.5,
+    color: Colors.white,
+    fontFamily: 'openSansSemiBold',
+  },
+});

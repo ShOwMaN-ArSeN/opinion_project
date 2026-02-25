@@ -4,16 +4,9 @@
     "slug": "opinion",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/logo.jpg",
+    "icon": "./assets/images/logo.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/logo.jpg",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true
-    },
     "plugins": [
       "expo-asset",
       "expo-font" ,
@@ -21,7 +14,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#6e6e6e",
-          "image": "./assets/images/logo.jpg",
+          "image": "./assets/images/logo.png",
           "imageWidth": 200
         }
       ]

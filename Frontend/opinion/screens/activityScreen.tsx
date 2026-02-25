@@ -6,11 +6,13 @@ import Chats from '../assets/images/chats';
 import Plus from '../assets/images/plus';
 import Activity from '../assets/images/activity';
 import Profile from '../assets/images/profile';
+import { AddPostButton } from '../components/addPostButton'
 
 export function ActivityScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <ScrollView
+        contentContainerStyle={{flexGrow: 1}}
         showsVerticalScrollIndicator={false} 
         decelerationRate="normal"
       >
@@ -23,19 +25,17 @@ export function ActivityScreen({ navigation }) {
         </View>
       </ScrollView>
       <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.bottoIcon}>
-          <Posts onPress={() => {navigation.replace('posts')}} />
+        <TouchableOpacity style={styles.bottomIcon} onPress={() => {navigation.replace('posts')}}>
+          <Posts />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottoIcon}>
+        <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
           <Chats />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => {}} style={styles.plusBackground}>
-          <Plus />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.bottoIcon}>
+        <AddPostButton />
+        <TouchableOpacity style={styles.bottomIcon}>
           <Activity fill={"#000"} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottoIcon}>
+        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
           <Profile />
         </TouchableOpacity>
       </View>
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   content: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     backgroundColor: Colors.white,
   },
   bottomBar: {
@@ -61,13 +61,7 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingBottom: 28,
   },
-  plusBackground: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 12,
-    backgroundColor: Colors.liteGray,
-  },
-  bottoIcon: {
+  bottomIcon: {
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 12,

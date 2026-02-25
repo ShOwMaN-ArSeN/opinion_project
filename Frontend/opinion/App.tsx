@@ -13,6 +13,7 @@ import { PostsScreen } from './screens/postsScreen';
 import { ProfileScreen } from './screens/profileScreen';
 import { ChatsScreen } from './screens/chatsScreen';
 import { ActivityScreen } from './screens/activityScreen';
+import { PrivateChatScreen } from './screens/privateChatScreen';
 
 SplashScreen.preventAutoHideAsync();
 const Stack = createNativeStackNavigator();
@@ -40,12 +41,13 @@ export default function App() {
         <StatusBar style="auto"/>
         <NavigationContainer>
           <Stack.Navigator id="mainStack" screenOptions={{headerShown: false, animation: 'none'}}>
-            {/* <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'fade', animationDuration: 100}} />
-            <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'fade', animationDuration: 100}}/> */}
+            {/* <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
+            <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> */}
             <Stack.Screen name="posts" component={PostsScreen} options={{animation: 'fade', animationDuration: 100}}/>
             <Stack.Screen name="chats" component={ChatsScreen} options={{animation: 'fade', animationDuration: 100}}/>
             <Stack.Screen name="activity" component={ActivityScreen} options={{animation: 'fade', animationDuration: 100}}/>
             <Stack.Screen name="profile" component={ProfileScreen} options={{animation: 'fade', animationDuration: 100}}/>
+            <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaView>
