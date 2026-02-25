@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     height: 60,  
     borderRadius: 12,
     paddingHorizontal: 16,
-    fontSize: 18,
+    fontSize: 17,
     fontFamily: 'openSansSemiBold',
   },
 });

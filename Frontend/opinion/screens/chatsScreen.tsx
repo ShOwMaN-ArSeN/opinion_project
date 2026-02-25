@@ -1,46 +1,59 @@
-import { useState } from 'react';
-import { StyleSheet, Text, ScrollView, View, TouchableOpacity, Pressable } from 'react-native';
+import { useState, useCallback } from 'react';
+import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl  } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Posts from '../assets/images/posts';
 import Chats from '../assets/images/chats';
-import Plus from '../assets/images/plus';
 import Activity from '../assets/images/activity';
 import Profile from '../assets/images/profile';
+import Pencile from '../assets/images/pencile'
+import { ChatsBaner } from '../components/chatsBaner'
+import { SearchField } from '../components/searchField'
+import { Chat } from '../components/chat'
+import { AddPostButton } from '../components/addPostButton'
 
 export function ChatsScreen({ navigation }) {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 1000);
+  }, []);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.messagesText}>Messages</Text>
-
+        <TouchableOpacity style={styles.headerIcon} onPress={() => {}} activeOpacity={1}>
+          <Pencile />
+        </TouchableOpacity>
       </View>
-
       <ScrollView
+        contentContainerStyle={{flexGrow: 1}}
         showsVerticalScrollIndicator={false} 
         decelerationRate="normal"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh}/>
+        }
       >
         <View style={styles.content}>
-
-          {Array(70).fill(0).map((_, i) => (
-            <Text key={i} style={styles.text}>Chats{i}</Text>
-          ))}
-
+          <SearchField />
+          <Chat navigation={navigation}/>
         </View>
       </ScrollView>
       <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.bottoIcon}>
-          <Posts onPress={() => {navigation.replace('posts')}} />
+        <TouchableOpacity style={styles.bottomIcon} onPress={() => {navigation.replace('posts')}}>
+          <Posts />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.bottoIcon}>
-          <Chats fill={"#000"} />
+        <TouchableOpacity style={styles.bottomIcon}>
+          <Chats fill={"#000"} stroke={"#ffffff"}/>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => {}} style={styles.plusBackground}>
-          <Plus />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('activity')}} style={styles.bottoIcon}>
+        <AddPostButton />
+        <TouchableOpacity onPress={() => {navigation.replace('activity')}} style={styles.bottomIcon}>
           <Activity />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottoIcon}>
+        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
           <Profile />
         </TouchableOpacity>
       </View>
@@ -54,36 +67,27 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   content: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
+    paddingTop: 8,
     backgroundColor: Colors.white,
   },
   header: {
-
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
   },
   messagesText: {
-    fontSize: 35,
+    fontSize: 33,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
-    textAlign: 'center',
   },
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  headerIcon: {
+    paddingLeft: 14,
+    paddingRight: 3,
+    paddingVertical: 7,
+    borderRadius: 12,
+  },
   bottomBar: {
     flexDirection: 'row',
     gap: 12,
@@ -93,19 +97,10 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingBottom: 28,
   },
-  plusBackground: {
+  bottomIcon: {
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 12,
-    backgroundColor: Colors.liteGray,
-  },
-  bottoIcon: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 12,
-  },
-  text: {
-    fontSize: 40,
   },
 });
 
