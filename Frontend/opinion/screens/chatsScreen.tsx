@@ -14,7 +14,7 @@ import { AddPostButton } from '../components/addPostButton'
 export function ChatsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
 
-  const onRefresh = useCallback(() => {
+  const refresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
@@ -25,7 +25,7 @@ export function ChatsScreen({ navigation }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.messagesText}>Messages</Text>
-        <TouchableOpacity style={styles.headerIcon} onPress={() => {}} activeOpacity={1}>
+        <TouchableOpacity style={styles.pencilIcon} onPress={() => {}} activeOpacity={1}>
           <Pencile />
         </TouchableOpacity>
       </View>
@@ -34,7 +34,7 @@ export function ChatsScreen({ navigation }) {
         showsVerticalScrollIndicator={false} 
         decelerationRate="normal"
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh}/>
+          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
       >
         <View style={styles.content}>
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },
-  headerIcon: {
+  pencilIcon: {
     paddingLeft: 14,
     paddingRight: 3,
     paddingVertical: 7,

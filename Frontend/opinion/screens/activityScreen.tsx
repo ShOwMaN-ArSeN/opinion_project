@@ -1,12 +1,17 @@
-import { useState } from 'react';
-import { StyleSheet, Text, ScrollView, View, TouchableOpacity } from 'react-native';
+import { useState, useCallback, useRef } from 'react';
+import { StyleSheet, Text, ScrollView, RefreshControl,View, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Posts from '../assets/images/posts';
 import Chats from '../assets/images/chats';
-import Plus from '../assets/images/plus';
 import Activity from '../assets/images/activity';
 import Profile from '../assets/images/profile';
 import { AddPostButton } from '../components/addPostButton'
+
+import { ProfileInfo } from '../components/profileInfo'
+import { ProfileButton } from '../components/profileButton';
+import { ProfileCarousel } from '../components/profileCarousel';
+import SideMenu from '../assets/images/sideMenu';
+import Search from '../assets/images/search';
 
 export function ActivityScreen({ navigation }) {
   return (
@@ -19,7 +24,7 @@ export function ActivityScreen({ navigation }) {
         <View style={styles.content}>
 
           {Array(70).fill(0).map((_, i) => (
-            <Text key={i} style={styles.text}>Activity{i}</Text>
+            <Text key={i} style={styles.text}>Posts{i}</Text>
           ))}
 
         </View>
@@ -67,7 +72,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   text: {
-    fontSize: 40,
+    fontSize: 30,
   },
 });
 
