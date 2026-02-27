@@ -7,7 +7,7 @@ interface confirmButtonProps extends TouchableOpacityProps {
 
 export function ConfirmButton({title, ...props}: confirmButtonProps) {
   return(
-    <TouchableOpacity style={styles.confirmButton} activeOpacity={0.7} {...props}>
+    <TouchableOpacity style={styles.confirmButton} activeOpacity={1} {...props}>
       <Text style={styles.confirmButtonText}>{title}</Text>
     </TouchableOpacity>
   )

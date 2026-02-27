@@ -44,7 +44,7 @@ export function SignUpScreen({ navigation }) {
         </View>
         <View style={styles.formButton}>
           <ConfirmButton title='Sing Up'/>
-          <TouchableOpacity style={styles.signUpGoogleButton} activeOpacity={0.7}>
+          <TouchableOpacity style={styles.signUpGoogleButton} activeOpacity={1}>
             <View style={styles.signUpGoogleButtonContent}>
               <Image source={require('../assets/images/google.png')} style={styles.signUpGoogleIcon}/>
               <Text style={styles.signUpGoogleButtonText}>Sign Up With Google</Text>

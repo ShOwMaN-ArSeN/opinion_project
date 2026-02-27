@@ -1,14 +1,33 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, KeyboardEventListener, Keyboard } from 'react-native';
 import { Colors } from '../shared/tokens';
 import More from '../assets/images/more'
 import Back from '../assets/images/back'
 import Clip from '../assets/images/clip'
+import Plain from '../assets/images/plain'
 
 export function PrivateChatScreen({ navigation }) {
   const [enterMassege, setEnterMassege] = useState('');
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
-  const messages = Array.from({ length: 170 }, (_, i) => ({
+  const keyboardShow: KeyboardEventListener = () => {
+    setKeyboardVisible(true);
+  };
+
+  const keyboardHide: KeyboardEventListener = () => {
+    setKeyboardVisible(false);
+  };
+
+  useEffect(() => {
+    const showPlain = Keyboard.addListener('keyboardDidShow', keyboardShow);
+    const hidePlain = Keyboard.addListener('keyboardWillHide', keyboardHide);
+    return () => {
+      showPlain.remove();
+      hidePlain.remove();
+    };
+  }, []);
+
+  const messages = Array.from({ length: 10 }, (_, i) => ({
     id: i.toString(),
     text: `Massege${i}`,
   }));
@@ -25,18 +44,19 @@ export function PrivateChatScreen({ navigation }) {
             <View style={styles.profileLinkInfo}>
               <View>
                 <Text style={styles.userName}>nikitaromanchik</Text>
-                <Text style={styles.name}>Nikit04ka</Text>
+                <Text style={styles.name}>Nikita Romanchik</Text>
               </View>
             </View>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.headerIconMore} onPress={() => {}} activeOpacity={1}>
+        <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
           <More />
         </TouchableOpacity>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={17}>
         <View style={styles.flexOne}>
           <FlatList
+            contentContainerStyle={{ flexGrow: 1 }}
             style={styles.flexOne}
             data={messages}
             keyExtractor={(item) => item.id}
@@ -52,17 +72,23 @@ export function PrivateChatScreen({ navigation }) {
             <TouchableOpacity style={styles.clipIcon} onPress={() => {}} activeOpacity={1}>
               <Clip />
             </TouchableOpacity>
-            <TextInput
-              value={enterMassege}
-              onChangeText={setEnterMassege}
-              multiline={true}
-              style={styles.enterMessageField}
-              placeholder="Message..."
-              placeholderTextColor={Colors.gray}
-            />
+            <View style={styles.sendMessage}>
+              <TextInput
+                value={enterMassege}
+                onChangeText={setEnterMassege}
+                multiline={true}
+                style={styles.enterMessageField}
+                placeholder="Message..."
+                maxLength={52}
+                placeholderTextColor={Colors.gray}
+              />
+              {isKeyboardVisible && (
+                <Plain />
+              )}
+            </View>
           </View>
         </View>
-      </KeyboardAvoidingView> 
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -85,7 +111,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 12,
   },
-  headerIconMore: {
+  moreIcon: {
     paddingLeft: 1,
     borderRadius: 12,
   },
@@ -124,15 +150,12 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   enterMessage: {
-    height: 80,
     flexDirection: 'row',
     gap:5,
-    justifyContent: 'space-between',
-    width: '100%',
-    alignItems: 'center',
     paddingTop: 5,
     paddingBottom: 35,
     paddingHorizontal: 13,
+    backgroundColor: Colors.white,
   },
   clipIcon: {
     width: 40,
@@ -142,8 +165,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.liteGray,
   },
-  enterMessageField: {
+  sendMessage: {
+    flex: 1,
+    borderRadius: 50,
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.liteGray,
+    alignItems: 'center',
+    paddingRight: 10,
+  },
+  enterMessageField: {
     backgroundColor: Colors.liteGray,
     borderRadius: 50,
     paddingHorizontal: 15,
@@ -152,6 +183,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'openSansSemiBold',
     letterSpacing: 0.5,
-    flex: 1,
+    width: '89%',
   },
 });
