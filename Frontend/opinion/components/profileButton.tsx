@@ -5,9 +5,9 @@ interface profileButtonProps extends TouchableOpacityProps {
   title: string;
 }
 
-export function ProfileButton({title, ...props}: profileButtonProps) {
+export function ProfileButton({title, onPress, ...props}: profileButtonProps) {
   return(
-    <TouchableOpacity style={styles.confirmButton} activeOpacity={1} {...props}>
+    <TouchableOpacity style={styles.confirmButton} activeOpacity={1} {...props} onPress={onPress}>
       <Text style={styles.confirmButtonText}>{title}</Text>
     </TouchableOpacity>
   )

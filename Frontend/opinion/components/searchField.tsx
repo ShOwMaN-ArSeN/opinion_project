@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.liteGray,
     borderRadius: 16,
-    paddingLeft: 20,
+    paddingHorizontal: 20,
     height: 42,
     fontSize: 15,
     fontFamily: 'openSansSemiBold',

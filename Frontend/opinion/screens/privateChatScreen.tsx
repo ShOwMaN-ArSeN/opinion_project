@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, KeyboardEventListener, Keyboard } from 'react-native';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { Colors } from '../shared/tokens';
 import More from '../assets/images/more'
 import Back from '../assets/images/back'
@@ -10,17 +10,13 @@ export function PrivateChatScreen({ navigation }) {
   const [enterMassege, setEnterMassege] = useState('');
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
-  const keyboardShow: KeyboardEventListener = () => {
-    setKeyboardVisible(true);
-  };
-
-  const keyboardHide: KeyboardEventListener = () => {
-    setKeyboardVisible(false);
-  };
-
   useEffect(() => {
-    const showPlain = Keyboard.addListener('keyboardDidShow', keyboardShow);
-    const hidePlain = Keyboard.addListener('keyboardWillHide', keyboardHide);
+    const showPlain = Keyboard.addListener('keyboardWillShow', () => {
+      setKeyboardVisible(true); 
+    });
+    const hidePlain = Keyboard.addListener('keyboardWillHide', () => {
+      setKeyboardVisible(false); 
+    });
     return () => {
       showPlain.remove();
       hidePlain.remove();
@@ -79,7 +75,7 @@ export function PrivateChatScreen({ navigation }) {
                 multiline={true}
                 style={styles.enterMessageField}
                 placeholder="Message..."
-                maxLength={52}
+                maxLength={100}
                 placeholderTextColor={Colors.gray}
               />
               {isKeyboardVisible && (
