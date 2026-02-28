@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import Plus from '../assets/images/plus';
 import { Colors } from '../shared/tokens';
 
-export function AddPostButton() {
+export function AddOpineButton() {
   const addPostPress = () => {
     if (Platform.OS === 'ios') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -21,7 +21,7 @@ export function AddPostButton() {
 
 const styles = StyleSheet.create({
   plusBackground: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 12,
     backgroundColor: Colors.liteGray,

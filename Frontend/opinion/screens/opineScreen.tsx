@@ -1,19 +1,14 @@
-import { useState, useCallback, useRef } from 'react';
-import { StyleSheet, Text, ScrollView, RefreshControl,View, TouchableOpacity } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, ScrollView, View, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Posts from '../assets/images/posts';
 import Chats from '../assets/images/chats';
+import Plus from '../assets/images/plus';
 import Activity from '../assets/images/activity';
 import Profile from '../assets/images/profile';
-import { AddPostButton } from '../components/addPostButton'
+import { AddOpineButton } from '../components/addOpineButton'
 
-import { ProfileInfo } from '../components/profileInfo'
-import { ProfileButton } from '../components/profileButton';
-import { ProfileCarousel } from '../components/profileCarousel';
-import SideMenu from '../assets/images/sideMenu';
-import Search from '../assets/images/search';
-
-export function ActivityScreen({ navigation }) {
+export function OpineScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <ScrollView
@@ -30,20 +25,20 @@ export function ActivityScreen({ navigation }) {
         </View>
       </ScrollView>
       <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.bottomIcon} onPress={() => {navigation.replace('posts')}}>
-          <Posts />
+        <TouchableOpacity style={styles.bottomIcon}>
+          <Posts fill={"#000"} />
         </TouchableOpacity>
         <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
           <Chats />
         </TouchableOpacity>
-        <AddPostButton />
-        <TouchableOpacity style={styles.bottomIcon}>
-          <Activity fill={"#000"} />
+        <AddOpineButton />
+        <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
+          <Activity />
         </TouchableOpacity>
         <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
           <Profile />
         </TouchableOpacity>
-      </View>
+      </View> 
     </View>
   );
 }
@@ -72,7 +67,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   text: {
-    fontSize: 30,
+    fontSize: 40,
   },
 });
-

@@ -6,9 +6,9 @@ import Chats from '../assets/images/chats';
 import Activity from '../assets/images/activity';
 import Profile from '../assets/images/profile';
 import SideMenu from '../assets/images/sideMenu';
-import Search from '../assets/images/search';
+import Analitycs from '../assets/images/analytics';
 import { ProfileInfo } from '../components/profileInfo'
-import { AddPostButton } from '../components/addPostButton'
+import { AddOpineButton } from '../components/addOpineButton'
 import { ProfileButton } from '../components/profileButton';
 import { ProfileCarousel } from '../components/profileCarousel';
 
@@ -30,7 +30,7 @@ export function ProfileScreen({ navigation }) {
   };
 
   const renderItem = ({ item }) => {
-    if(item.type === 'carousel') 
+    if(item.id === 'carousel') 
       return <ProfileCarousel active={currentPage} onPress={carouselPress} />
     else 
       return <Text style={styles.text}>{item.title}</Text>; //МЕНЯТЬ
@@ -38,9 +38,17 @@ export function ProfileScreen({ navigation }) {
 
   const headerComponent = () => (
     <View>
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('analytics')}} activeOpacity={1}>
+          <Analitycs />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings')}} activeOpacity={1}>
+          <SideMenu />
+        </TouchableOpacity>
+      </View>
       <ProfileInfo />
       <View style={styles.profileButton}>
-        <ProfileButton title={'Edit profile'} />
+        <ProfileButton title={'Edit profile'} onPress={() => {navigation.navigate('editProfile')}}/>
         <ProfileButton title={'Share profile'} />
       </View>
     </View>
@@ -56,14 +64,6 @@ export function ProfileScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.searchIcon} onPress={() => {}} activeOpacity={1}>
-          <Search />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {}} activeOpacity={1}>
-          <SideMenu />
-        </TouchableOpacity>
-      </View>
       <FlatList
         ref={flatListRef}
         style={styles.content}
@@ -81,13 +81,13 @@ export function ProfileScreen({ navigation }) {
       />
       <View style={styles.bottomBar}>
         <TouchableOpacity style={styles.bottomIcon}>
-          <Posts onPress={() => {navigation.replace('posts')}} />
+          <Posts onPress={() => {navigation.replace('opine')}} />
         </TouchableOpacity>
         <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
           <Chats />
         </TouchableOpacity> 
-        <AddPostButton />
-        <TouchableOpacity onPress={() => {navigation.replace('activity')}} style={styles.bottomIcon}>
+        <AddOpineButton />
+        <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
           <Activity />
         </TouchableOpacity>
         <TouchableOpacity style={styles.bottomIcon}>
@@ -111,7 +111,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
   },
   sideMenuIcon: {
     paddingLeft: 14,
@@ -119,7 +118,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 12,
   },
-  searchIcon: {
+  analitycsIcon: {
     paddingRight: 14,
     paddingLeft: 3,
     paddingVertical: 5,
