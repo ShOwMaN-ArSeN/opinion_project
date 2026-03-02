@@ -1,6 +1,8 @@
-import { useState, useCallback, useRef } from 'react';
-import { StyleSheet, Text, FlatList, RefreshControl, ScrollView, View, TouchableOpacity } from 'react-native';
+import { useState, useCallback, useRef, useMemo } from 'react';
+import { StyleSheet, Text, FlatList, RefreshControl, Image, ScrollView, View, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import Posts from '../assets/images/posts';
 import Chats from '../assets/images/chats';
 import Activity from '../assets/images/activity';
@@ -14,6 +16,8 @@ import { ProfileCarousel } from '../components/profileCarousel';
 
 export function ProfileScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
+  const snapPoints = useMemo(() => ['99%'], []); 
+  const bottomSheetRef = useRef(null);
   const [currentPage, setCurrentPage] = useState('opine');
   const flatListRef = useRef(null);
 
@@ -46,7 +50,22 @@ export function ProfileScreen({ navigation }) {
           <SideMenu />
         </TouchableOpacity>
       </View>
-      <ProfileInfo />
+      <View style={styles.profileInfoHeader}>
+        <View style={styles.profileText}>
+        <Text style={styles.fullName}>Nikita Romanchik</Text>
+        <Text style={styles.userName}>nikitaromanchik</Text>
+        </View>
+        <Image source={require('../assets/images/avatar.jpg')} style={styles.userAvatar}/>
+      </View>
+      <Text style={styles.biography}>A highly caffeine-dependent lifestyle</Text>
+      <View style={styles.profileLinks}>
+        <TouchableOpacity onPress={() => {bottomSheetRef.current.expand()}} activeOpacity={1}>
+          <Text style={styles.profileLinksText}>34 followers</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => {}} activeOpacity={1}>
+          <Text style={styles.profileLinksText}>t.me/nikit04ka</Text>
+        </TouchableOpacity>
+      </View>
       <View style={styles.profileButton}>
         <ProfileButton title={'Edit profile'} onPress={() => {navigation.navigate('editProfile')}}/>
         <ProfileButton title={'Share profile'} />
@@ -64,41 +83,110 @@ export function ProfileScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <FlatList
-        ref={flatListRef}
-        style={styles.content}
-        data={fullData}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={headerComponent}
-        stickyHeaderIndices={[1]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-        }
-        // onEndReached={() => {}}
-        // onEndReachedThreshold={0.5}
-      />
-      <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.bottomIcon}>
-          <Posts onPress={() => {navigation.replace('opine')}} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
-          <Chats />
-        </TouchableOpacity> 
-        <AddOpineButton />
-        <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
-          <Activity />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.bottomIcon}>
-          <Profile fill={"#000"} />
-        </TouchableOpacity>
-      </View>
+      <GestureHandlerRootView>
+        <FlatList
+          ref={flatListRef}
+          style={styles.content}
+          data={fullData}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={headerComponent}
+          stickyHeaderIndices={[1]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+          }
+          // onEndReached={() => {}}
+          // onEndReachedThreshold={0.5}
+        />
+
+
+        <View style={styles.bottomBar}>
+          <TouchableOpacity style={styles.bottomIcon}>
+            <Posts onPress={() => {navigation.replace('opine')}} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
+            <Chats />
+          </TouchableOpacity> 
+          <AddOpineButton navigation={navigation} />
+          <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
+            <Activity />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.bottomIcon}>
+            <Profile fill={"#000"} />
+          </TouchableOpacity>
+        </View>
+
+        <BottomSheet
+          ref={bottomSheetRef}
+          snapPoints={snapPoints}
+          index={-1}
+          enablePanDownToClose={true}
+          backgroundStyle={{ backgroundColor: Colors.liteGray }}
+        >
+          <BottomSheetView style={styles.bottomCarousel}>
+            <Text>Followers</Text>
+          </BottomSheetView>
+        </BottomSheet>
+
+      </GestureHandlerRootView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  bottomCarousel: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 50,
+  },
+
+
+
+  profileInfoHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  profileText: {
+    width: '77%',
+  },
+  userAvatar: {
+    width: 63,
+    height: 63,
+    borderRadius: 50,
+  },
+  fullName: {
+    fontSize: 23,
+    fontFamily: 'openSansBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
+  },
+  userName: {
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
+  },
+  biography: {
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
+    marginTop: 10,
+  },
+  profileLinksText: {
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.gray,
+    letterSpacing: 0.5,
+  },
+  profileLinks: {
+    flexDirection: 'row',
+    gap: 15,
+    alignItems: 'center',
+    marginTop: 20,
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -149,4 +237,3 @@ const styles = StyleSheet.create({
     fontSize: 30,
   },
 });
-

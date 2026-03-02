@@ -1,5 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { Colors } from '../shared/tokens';
 import More from '../assets/images/more'
 import Back from '../assets/images/back'
@@ -9,6 +11,8 @@ import Plain from '../assets/images/plain'
 export function PrivateChatScreen({ navigation }) {
   const [enterMassege, setEnterMassege] = useState('');
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const snapPoints = useMemo(() => ['30%'], []); 
+  const bottomSheetRef = useRef(null);
 
   useEffect(() => {
     const showPlain = Keyboard.addListener('keyboardWillShow', () => {
@@ -30,66 +34,93 @@ export function PrivateChatScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
-          <Back />
-        </TouchableOpacity>
-        <TouchableOpacity activeOpacity={1} onPress={() => {}}>
-          <View style={styles.profileLink}>
-            <Image source={require('../assets/images/avatar.jpg')} style={styles.profileLinkAvatar}/>
-            <View style={styles.profileLinkInfo}>
-              <View>
-                <Text style={styles.userName}>nikitaromanchik</Text>
-                <Text style={styles.name}>Nikita Romanchik</Text>
+      <GestureHandlerRootView>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+            <Back />
+          </TouchableOpacity>
+          <TouchableOpacity activeOpacity={1} onPress={() => {}}>
+            <View style={styles.profileLink}>
+              <Image source={require('../assets/images/avatar.jpg')} style={styles.profileLinkAvatar}/>
+              <View style={styles.profileLinkInfo}>
+                <View>
+                  <Text style={styles.userName}>nikitaromanchik</Text>
+                  <Text style={styles.name}>Nikita Romanchik</Text>
+                </View>
               </View>
             </View>
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
-          <More />
-        </TouchableOpacity>
-      </View>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={17}>
-        <View style={styles.flexOne}>
-          <FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
-            style={styles.flexOne}
-            data={messages}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.content}>
-                <Text>{item.text}</Text>
-              </View>
-            )}
-            inverted
-            showsVerticalScrollIndicator={false}
-          />
-          <View style={styles.enterMessage}>
-            <TouchableOpacity style={styles.clipIcon} onPress={() => {}} activeOpacity={1}>
-              <Clip />
-            </TouchableOpacity>
-            <View style={styles.sendMessage}>
-              <TextInput
-                value={enterMassege}
-                onChangeText={setEnterMassege}
-                multiline={true}
-                style={styles.enterMessageField}
-                placeholder="Message..."
-                maxLength={100}
-                placeholderTextColor={Colors.gray}
-              />
-              {isKeyboardVisible && (
-                <Plain />
-              )}
-            </View>
-          </View>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.moreIcon} onPress={() => {bottomSheetRef.current.expand()}} activeOpacity={1}>
+            <More />
+          </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={17}>
+          <View style={styles.flexOne}>
+            <FlatList
+              contentContainerStyle={{ flexGrow: 1 }}
+              style={styles.flexOne}
+              data={messages}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <View style={styles.content}>
+                  <Text>{item.text}</Text>
+                </View>
+              )}
+              inverted
+              showsVerticalScrollIndicator={false}
+            />
+            <View style={styles.enterMessage}>
+              <TouchableOpacity style={styles.clipIcon} onPress={() => {}} activeOpacity={1}>
+                <Clip />
+              </TouchableOpacity>
+              <View style={styles.sendMessage}>
+                <TextInput
+                  value={enterMassege}
+                  onChangeText={setEnterMassege}
+                  multiline={true}
+                  style={styles.enterMessageField}
+                  placeholder="Message..."
+                  maxLength={100}
+                  placeholderTextColor={Colors.gray}
+                />
+                {isKeyboardVisible && (
+                  <Plain />
+                )}
+              </View>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+
+
+
+        <BottomSheet
+          ref={bottomSheetRef}
+          snapPoints={snapPoints}
+          index={-1}
+          enablePanDownToClose={true}
+          backgroundStyle={{ backgroundColor: Colors.liteGray }}
+        >
+          <BottomSheetView style={styles.contentContainer}>
+            <Text>Write message</Text>
+          </BottomSheetView>
+        </BottomSheet>
+
+
+
+      </GestureHandlerRootView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  contentContainer: {
+    flex: 1,
+    padding: 36,
+    alignItems: 'center',
+  },
+
+  
+
   container: {
     flex: 1,
     backgroundColor: Colors.white,

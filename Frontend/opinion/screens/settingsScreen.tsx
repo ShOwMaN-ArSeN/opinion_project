@@ -5,8 +5,6 @@ import Back from '../assets/images/back'
 import Bell from '../assets/images/bell'
 import Bookmark from '../assets/images/bookmark'
 import UserBox from '../assets/images/userBox'
-import Clock from '../assets/images/clock'
-import Trash from '../assets/images/trash';
 
 export function SettingsScreen({ navigation }) {
   return (
@@ -30,10 +28,6 @@ export function SettingsScreen({ navigation }) {
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Bookmark />
           <Text style={styles.settingText}>Saved</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-          <Clock />
-          <Text style={styles.settingText}>Archive</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Lock />
