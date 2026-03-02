@@ -17,6 +17,9 @@ import { PrivateChatScreen } from './screens/privateChatScreen';
 import { SettingsScreen } from './screens/settingsScreen';
 import { EditProfileScreen } from './screens/editProfileScreen';
 import { AnalyticsScreen } from './screens/analyticsScreen';
+import { NewMessageScreen } from './screens/newMessageScreen';
+import { NewOpineScreen } from './screens/newOpineScreen';
+import { SearchScreen } from './screens/searchScreen';
 
 SplashScreen.preventAutoHideAsync();
 const Stack = createNativeStackNavigator();
@@ -52,8 +55,11 @@ export default function App() {
             <Stack.Screen name="profile" component={ProfileScreen} options={{animation: 'fade', animationDuration: 100}}/>
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_bottom', animationDuration: 400}}/>
+            <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="analytics" component={AnalyticsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="newOpine" component={NewOpineScreen} options={{animation: 'slide_from_bottom', animationDuration: 350}}/>
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaView>

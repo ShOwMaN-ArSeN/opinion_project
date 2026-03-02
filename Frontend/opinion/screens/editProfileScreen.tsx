@@ -48,29 +48,9 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 12,
   },
-  iconSetting: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 2,
-    paddingBottom: 5,
-    paddingVertical: 15,
-  },
-  settingText: {
-    fontSize: 14,
-    letterSpacing: 0.5,
-    marginLeft: 7,
-    fontFamily: 'openSansSemiBold',
-  },
   line: {
     marginTop: 10,
     borderBottomWidth: 1,
     borderBottomColor: Colors.liteGray,
   },
-  settingBottomtText: {
-    fontSize: 14,
-    letterSpacing: 0.5,
-    marginLeft: 4,
-    fontFamily: 'openSansSemiBold',
-    color: 'red',
-  }
 });

@@ -11,6 +11,7 @@ export function SearchField() {
       onChangeText={setSearch}
       style={styles.search}
       placeholder="Search"
+      maxLength={100}
       placeholderTextColor={Colors.gray}
     />
   )
@@ -21,8 +22,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.liteGray,
-    borderRadius: 16,
-    paddingHorizontal: 20,
+    borderRadius: 50,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
     height: 42,
     fontSize: 15,
     fontFamily: 'openSansSemiBold',

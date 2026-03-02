@@ -3,13 +3,15 @@ import * as Haptics from 'expo-haptics';
 import Plus from '../assets/images/plus';
 import { Colors } from '../shared/tokens';
 
-export function AddOpineButton() {
+export function AddOpineButton({ navigation }) {
   const addPostPress = () => {
     if (Platform.OS === 'ios') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } else {
       Vibration.vibrate(50);
     }
+
+    navigation.navigate('newOpine')
   };
 
   return(
