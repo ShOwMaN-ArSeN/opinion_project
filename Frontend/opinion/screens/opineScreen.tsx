@@ -1,7 +1,5 @@
 import { useState, useCallback, useRef, useMemo } from 'react';
 import { StyleSheet, Text, FlatList, View, TouchableOpacity, Image, RefreshControl } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import BottomSheet, { BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Colors } from '../shared/tokens';
 import Posts from '../assets/images/posts';
 import Chats from '../assets/images/chats';
@@ -10,13 +8,12 @@ import Activity from '../assets/images/activity';
 import Profile from '../assets/images/profile';
 import Search from '../assets/images/search';
 import Align from '../assets/images/align';
+import Logo from '../assets/images/logo';
 import { AddOpineButton } from '../components/addOpineButton'
 
 export function OpineScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const flatListRef = useRef(null);
-  const snapPoints = useMemo(() => ['40%'], []); 
-  const bottomSheetRef = useRef(null);
 
   const refresh = useCallback(() => {
     flatListRef.current?.scrollToOffset({
@@ -29,24 +26,15 @@ export function OpineScreen({ navigation }) {
     }, 1000);
   }, []);
 
-  // const renderBackdrop = useCallback((props) => (
-  //   <BottomSheetBackdrop
-  //     {...props}
-  //     appearsOnIndex={5}
-  //     disappearsOnIndex={-1}
-  //     pressBehavior="close"
-  //     opacity={0.01}
-  //   />
-  // ), []);
-
   const headerComponent = () => (
     <View style={styles.header}>
-      <TouchableOpacity style={styles.menuIcon} onPress={() => {bottomSheetRef.current.expand()}} activeOpacity={1}>
+      <TouchableOpacity style={styles.menuIcon} onPress={() => {}} activeOpacity={1}>
         <Align />
       </TouchableOpacity>
-      <TouchableOpacity style={styles.logoIcon} onPress={refresh} activeOpacity={1}>
+      {/* <TouchableOpacity style={styles.logoIcon} onPress={refresh} activeOpacity={1}>
+        <Logo />
         <Image source={require('../assets/images/logo.png')} style={styles.logoRefreshButtom} />
-      </TouchableOpacity>
+      </TouchableOpacity> */}
       <TouchableOpacity style={styles.searchIcon} onPress={() => {navigation.navigate('search')}} activeOpacity={1}>
         <Search />
       </TouchableOpacity>
@@ -59,68 +47,46 @@ export function OpineScreen({ navigation }) {
   }));
 
   return (
-    <GestureHandlerRootView>
-      <View style={styles.container}>
-        <FlatList
-          contentContainerStyle={{ flexGrow: 1 }}
-          ref={flatListRef}
-          style={styles.flexOne}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.content}>
-              <Text>{item.text}</Text>
-            </View>
-          )}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={headerComponent}
-          stickyHeaderIndices={[0]}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-          }
-        />
+    <View style={styles.container}>
+      <FlatList
+        contentContainerStyle={{ flexGrow: 1 }}
+        ref={flatListRef}
+        style={styles.flexOne}
+        data={messages}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.content}>
+            <Text>{item.text}</Text>
+          </View>
+        )}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={headerComponent}
+        stickyHeaderIndices={[0]}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+        }
+      />
 
-        <View style={styles.bottomBar}>
-          <TouchableOpacity style={styles.bottomIcon}>
-            <Posts fill={"#000"} />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
-            <Chats />
-          </TouchableOpacity>
-          <AddOpineButton navigation={navigation} />
-          <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
-            <Activity />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
-            <Profile />
-          </TouchableOpacity>
-        </View> 
-
-        <BottomSheet
-          ref={bottomSheetRef}
-          snapPoints={snapPoints}
-          index={-1}
-          enablePanDownToClose={true}
-          // backdropComponent={renderBackdrop}
-          backgroundStyle={{ backgroundColor: Colors.liteGray }}
-        >
-          <BottomSheetView style={styles.feeds}>
-            <View></View>
-          </BottomSheetView>
-        </BottomSheet>
-
-
-      </View>
-    </GestureHandlerRootView>
+      <View style={styles.bottomBar}>
+        <TouchableOpacity style={styles.bottomIcon}>
+          <Posts fill={"#000"} />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
+          <Chats />
+        </TouchableOpacity>
+        <AddOpineButton navigation={navigation} />
+        <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
+          <Activity />
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
+          <Profile />
+        </TouchableOpacity>
+      </View> 
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  feeds: {
-    // flex: 1,
-    // alignItems: 'center',
-    // padding: 50,
-  },
   flexOne: {
     flex: 1,
   },
@@ -156,13 +122,11 @@ const styles = StyleSheet.create({
   menuIcon: {
     paddingLeft: 3,
     paddingRight: 14,
-    paddingVertical: 7,
     borderRadius: 12,
   },
   searchIcon: {
     paddingLeft: 14,
     paddingRight: 3,
-    paddingVertical: 7,
     borderRadius: 12,
   },
   bottomBar: {

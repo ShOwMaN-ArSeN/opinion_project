@@ -15,7 +15,6 @@ export function SearchScreen({ navigation }) {
       <View style={styles.line}/>
       <View style={styles.content}>
         <SearchField /> 
-
       </View>
     </View>
   );
