@@ -18,8 +18,11 @@ import { SettingsScreen } from './screens/settingsScreen';
 import { EditProfileScreen } from './screens/editProfileScreen';
 import { AnalyticsScreen } from './screens/analyticsScreen';
 import { NewMessageScreen } from './screens/newMessageScreen';
-import { NewOpineScreen } from './screens/newOpineScreen';
 import { SearchScreen } from './screens/searchScreen';
+import { FeedsScreen } from './screens/feedsShreen'
+import { FollowersScreen } from './screens/followersScreen'
+import { NewOpineScreen } from './screens/newOpineScreen';
+import { FollowingOpineScreen } from './screens/followingOpineScreens';
 
 SplashScreen.preventAutoHideAsync();
 const Stack = createNativeStackNavigator();
@@ -59,7 +62,10 @@ export default function App() {
             <Stack.Screen name="analytics" component={AnalyticsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="newOpine" component={NewOpineScreen} options={{animation: 'slide_from_bottom', animationDuration: 350}}/>
+            <Stack.Screen name="followingOpine" component={FollowingOpineScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="feeds" component={FeedsScreen} options={{presentation: 'formSheet', gestureDirection: 'vertical', animation: 'slide_from_bottom', sheetGrabberVisible: true, sheetInitialDetentIndex: 0, sheetAllowedDetents: [0.30], sheetCornerRadius: 25,  sheetElevation: 24, contentStyle: {backgroundColor: Colors.white}}}/>
+            <Stack.Screen name="followers" component={FollowersScreen} options={{presentation: 'formSheet', gestureDirection: 'vertical', animation: 'slide_from_bottom', sheetGrabberVisible: true, sheetInitialDetentIndex: 0, sheetAllowedDetents: [1], sheetCornerRadius: 25, sheetElevation: 24, contentStyle: {backgroundColor: Colors.white}}}/>
+            <Stack.Screen name="newOpine" component={NewOpineScreen} options={{presentation: 'formSheet', gestureDirection: 'vertical', animation: 'slide_from_bottom', sheetGrabberVisible: true, sheetInitialDetentIndex: 0, sheetAllowedDetents: [1], sheetCornerRadius: 25, sheetElevation: 24, contentStyle: {backgroundColor: Colors.white}}}/>
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaView>
