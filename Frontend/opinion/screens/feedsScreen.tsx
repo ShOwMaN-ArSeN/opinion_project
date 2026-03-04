@@ -1,40 +1,51 @@
 import { useState, useCallback, useRef, useMemo } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity, Image, RefreshControl } from 'react-native';
+import { StyleSheet, Text, FlatList, View, TouchableOpacity, Image, RefreshControl, Platform, Vibration } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '../shared/tokens';
-import Posts from '../assets/images/posts';
+import Feeds from '../assets/images/feeds';
 import Chats from '../assets/images/chats';
 import Plus from '../assets/images/plus';
-import Activity from '../assets/images/activity';
+import Likes from '../assets/images/likes';
 import Profile from '../assets/images/profile';
 import Search from '../assets/images/search';
 import Align from '../assets/images/align';
 import Logo from '../assets/images/logo';
-import { AddOpineButton } from '../components/addOpineButton'
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
-export function OpineScreen({ navigation }) {
+import { Padding } from '../components/padding';
+
+
+export function FeedsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const flatListRef = useRef(null);
+  const snapPointsFeeds = useMemo(() => ['30%'], []);
+  const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
 
   const refresh = useCallback(() => {
-    flatListRef.current?.scrollToOffset({
-      offset: 0,
-      animated: true,
-    });
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
     }, 1000);
   }, []);
 
+  const renderBackdrop = useCallback((props) => (
+		<BottomSheetBackdrop 
+      {...props}        
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={0.3} 
+      pressBehavior="close" 
+    />
+  ), []);
+
   const headerComponent = () => (
     <View style={styles.header}>
-      <TouchableOpacity style={styles.menuIcon} onPress={() => {}} activeOpacity={1}>
+      <TouchableOpacity style={styles.menuIcon} onPress={() => {bottomSheetFeedsRef.current.present()}} activeOpacity={1}>
         <Align />
       </TouchableOpacity>
-      {/* <TouchableOpacity style={styles.logoIcon} onPress={refresh} activeOpacity={1}>
-        <Logo />
-        <Image source={require('../assets/images/logo.png')} style={styles.logoRefreshButtom} />
-      </TouchableOpacity> */}
+      <Logo />
       <TouchableOpacity style={styles.searchIcon} onPress={() => {navigation.navigate('search')}} activeOpacity={1}>
         <Search />
       </TouchableOpacity>
@@ -48,6 +59,7 @@ export function OpineScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <Padding />
       <FlatList
         contentContainerStyle={{ flexGrow: 1 }}
         ref={flatListRef}
@@ -66,27 +78,30 @@ export function OpineScreen({ navigation }) {
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
       />
-
-      <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.bottomIcon}>
-          <Posts fill={"#000"} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
-          <Chats />
-        </TouchableOpacity>
-        <AddOpineButton navigation={navigation} />
-        <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
-          <Activity />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
-          <Profile />
-        </TouchableOpacity>
-      </View> 
+      
+      <BottomSheetModal
+        ref={bottomSheetFeedsRef}
+        snapPoints={snapPointsFeeds}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={styles.sheetBackground}
+      >
+        <BottomSheetView style={styles.bottomcontent}>
+          <Text>Feeds</Text>
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  bottomcontent: {
+    padding: 40,
+  },
+  sheetBackground: {
+    backgroundColor: Colors.white,
+  },
   flexOne: {
     flex: 1,
   },
@@ -117,33 +132,17 @@ const styles = StyleSheet.create({
   logoIcon: {
     borderRadius: 12,
     paddingHorizontal: 10,
-    paddingVertical: 4,
   },
   menuIcon: {
     paddingLeft: 3,
     paddingRight: 14,
     borderRadius: 12,
+    paddingVertical: 4,
   },
   searchIcon: {
     paddingLeft: 14,
     paddingRight: 3,
     borderRadius: 12,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'center',
-    width: '100%',
-    alignItems: 'center',
-    paddingTop: 5,
-    paddingBottom: 28,
-  },
-  bottomIcon: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 12,
-  },
-  text: {
-    fontSize: 40,
+    paddingVertical: 4,
   },
 });

@@ -1,21 +1,24 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '../shared/tokens';
 import Back from '../assets/images/back'
 
 export function AnalyticsScreen({ navigation }) {
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
-          <Back />
-        </TouchableOpacity>
-        <Text style={styles.headerText}>Analytics</Text>
-      </View>
-      <View style={styles.line}/>
-      <View style={styles.content}>
-        
-      </View>
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView edges={['top']} style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+            <Back />
+          </TouchableOpacity>
+          <Text style={styles.headerText}>Analytics</Text>
+        </View>
+        <View style={styles.line}/>
+        <View style={styles.content}>
+          
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 

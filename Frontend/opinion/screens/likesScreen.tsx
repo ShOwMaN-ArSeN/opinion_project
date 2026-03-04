@@ -1,12 +1,11 @@
 import { useState, useCallback, useRef } from 'react';
 import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } from 'react-native';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '../shared/tokens';
-import Posts from '../assets/images/posts';
+import Feeds from '../assets/images/feeds';
 import Chats from '../assets/images/chats';
-import Activity from '../assets/images/activity';
+import Likes from '../assets/images/likes';
 import Profile from '../assets/images/profile';
-import { AddOpineButton } from '../components/addOpineButton'
-
 
 export function LikesScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -25,49 +24,37 @@ export function LikesScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.messagesText}>Likes</Text>
-      </View>
-
-      <FlatList
-        contentContainerStyle={{ flexGrow: 1 }}
-        style={styles.flexOne}
-        data={messages}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.content}>
-            <Text>{item.text}</Text>
-          </View>
-        )}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-        }
-      />
-
-      <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.bottomIcon} onPress={() => {navigation.replace('opine')}}>
-          <Posts />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('chats')}} style={styles.bottomIcon}>
-          <Chats />
-        </TouchableOpacity>
-        <AddOpineButton navigation={navigation} />
-        <TouchableOpacity style={styles.bottomIcon}>
-          <Activity fill={"#000"} stroke={"#ffffff"} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
-          <Profile />
-        </TouchableOpacity>
-      </View>
-    </View>
+    {/* <SafeAreaProvider>
+    <SafeAreaView edges={['top']} style={styles.container}> */}
+        <View style={styles.header}>
+          <Text style={styles.messagesText}>Likes</Text>
+        </View>
+        <FlatList
+          contentContainerStyle={{ flexGrow: 1 }}
+          style={styles.flexOne}
+          data={messages}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.content}>
+              <Text>{item.text}</Text>
+            </View>
+          )}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+          }
+        />
+        </View>
+    //    </SafeAreaView>
+    // </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-container: {
+  container: {
     flex: 1,
     backgroundColor: Colors.white,
+    paddingTop: 20,
   },
   flexOne: {
     flex: 1,
@@ -90,20 +77,6 @@ container: {
   pencilIcon: {
     paddingLeft: 14,
     paddingRight: 3,
-    paddingVertical: 7,
-    borderRadius: 12,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'center',
-    width: '100%',
-    alignItems: 'center',
-    paddingTop: 5,
-    paddingBottom: 28,
-  },
-  bottomIcon: {
-    paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 12,
   },

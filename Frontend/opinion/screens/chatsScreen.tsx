@@ -1,15 +1,15 @@
 import { useState, useCallback, useMemo, useRef } from 'react';
 import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl  } from 'react-native';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '../shared/tokens';
-import Posts from '../assets/images/posts';
+import Feeds from '../assets/images/feeds';
 import Chats from '../assets/images/chats';
-import Activity from '../assets/images/activity';
+import Likes from '../assets/images/likes';
 import Profile from '../assets/images/profile';
 import Pencile from '../assets/images/pencile'
 import { ChatsBaner } from '../components/chatsBaner'
 import { SearchField } from '../components/searchField'
 import { Chat } from '../components/chat'
-import { AddOpineButton } from '../components/addOpineButton'
 
 export function ChatsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -22,42 +22,29 @@ export function ChatsScreen({ navigation }) {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.messagesText}>Messages</Text>
-        <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('newMessage')}} activeOpacity={1}>
-          <Pencile />
-        </TouchableOpacity>
-      </View>
-      <ScrollView
-        contentContainerStyle={{flexGrow: 1}}
-        showsVerticalScrollIndicator={false} 
-        decelerationRate="normal"
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-        }
-      >
-        <View style={styles.content}>
-          <SearchField />
-          <Chat navigation={navigation}/>
+    <SafeAreaProvider>
+      <SafeAreaView edges={['top']} style={styles.container}>
+        <View style={styles.header}>
+          <Text style={styles.messagesText}>Messages</Text>
+          <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('newMessage')}} activeOpacity={1}>
+            <Pencile />
+          </TouchableOpacity>
         </View>
-      </ScrollView>
-      <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.bottomIcon} onPress={() => {navigation.replace('opine')}}>
-          <Posts />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.bottomIcon}>
-          <Chats fill={"#000"} stroke={"#ffffff"}/>
-        </TouchableOpacity>
-        <AddOpineButton navigation={navigation} />
-        <TouchableOpacity onPress={() => {navigation.replace('likes')}} style={styles.bottomIcon}>
-          <Activity />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => {navigation.replace('profile')}} style={styles.bottomIcon}>
-          <Profile />
-        </TouchableOpacity>
-      </View>
-    </View>
+        <ScrollView
+          contentContainerStyle={{flexGrow: 1}}
+          showsVerticalScrollIndicator={false} 
+          decelerationRate="normal"
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+          }
+        >
+          <View style={styles.content}>
+            <SearchField />
+            <Chat navigation={navigation}/>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -85,20 +72,6 @@ const styles = StyleSheet.create({
   pencilIcon: {
     paddingLeft: 14,
     paddingRight: 3,
-    paddingVertical: 7,
-    borderRadius: 12,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'center',
-    width: '100%',
-    alignItems: 'center',
-    paddingTop: 5,
-    paddingBottom: 28,
-  },
-  bottomIcon: {
-    paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 12,
   },
