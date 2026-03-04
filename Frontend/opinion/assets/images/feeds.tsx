@@ -1,7 +1,6 @@
 import * as React from "react"
 import Svg, { Path } from "react-native-svg"
-
-const Activity = (props) => (
+const Feeds = (props) => (
   <Svg
     width={29}
     height={29}
@@ -14,8 +13,8 @@ const Activity = (props) => (
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={2}
-      d="M17 4c-3.2 0-5 2.667-5 4 0-1.333-1.8-4-5-4S3 6.667 3 8c0 7 9 12 9 12s9-5 9-12c0-1.333-.8-4-4-4z"
+      d="M20 19v-8.5a1 1 0 0 0-.4-.8l-7-5.25a1 1 0 0 0-1.2 0l-7 5.25a1 1 0 0 0-.4.8V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1z"
     />
   </Svg>
 )
-export default Activity
+export default Feeds

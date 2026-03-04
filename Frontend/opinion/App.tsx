@@ -1,16 +1,17 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { useState, useCallback, useEffect } from 'react';
+import { StyleSheet, View, TouchableOpacity, Platform, Vibration } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font'
 import { Colors } from './shared/tokens';
 import { SignInScreen } from './screens/signInScreen';
 import { SignUpScreen } from './screens/signUpScreen';
-import { OpineScreen } from './screens/opineScreen';
+import { FeedsScreen } from './screens/feedsScreen';
 import { ProfileScreen } from './screens/profileScreen';
+import { CreateScreen } from './screens/createScreen';
 import { ChatsScreen } from './screens/chatsScreen';
 import { LikesScreen } from './screens/likesScreen';
 import { PrivateChatScreen } from './screens/privateChatScreen';
@@ -19,13 +20,71 @@ import { EditProfileScreen } from './screens/editProfileScreen';
 import { AnalyticsScreen } from './screens/analyticsScreen';
 import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
-import { FeedsScreen } from './screens/feedsShreen'
-import { FollowersScreen } from './screens/followersScreen'
-import { NewOpineScreen } from './screens/newOpineScreen';
 import { FollowingOpineScreen } from './screens/followingOpineScreens';
+import * as Haptics from 'expo-haptics';
+import Feeds from './assets/images/feeds';
+import Chats from './assets/images/chats';
+import Plus from './assets/images/plus';
+import Likes from './assets/images/likes';
+import Profile from './assets/images/profile';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 SplashScreen.preventAutoHideAsync();
+const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+function CustomTabBar({ state, navigation }) {
+  const addOpinePress = useCallback(() => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    } else {
+      Vibration.vibrate(50);
+    }
+  }, []);
+
+  const currentIndex = state.index;
+
+  return (
+    <View style={styles.bottomBar}>
+      <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('feeds')}>
+        <Feeds fill={currentIndex === 0 ? "#000" : "#ffffff"} />
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('chats')}>
+        <Chats fill={currentIndex === 1 ? "#000" : "#ffffff"} stroke={currentIndex === 1 ? "#ffffff" : "#000"}/>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.plusBackground} onPress={addOpinePress} activeOpacity={1}>
+        <Plus />
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('likes')}>
+        <Likes fill={currentIndex === 3 ? "#000" : "#ffffff"} />
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('profile')}>
+        <Profile fill={currentIndex === 4 ? "#000" : "#ffffff"} />
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function BottomStack() {
+  return (
+    <Tab.Navigator
+      id="bottomStack"
+      screenOptions={{
+        headerShown: false,
+        tabBarShowLabel: false,
+        lazy: false,
+      }}
+      tabBar={(props) => <CustomTabBar {...props} />}
+    >
+      <Tab.Screen name="feeds" component={FeedsScreen} />
+      <Tab.Screen name="chats" component={ChatsScreen} />
+      <Tab.Screen name="create"component={CreateScreen} />
+      <Tab.Screen name="likes" component={LikesScreen} />
+      <Tab.Screen name="profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
+}
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -35,7 +94,7 @@ export default function App() {
   });
 
   const onLayoutRootView = useCallback(async () => {
-    if (fontsLoaded) {
+    if(fontsLoaded) {
       await SplashScreen.hideAsync();
     }
   }, [fontsLoaded]);
@@ -44,38 +103,51 @@ export default function App() {
     return null;
   };
 
+
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container} edges={['top']} onLayout={onLayoutRootView}>
-        <StatusBar style="auto"/>
-        <NavigationContainer>
-          <Stack.Navigator id="mainStack" screenOptions={{headerShown: false, animation: 'none'}}>
-            {/* <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
-            <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> */}
-            <Stack.Screen name="opine" component={OpineScreen} options={{animation: 'fade', animationDuration: 100}}/>
-            <Stack.Screen name="chats" component={ChatsScreen} options={{animation: 'fade', animationDuration: 100}}/>
-            <Stack.Screen name="likes" component={LikesScreen} options={{animation: 'fade', animationDuration: 100}}/>
-            <Stack.Screen name="profile" component={ProfileScreen} options={{animation: 'fade', animationDuration: 100}}/>
+    <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
+      <NavigationContainer>
+        <BottomSheetModalProvider>
+          <Stack.Navigator id="mainStack" initialRouteName="signIn" screenOptions={{headerShown: false, animation: 'none'}}>
+            <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
+            {/* <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> initialRouteName="signIn" */}
+
+            <Stack.Screen name="bottom" component={BottomStack} />
+
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
             <Stack.Screen name="analytics" component={AnalyticsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="followingOpine" component={FollowingOpineScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="feeds" component={FeedsScreen} options={{presentation: 'formSheet', gestureDirection: 'vertical', animation: 'slide_from_bottom', sheetGrabberVisible: true, sheetInitialDetentIndex: 0, sheetAllowedDetents: [0.30], sheetCornerRadius: 25,  sheetElevation: 24, contentStyle: {backgroundColor: Colors.white}}}/>
-            <Stack.Screen name="followers" component={FollowersScreen} options={{presentation: 'formSheet', gestureDirection: 'vertical', animation: 'slide_from_bottom', sheetGrabberVisible: true, sheetInitialDetentIndex: 0, sheetAllowedDetents: [1], sheetCornerRadius: 25, sheetElevation: 24, contentStyle: {backgroundColor: Colors.white}}}/>
-            <Stack.Screen name="newOpine" component={NewOpineScreen} options={{presentation: 'formSheet', gestureDirection: 'vertical', animation: 'slide_from_bottom', sheetGrabberVisible: true, sheetInitialDetentIndex: 0, sheetAllowedDetents: [1], sheetCornerRadius: 25, sheetElevation: 24, contentStyle: {backgroundColor: Colors.white}}}/>
+            <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
+            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
+            <Stack.Screen name="followingOpine" component={FollowingOpineScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
           </Stack.Navigator>
-        </NavigationContainer>
-      </SafeAreaView>
-    </SafeAreaProvider>
+        </BottomSheetModalProvider>
+      </NavigationContainer>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  bottomBar: {
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'center',
+    width: '100%',
+    alignItems: 'center',
+    paddingTop: 5,
+    paddingBottom: 28,
     backgroundColor: Colors.white,
+  },
+  bottomIcon: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 12,
+  },
+  plusBackground: {
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 12,
+    backgroundColor: Colors.liteGray,
   },
 });

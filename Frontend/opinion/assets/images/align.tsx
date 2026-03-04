@@ -1,7 +1,7 @@
 import * as React from "react"
 import Svg, { Path } from "react-native-svg"
 const Align = (props) => (
-    <Svg
+  <Svg
     width={29}
     height={29}
     fill="none"
@@ -13,7 +13,7 @@ const Align = (props) => (
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={2}
-      d="M6 8h12M6 12h12M6 16h12"
+      d="M6 9h12M6 15h12"
     />
   </Svg>
 )

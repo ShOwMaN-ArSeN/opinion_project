@@ -15,7 +15,7 @@ export function SignInScreen({ navigation }) {
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
         <View style={styles.logo}>
-          <Image style={styles.logoImage} source={require('../assets/images/logo.jpg')}/>
+          <Image style={styles.logoImage} source={require('../assets/images/logo.png')}/>
           <Text style={styles.logoText}>Opinion</Text>
         </View>
         <View style={styles.formEnter}>
@@ -33,7 +33,7 @@ export function SignInScreen({ navigation }) {
         <View style={styles.formButton}>
           <TouchableText title="Forgot password?" />
           <ConfirmButton title='Sing In' 
-            onPress={() => navigation.replace('posts')}
+            onPress={() => navigation.replace('bottom')}
           />
           <TouchableOpacity style={styles.signInGoogleButton} activeOpacity={0.7}>
             <View style={styles.signInGoogleButtonContent}>
@@ -42,7 +42,7 @@ export function SignInScreen({ navigation }) {
             </View>
           </TouchableOpacity>
           <TouchableText title="Don't have an account?" 
-            onPress={() => navigation.replace('signUp')}
+            onPress={() => navigation.navigate('signUp')}
           />
         </View> 
        </SafeAreaView>
@@ -53,7 +53,7 @@ export function SignInScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 25,
+    paddingHorizontal: 30,
     backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   logo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 5,
     marginBottom: 80,
   },
   logoImage: {

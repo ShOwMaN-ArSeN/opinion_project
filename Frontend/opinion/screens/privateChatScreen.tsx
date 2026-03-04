@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '../shared/tokens';
 import More from '../assets/images/more'
 import Back from '../assets/images/back'
@@ -33,8 +32,8 @@ export function PrivateChatScreen({ navigation }) {
   }));
 
   return (
-    <View style={styles.container}>
-      <GestureHandlerRootView>
+    <SafeAreaProvider>
+      <SafeAreaView edges={['top']} style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
             <Back />
@@ -50,11 +49,11 @@ export function PrivateChatScreen({ navigation }) {
               </View>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.moreIcon} onPress={() => {bottomSheetRef.current.expand()}} activeOpacity={1}>
+          <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
             <More />
           </TouchableOpacity>
         </View>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={17}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={-30}>
           <View style={styles.flexOne}>
             <FlatList
               contentContainerStyle={{ flexGrow: 1 }}
@@ -90,37 +89,12 @@ export function PrivateChatScreen({ navigation }) {
             </View>
           </View>
         </KeyboardAvoidingView>
-
-
-
-        <BottomSheet
-          ref={bottomSheetRef}
-          snapPoints={snapPoints}
-          index={-1}
-          enablePanDownToClose={true}
-          backgroundStyle={{ backgroundColor: Colors.liteGray }}
-        >
-          <BottomSheetView style={styles.contentContainer}>
-            <Text>Write message</Text>
-          </BottomSheetView>
-        </BottomSheet>
-
-
-
-      </GestureHandlerRootView>
-    </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  contentContainer: {
-    flex: 1,
-    padding: 36,
-    alignItems: 'center',
-  },
-
-  
-
   container: {
     flex: 1,
     backgroundColor: Colors.white,

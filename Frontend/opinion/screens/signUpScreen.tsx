@@ -65,7 +65,7 @@ export function SignUpScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 25,
+    paddingHorizontal: 30,
     backgroundColor: Colors.white,
     alignItems: 'center',
     justifyContent: 'center',
