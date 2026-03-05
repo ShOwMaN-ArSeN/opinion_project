@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
 import Lock from '../assets/images/lock'
 import Back from '../assets/images/back'
@@ -9,42 +9,41 @@ import UserBox from '../assets/images/userBox'
 
 export function SettingsScreen({ navigation }) {
   return (
-    <SafeAreaProvider>
-      <SafeAreaView edges={['top']} style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
-            <Back />
-          </TouchableOpacity>
-          <Text style={styles.headerText}>Settings</Text>
-        </View>
+    <View style={styles.container}>
+      <Padding />
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+          <Back />
+        </TouchableOpacity>
+        <Text style={styles.headerText}>Settings</Text>
+      </View>
+      <View style={styles.line}/>
+      <View style={styles.content}>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
+          <UserBox />
+          <Text style={styles.settingText}>Account status</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
+          <Bell />
+          <Text style={styles.settingText}>Nitifications</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
+          <Bookmark />
+          <Text style={styles.settingText}>Saved</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
+          <Lock />
+          <Text style={styles.settingText}>Privacy</Text>
+        </TouchableOpacity>
         <View style={styles.line}/>
-        <View style={styles.content}>
-          <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-            <UserBox />
-            <Text style={styles.settingText}>Account status</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-            <Bell />
-            <Text style={styles.settingText}>Nitifications</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-            <Bookmark />
-            <Text style={styles.settingText}>Saved</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-            <Lock />
-            <Text style={styles.settingText}>Privacy</Text>
-          </TouchableOpacity>
-          <View style={styles.line}/>
-          <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-            <Text style={styles.settingBottomtText}>Delete account</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.replace('signIn')} activeOpacity={1}>
-            <Text style={styles.settingBottomtText}>Log out</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    </SafeAreaProvider>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
+          <Text style={styles.settingBottomtText}>Delete account</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.replace('signIn')} activeOpacity={1}>
+          <Text style={styles.settingBottomtText}>Log out</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
