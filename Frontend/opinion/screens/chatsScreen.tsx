@@ -1,15 +1,10 @@
 import { useState, useCallback, useMemo, useRef } from 'react';
-import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl  } from 'react-native';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl } from 'react-native';
 import { Colors } from '../shared/tokens';
-import Feeds from '../assets/images/feeds';
-import Chats from '../assets/images/chats';
-import Likes from '../assets/images/likes';
-import Profile from '../assets/images/profile';
 import Pencile from '../assets/images/pencile'
-import { ChatsBaner } from '../components/chatsBaner'
 import { SearchField } from '../components/searchField'
 import { Chat } from '../components/chat'
+import { Padding } from '../components/padding';
 
 export function ChatsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -22,29 +17,28 @@ export function ChatsScreen({ navigation }) {
   }, []);
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView edges={['top']} style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.messagesText}>Messages</Text>
-          <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('newMessage')}} activeOpacity={1}>
-            <Pencile />
-          </TouchableOpacity>
+    <View style={styles.container}>
+      <Padding />
+      <View style={styles.header}>
+        <Text style={styles.messagesText}>Messages</Text>
+        <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('search')}} activeOpacity={1}>
+          <Pencile />
+        </TouchableOpacity>
+      </View>
+      <ScrollView
+        contentContainerStyle={{flexGrow: 1}}
+        showsVerticalScrollIndicator={false} 
+        decelerationRate="normal"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+        }
+      >
+        <View style={styles.content}>
+          <SearchField />
+          <Chat navigation={navigation}/>
         </View>
-        <ScrollView
-          contentContainerStyle={{flexGrow: 1}}
-          showsVerticalScrollIndicator={false} 
-          decelerationRate="normal"
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-          }
-        >
-          <View style={styles.content}>
-            <SearchField />
-            <Chat navigation={navigation}/>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </SafeAreaProvider>
+      </ScrollView>
+    </View>
   );
 }
 

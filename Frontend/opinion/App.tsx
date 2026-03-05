@@ -1,7 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState, useCallback, useEffect } from 'react';
+
 import { StyleSheet, View, TouchableOpacity, Platform, Vibration } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import * as SplashScreen from 'expo-splash-screen';
@@ -41,6 +42,7 @@ function CustomTabBar({ state, navigation }) {
     } else {
       Vibration.vibrate(50);
     }
+    navigation.navigate('create');
   }, []);
 
   const currentIndex = state.index;
@@ -57,10 +59,10 @@ function CustomTabBar({ state, navigation }) {
         <Plus />
       </TouchableOpacity>
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('likes')}>
-        <Likes fill={currentIndex === 3 ? "#000" : "#ffffff"} />
+        <Likes fill={currentIndex === 2 ? "#000" : "#ffffff"} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('profile')}>
-        <Profile fill={currentIndex === 4 ? "#000" : "#ffffff"} />
+        <Profile fill={currentIndex === 3 ? "#000" : "#ffffff"} />
       </TouchableOpacity>
     </View>
   );
@@ -79,7 +81,6 @@ function BottomStack() {
     >
       <Tab.Screen name="feeds" component={FeedsScreen} />
       <Tab.Screen name="chats" component={ChatsScreen} />
-      <Tab.Screen name="create"component={CreateScreen} />
       <Tab.Screen name="likes" component={LikesScreen} />
       <Tab.Screen name="profile" component={ProfileScreen} />
     </Tab.Navigator>
@@ -108,12 +109,13 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
       <NavigationContainer>
         <BottomSheetModalProvider>
-          <Stack.Navigator id="mainStack" initialRouteName="signIn" screenOptions={{headerShown: false, animation: 'none'}}>
+          <Stack.Navigator id="mainStack" initialRouteName="signIn" screenOptions={{headerShown: false}}>
             <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             {/* <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> initialRouteName="signIn" */}
 
-            <Stack.Screen name="bottom" component={BottomStack} />
+            <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
 
+            <Stack.Screen name="create"component={CreateScreen} options={{animation: 'slide_from_bottom', gestureEnabled: false, animationDuration: 450}}/> 
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 

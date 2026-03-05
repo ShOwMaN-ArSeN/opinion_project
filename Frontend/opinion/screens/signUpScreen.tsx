@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, Image, View, TouchableOpacity } from 'react-native';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { Padding } from '../components/padding';
 import { Input } from '../components/input';
 import { InputPassword } from '../components/inputPassword';
 import { TouchableText } from '../components/touchableText';
@@ -14,51 +14,50 @@ export function SignUpScreen({ navigation }) {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <View style={styles.informationText}>
-          <Text style={styles.textOne}>Create your</Text>
-          <Text style={styles.textTwo}>account</Text>
-        </View>
-        <View style={styles.formEnter}>
-          <Input 
-            placeholder="Enter Name"
-            value={name}
-            onChangeText={setName}
-          />
-          <Input 
-            placeholder="Enter Email"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <InputPassword 
-            placeholder="Enter Password"
-            value={password}
-            onChangeText={setPassword}
-          />
-          <InputPassword 
-            placeholder="Confirm Password"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-          />
-        </View>
-        <View style={styles.formButton}>
-          <ConfirmButton title='Sing Up'/>
-          <TouchableOpacity style={styles.signUpGoogleButton} activeOpacity={1}>
-            <View style={styles.signUpGoogleButtonContent}>
-              <Image source={require('../assets/images/google.png')} style={styles.signUpGoogleIcon}/>
-              <Text style={styles.signUpGoogleButtonText}>Sign Up With Google</Text>
-            </View>
-          </TouchableOpacity>
-          <View style={styles.haveAccount}>
-            <Text style={styles.haveAccountText}>Already have an account?</Text>
-            <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.replace('signIn')}>
-              <Text style={styles.touchableSignInText}>Sign In</Text>
-            </TouchableOpacity>
+    <View style={styles.container}>
+      <Padding />
+      <View style={styles.informationText}>
+        <Text style={styles.textOne}>Create your</Text>
+        <Text style={styles.textTwo}>account</Text>
+      </View>
+      <View style={styles.formEnter}>
+        <Input 
+          placeholder="Enter Name"
+          value={name}
+          onChangeText={setName}
+        />
+        <Input 
+          placeholder="Enter Email"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <InputPassword 
+          placeholder="Enter Password"
+          value={password}
+          onChangeText={setPassword}
+        />
+        <InputPassword 
+          placeholder="Confirm Password"
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+        />
+      </View>
+      <View style={styles.formButton}>
+        <ConfirmButton title='Sing Up'/>
+        <TouchableOpacity style={styles.signUpGoogleButton} activeOpacity={1}>
+          <View style={styles.signUpGoogleButtonContent}>
+            <Image source={require('../assets/images/google.png')} style={styles.signUpGoogleIcon}/>
+            <Text style={styles.signUpGoogleButtonText}>Sign Up With Google</Text>
           </View>
-        </View> 
-       </SafeAreaView>
-    </SafeAreaProvider>
+        </TouchableOpacity>
+        <View style={styles.haveAccount}>
+          <Text style={styles.haveAccountText}>Already have an account?</Text>
+          <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.replace('signIn')}>
+            <Text style={styles.touchableSignInText}>Sign In</Text>
+          </TouchableOpacity>
+        </View>
+      </View> 
+    </View>
   );
 }
 

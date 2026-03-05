@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
 import More from '../assets/images/more'
 import Back from '../assets/images/back'
@@ -32,65 +32,64 @@ export function PrivateChatScreen({ navigation }) {
   }));
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView edges={['top']} style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
-            <Back />
-          </TouchableOpacity>
-          <TouchableOpacity activeOpacity={1} onPress={() => {}}>
-            <View style={styles.profileLink}>
-              <Image source={require('../assets/images/avatar.jpg')} style={styles.profileLinkAvatar}/>
-              <View style={styles.profileLinkInfo}>
-                <View>
-                  <Text style={styles.userName}>nikitaromanchik</Text>
-                  <Text style={styles.name}>Nikita Romanchik</Text>
-                </View>
-              </View>
-            </View>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
-            <More />
-          </TouchableOpacity>
-        </View>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={-30}>
-          <View style={styles.flexOne}>
-            <FlatList
-              contentContainerStyle={{ flexGrow: 1 }}
-              style={styles.flexOne}
-              data={messages}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <View style={styles.content}>
-                  <Text>{item.text}</Text>
-                </View>
-              )}
-              inverted
-              showsVerticalScrollIndicator={false}
-            />
-            <View style={styles.enterMessage}>
-              <TouchableOpacity style={styles.clipIcon} onPress={() => {}} activeOpacity={1}>
-                <Clip />
-              </TouchableOpacity>
-              <View style={styles.sendMessage}>
-                <TextInput
-                  value={enterMassege}
-                  onChangeText={setEnterMassege}
-                  multiline={true}
-                  style={styles.enterMessageField}
-                  placeholder="Message..."
-                  maxLength={100}
-                  placeholderTextColor={Colors.gray}
-                />
-                {isKeyboardVisible && (
-                  <Plain />
-                )}
+    <View style={styles.container}>
+      <Padding />
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+          <Back />
+        </TouchableOpacity>
+        <TouchableOpacity activeOpacity={1} onPress={() => {}}>
+          <View style={styles.profileLink}>
+            <Image source={require('../assets/images/avatar.jpg')} style={styles.profileLinkAvatar}/>
+            <View style={styles.profileLinkInfo}>
+              <View>
+                <Text style={styles.userName}>nikitaromanchik</Text>
+                <Text style={styles.name}>Nikita Romanchik</Text>
               </View>
             </View>
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </SafeAreaProvider>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
+          <More />
+        </TouchableOpacity>
+      </View>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={-30}>
+        <View style={styles.flexOne}>
+          <FlatList
+            contentContainerStyle={{ flexGrow: 1 }}
+            style={styles.flexOne}
+            data={messages}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <View style={styles.content}>
+                <Text>{item.text}</Text>
+              </View>
+            )}
+            inverted
+            showsVerticalScrollIndicator={false}
+          />
+          <View style={styles.enterMessage}>
+            <TouchableOpacity style={styles.clipIcon} onPress={() => {}} activeOpacity={1}>
+              <Clip />
+            </TouchableOpacity>
+            <View style={styles.sendMessage}>
+              <TextInput
+                value={enterMassege}
+                onChangeText={setEnterMassege}
+                multiline={true}
+                style={styles.enterMessageField}
+                placeholder="Message..."
+                maxLength={100}
+                placeholderTextColor={Colors.gray}
+              />
+              {isKeyboardVisible && (
+                <Plain />
+              )}
+            </View>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 

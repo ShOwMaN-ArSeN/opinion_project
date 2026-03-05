@@ -1,11 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } from 'react-native';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { StyleSheet, Text, FlatList, View, RefreshControl } from 'react-native';
 import { Colors } from '../shared/tokens';
-import Feeds from '../assets/images/feeds';
-import Chats from '../assets/images/chats';
-import Likes from '../assets/images/likes';
-import Profile from '../assets/images/profile';
+import { Padding } from '../components/padding';
 
 export function LikesScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -24,29 +20,26 @@ export function LikesScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-    {/* <SafeAreaProvider>
-    <SafeAreaView edges={['top']} style={styles.container}> */}
-        <View style={styles.header}>
-          <Text style={styles.messagesText}>Likes</Text>
-        </View>
-        <FlatList
-          contentContainerStyle={{ flexGrow: 1 }}
-          style={styles.flexOne}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.content}>
-              <Text>{item.text}</Text>
-            </View>
-          )}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-          }
-        />
-        </View>
-    //    </SafeAreaView>
-    // </SafeAreaProvider>
+      <Padding />
+      <View style={styles.header}>
+        <Text style={styles.messagesText}>Likes</Text>
+      </View>
+      <FlatList
+        contentContainerStyle={{ flexGrow: 1 }}
+        style={styles.flexOne}
+        data={messages}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.content}>
+            <Text>{item.text}</Text>
+          </View>
+        )}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+        }
+      />
+    </View>
   );
 }
 
@@ -54,7 +47,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
-    paddingTop: 20,
   },
   flexOne: {
     flex: 1,

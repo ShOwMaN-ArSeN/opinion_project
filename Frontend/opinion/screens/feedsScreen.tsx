@@ -1,19 +1,10 @@
 import { useState, useCallback, useRef, useMemo } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity, Image, RefreshControl, Platform, Vibration } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } from 'react-native';
 import { Colors } from '../shared/tokens';
-import Feeds from '../assets/images/feeds';
-import Chats from '../assets/images/chats';
-import Plus from '../assets/images/plus';
-import Likes from '../assets/images/likes';
-import Profile from '../assets/images/profile';
 import Search from '../assets/images/search';
 import Align from '../assets/images/align';
 import Logo from '../assets/images/logo';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
-
 import { Padding } from '../components/padding';
 
 

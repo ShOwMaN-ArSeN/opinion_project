@@ -1,18 +1,13 @@
 import { useState, useCallback, useRef, useMemo } from 'react';
 import { StyleSheet, Text, FlatList, RefreshControl, Image, ScrollView, View, TouchableOpacity } from 'react-native';
-import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Colors } from '../shared/tokens';
-import Feeds from '../assets/images/feeds';
-import Chats from '../assets/images/chats';
-import Likes from '../assets/images/likes';
-import Profile from '../assets/images/profile';
 import SideMenu from '../assets/images/sideMenu';
 import Analitycs from '../assets/images/analytics';
-import { ProfileInfo } from '../components/profileInfo'
 import { ProfileButton } from '../components/profileButton';
 import { ProfileCarousel } from '../components/profileCarousel';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import BottomSheet, { BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { Padding } from '../components/padding';
 
 export function ProfileScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -91,27 +86,24 @@ export function ProfileScreen({ navigation }) {
   const fullData = [carouselItem, ...contentData];
 
   return (
-    <GestureHandlerRootView style={styles.flexOne}>
-      <SafeAreaProvider>
-        <SafeAreaView edges={['top']} style={styles.container}>
-          <FlatList
-            ref={flatListRef}
-            style={styles.content}
-            data={fullData}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id}
-            ListHeaderComponent={headerComponent}
-            stickyHeaderIndices={[1]}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-            }
-            // onEndReached={() => {}}
-            // onEndReachedThreshold={0.5}
-          />
-        </SafeAreaView>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <View style={styles.container}>
+      <Padding />
+      <FlatList
+        ref={flatListRef}
+        style={styles.content}
+        data={fullData}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={headerComponent}
+        stickyHeaderIndices={[1]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+        }
+        // onEndReached={() => {}}
+        // onEndReachedThreshold={0.5}
+      />
+    </View>
   );
 }
 
