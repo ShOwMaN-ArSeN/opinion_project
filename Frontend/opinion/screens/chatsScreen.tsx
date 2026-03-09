@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useRef } from 'react';
-import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl } from 'react-native';
+import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl, Modal, Button } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Pencile from '../assets/images/pencile'
 import { SearchField } from '../components/searchField'
@@ -8,6 +8,7 @@ import { Padding } from '../components/padding';
 
 export function ChatsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
+  const [modal, setModal] = useState(false);
 
   const refresh = useCallback(() => {
     setRefreshing(true);
@@ -24,6 +25,7 @@ export function ChatsScreen({ navigation }) {
         <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('search')}} activeOpacity={1}>
           <Pencile />
         </TouchableOpacity>
+        <Button title='Open' onPress={() => {setModal(true)}} />
       </View>
       <ScrollView
         contentContainerStyle={{flexGrow: 1}}
@@ -38,11 +40,22 @@ export function ChatsScreen({ navigation }) {
           <Chat navigation={navigation}/>
         </View>
       </ScrollView>
+
+      <Modal visible={modal} onRequestClose={() => {setModal(true)}} animationType='slide' presentationStyle='pageSheet'>
+        <View style={styles.one}>
+          <Button title='Close' onPress={() => {setModal(false)}} />
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  one: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.white,

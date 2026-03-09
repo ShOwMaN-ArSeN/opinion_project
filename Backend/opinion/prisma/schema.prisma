@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model blocks {
+  block_id                       BigInt    @id @default(autoincrement())
+  blocker_id                     BigInt
+  blocked_id                     BigInt
+  created_at                     DateTime? @default(now()) @db.Timestamp(6)
+  users_blocks_blocked_idTousers users     @relation("blocks_blocked_idTousers", fields: [blocked_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_blocked")
+  users_blocks_blocker_idTousers users     @relation("blocks_blocker_idTousers", fields: [blocker_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_blocker")
+
+  @@unique([blocker_id, blocked_id], map: "unique_block")
+}
+
+model chat_participants {
+  chat_participants_id BigInt @id @default(autoincrement())
+  chat_id              BigInt
+  user_id              BigInt
+  chats                chats  @relation(fields: [chat_id], references: [chat_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_chat")
+  users                users  @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user")
+
+  @@unique([chat_id, user_id], map: "unique_chat_participants")
+}
+
+model chats {
+  chat_id           BigInt              @id @default(autoincrement())
+  created_at        DateTime?           @default(now()) @db.Timestamp(6)
+  chat_participants chat_participants[]
+  messages          messages[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model follows {
+  follow_id                         BigInt    @id @default(autoincrement())
+  follower_id                       BigInt
+  following_id                      BigInt
+  status                            String    @db.VarChar(20)
+  created_at                        DateTime? @default(now()) @db.Timestamp(6)
+  users_follows_follower_idTousers  users     @relation("follows_follower_idTousers", fields: [follower_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_follower")
+  users_follows_following_idTousers users     @relation("follows_following_idTousers", fields: [following_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_following")
+
+  @@unique([follower_id, following_id], map: "unique_follow")
+}
+
+model likes {
+  like_id      BigInt    @id @default(autoincrement())
+  like_user_id BigInt
+  like_post_id BigInt
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  posts        posts     @relation(fields: [like_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_like_post")
+  users        users     @relation(fields: [like_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_like_user")
+
+  @@unique([like_user_id, like_post_id], map: "unique_user_post_like")
+}
+
+model media {
+  media_id      BigInt    @id @default(autoincrement())
+  media_post_id BigInt
+  media_url     String
+  media_type    String    @db.VarChar(20)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  posts         posts     @relation(fields: [media_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_media_post")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model messages {
+  message_id   BigInt    @id @default(autoincrement())
+  chat_id      BigInt
+  sender_id    BigInt
+  send_post_id BigInt?
+  message_text String
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @default(now()) @db.Timestamp(6)
+  chats        chats     @relation(fields: [chat_id], references: [chat_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_chat")
+  users        users     @relation(fields: [sender_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_sender")
+  posts        posts?    @relation(fields: [send_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_send_post_id")
+}
+
+model posts {
+  post_id                            BigInt     @id @default(autoincrement())
+  author_id                          BigInt
+  parent_id                          BigInt?
+  root_id                            BigInt?
+  content                            String
+  likes_count                        Int?       @default(0)
+  replies_count                      Int?       @default(0)
+  reposts_count                      Int?       @default(0)
+  send_count                         Int?       @default(0)
+  created_at                         DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at                         DateTime?  @default(now()) @db.Timestamp(6)
+  likes                              likes[]
+  media                              media[]
+  messages                           messages[]
+  users                              users      @relation(fields: [author_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_author")
+  posts_posts_parent_idToposts       posts?     @relation("posts_parent_idToposts", fields: [parent_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_parent")
+  other_posts_posts_parent_idToposts posts[]    @relation("posts_parent_idToposts")
+  posts_posts_root_idToposts         posts?     @relation("posts_root_idToposts", fields: [root_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_root")
+  other_posts_posts_root_idToposts   posts[]    @relation("posts_root_idToposts")
+  reposts                            reposts[]
+  saved                              saved[]
+}
+
+model reposts {
+  repost_id      BigInt    @id @default(autoincrement())
+  repost_user_id BigInt
+  repost_post_id BigInt
+  created_at     DateTime? @default(now()) @db.Timestamp(6)
+  posts          posts     @relation(fields: [repost_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_repost_post")
+  users          users     @relation(fields: [repost_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_repost_user")
+
+  @@unique([repost_user_id, repost_post_id], map: "unique_user_post_repost")
+}
+
+model saved {
+  saved_id      BigInt    @id @default(autoincrement())
+  saved_user_id BigInt
+  saved_post_id BigInt
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  posts         posts     @relation(fields: [saved_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_saved_post")
+  users         users     @relation(fields: [saved_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_saved_user")
+
+  @@unique([saved_user_id, saved_post_id], map: "unique_user_post_saved")
+}
+
+model users {
+  user_id                             BigInt              @id @default(autoincrement())
+  name                                String              @db.VarChar(50)
+  user_name                           String?             @unique @db.VarChar(30)
+  biography                           String?
+  link                                String?
+  email                               String              @unique @db.VarChar(50)
+  password_hash                       String
+  based_in                            String?             @db.VarChar(30)
+  avatar_url                          String?
+  is_private                          Boolean?            @default(false)
+  followers_count                     Int?                @default(0)
+  following_count                     Int?                @default(0)
+  pending_count                       Int?                @default(0)
+  created_at                          DateTime?           @default(now()) @db.Timestamp(6)
+  updated_at                          DateTime?           @default(now()) @db.Timestamp(6)
+  blocks_blocks_blocked_idTousers     blocks[]            @relation("blocks_blocked_idTousers")
+  blocks_blocks_blocker_idTousers     blocks[]            @relation("blocks_blocker_idTousers")
+  chat_participants                   chat_participants[]
+  follows_follows_follower_idTousers  follows[]           @relation("follows_follower_idTousers")
+  follows_follows_following_idTousers follows[]           @relation("follows_following_idTousers")
+  likes                               likes[]
+  messages                            messages[]
+  posts                               posts[]
+  reposts                             reposts[]
+  saved                               saved[]
+}
