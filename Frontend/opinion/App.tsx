@@ -115,7 +115,15 @@ export default function App() {
 
             <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
 
-            <Stack.Screen name="create"component={CreateScreen} options={{animation: 'slide_from_bottom', gestureEnabled: false, animationDuration: 450}}/> 
+            <Stack.Screen
+              name="create"
+              component={CreateScreen}
+              options={{
+                    presentation: 'modal',
+              }}
+            />
+
+            {/* <Stack.Screen name="create"component={CreateScreen} options={{animation: 'slide_from_bottom', gestureEnabled: false, animationDuration: 450}}/>  */}
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 

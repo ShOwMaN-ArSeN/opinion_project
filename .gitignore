@@ -2,3 +2,9 @@ node_modules/
 .expo/
 dist/
 build/
+Backend/photo/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
