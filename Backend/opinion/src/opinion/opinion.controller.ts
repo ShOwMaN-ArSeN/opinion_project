@@ -1,4 +1,4 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Post, Query } from '@nestjs/common';
 import { OpinionService } from './opinion.service';
 
 @Controller('opinion')
@@ -11,9 +11,8 @@ export class OpinionController {
   }
 
   @Get('feeds')
-  getAllPosts(){
-    return this.opinionService.Feeds();
+  getFeeds(@Query('userId') userId: string, @Query('cursor') cursor?: string) {
+    return this.opinionService.Feeds(Number(userId), cursor ? Number(cursor) : undefined);
   }
-
 
 }

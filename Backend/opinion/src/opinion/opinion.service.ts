@@ -11,13 +11,21 @@ export class OpinionService {
     return users;
   }
 
-  async Feeds() {
+  async Feeds(userId: number, cursor?: number) {
     return await this.prisma.posts.findMany({
       where: {
         AND: [
           {parent_id: null},
-          {root_id: null}
+          {root_id: null},
+          { NOT: { author_id: userId } }
       ]},
+      take: 10,
+      ...(cursor && {
+        skip: 1,
+        cursor: {
+          post_id: cursor
+        }
+      }),
       include: {
         media: true,
         users: {
@@ -27,10 +35,13 @@ export class OpinionService {
           }
         }
       },
-      orderBy: {
-        created_at: 'desc'
-      }
+      orderBy: [
+        { created_at: 'desc' },
+        { post_id: 'desc' }
+      ]
     });
   }
+
+  
 
 }

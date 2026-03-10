@@ -59,7 +59,7 @@ function CustomTabBar({ state, navigation }) {
         <Plus />
       </TouchableOpacity>
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('likes')}>
-        <Likes fill={currentIndex === 2 ? "#000" : "#ffffff"} />
+        <Likes fill={currentIndex === 2 ? "#000" : "#ffffff"}/>
       </TouchableOpacity>
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('profile')}>
         <Profile fill={currentIndex === 3 ? "#000" : "#ffffff"} />
@@ -111,19 +111,11 @@ export default function App() {
         <BottomSheetModalProvider>
           <Stack.Navigator id="mainStack" initialRouteName="signIn" screenOptions={{headerShown: false}}>
             <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
-            {/* <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> initialRouteName="signIn" */}
+            <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
 
             <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
 
-            <Stack.Screen
-              name="create"
-              component={CreateScreen}
-              options={{
-                    presentation: 'modal',
-              }}
-            />
-
-            {/* <Stack.Screen name="create"component={CreateScreen} options={{animation: 'slide_from_bottom', gestureEnabled: false, animationDuration: 450}}/>  */}
+            <Stack.Screen name="create"component={CreateScreen} options={{animation: 'slide_from_bottom', gestureEnabled: false, animationDuration: 450}}/>
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
@@ -141,7 +133,7 @@ export default function App() {
 const styles = StyleSheet.create({
   bottomBar: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 14,
     justifyContent: 'center',
     width: '100%',
     alignItems: 'center',
