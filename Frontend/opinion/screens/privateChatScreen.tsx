@@ -50,7 +50,7 @@ export function PrivateChatScreen({ navigation }) {
           </View>
         </TouchableOpacity>
         <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
-          <More />
+          <More width={45} height={45}/>
         </TouchableOpacity>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={-30}>
