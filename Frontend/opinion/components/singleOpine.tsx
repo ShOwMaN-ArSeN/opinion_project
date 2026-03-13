@@ -9,11 +9,15 @@ import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
 import Heart from '../assets/images/heart';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Video, ResizeMode } from 'expo-av';
+import { Video } from 'expo-av';
+import ImageView from "react-native-image-viewing";
 
-const MediaItem = ({ media }) => {
+const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
   const uri = `${BASE_URL}${media.media_url}`;
   const [dims, setDims] = useState({ width: 280, height: 200 });
+  const photoIndex = photoMedia.findIndex(
+    m => m.media_url === media.media_url
+  );
 
   const calculateDims = (w, h) => {
     const screenWidth = 250;
@@ -40,10 +44,10 @@ const MediaItem = ({ media }) => {
       <Video
         source={{ uri }}
         style={[styles.mediaImage, { width: dims.width, height: dims.height }]}
-        useNativeControls={false}
-        resizeMode={ResizeMode.COVER}
-        isLooping
-        shouldPlay={true}
+        useNativeControls={true}
+        isLooping={true}
+        shouldPlay={false}
+        isMuted={true}
         onReadyForDisplay={(event) => {
           const { width, height } = event.naturalSize;
           calculateDims(width, height);
@@ -51,32 +55,45 @@ const MediaItem = ({ media }) => {
       />
     );
   }
+
   return (
-    <Image 
-      source={{ uri }} 
-      style={[styles.mediaImage, { width: dims.width, height: dims.height }]} 
-    />
+    <TouchableOpacity
+      activeOpacity={1}
+      onPress={() => {
+        setImageIndex(photoIndex);
+        setVisible(true);
+      }}
+    >
+      <Image
+        source={{ uri }}
+        style={[styles.mediaImage, { width: dims.width, height: dims.height }]}
+      />
+    </TouchableOpacity>
   );
 };
 
 export function Opine({ opine }) {
+  const [visible, setVisible] = useState(false);
+  const [imageIndex, setImageIndex] = useState(0);
+  const photoMedia = opine.media.filter(m => m.media_type === "photo") || [];
+  const images = photoMedia.map(m => ({
+    uri: `${BASE_URL}${m.media_url}`
+  }));
+
   return(
     <View style={styles.container}>
       <Image source={{uri: `${BASE_URL}${opine.users.avatar_url}`}} style={styles.avatar}/>
-      
       <View style={styles.flexOne}>
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.headerTextUsername}>{opine.users.user_name}</Text>
             <Text style={styles.timestamp}>
-              {new Date(opine.created_at).toLocaleDateString('en-US', {day: 'numeric', month: 'short'})}
+              {new Date(opine.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
             </Text>
           </View>
           <Ionicons name="ellipsis-horizontal" size={17} color={Colors.black} style={styles.moreIcon}/>
         </View>
-
         <Text style={styles.contentText}>{opine.content}</Text>
-        
         {opine.media && opine.media.length > 0 && (
           <View style={styles.mediaWrapper}>
             <ScrollView 
@@ -86,15 +103,17 @@ export function Opine({ opine }) {
               contentContainerStyle={styles.scrollContent}
             >
               {opine.media.map((item, index) => (
-                <MediaItem 
-                  key={index} 
+                <MediaItem
+                  key={index}
                   media={item}
+                  photoMedia={photoMedia}
+                  setImageIndex={setImageIndex}
+                  setVisible={setVisible}
                 />
               ))}
             </ScrollView>
           </View>
         )}
-
         <View style={styles.activity}>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Heart width={21} height={21}/>
@@ -114,6 +133,14 @@ export function Opine({ opine }) {
           </TouchableOpacity>
         </View>
       </View>
+      <ImageView
+        images={images}
+        imageIndex={imageIndex}
+        visible={visible}
+        onRequestClose={() => setVisible(false)}
+        doubleTapToZoomEnabled
+        swipeToCloseEnabled={true}
+      />
     </View>
   )
 }
@@ -160,6 +187,7 @@ const styles = StyleSheet.create({
     fontFamily: 'openSansMedium',
     letterSpacing: 0.5,
     marginBottom: 8,
+    marginRight: 6,
   },
   mediaWrapper: {
     marginLeft: -60,
@@ -173,7 +201,7 @@ const styles = StyleSheet.create({
   },
   mediaImage: {
     borderRadius: 15,
-    marginRight: 10,
+    marginRight: 8,
   },
   activity: {
     flexDirection: 'row',
