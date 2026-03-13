@@ -5,19 +5,20 @@ export function ProfileInfo() {
   return(
     <View>
       <View style={styles.profileInfoHeader}>
-        <View style={styles.profileText}>
-        <Text style={styles.fullName}>Nikita Romanchik</Text>
-        <Text style={styles.userName}>nikitaromanchik</Text>
-        </View>
         <Image source={require('../assets/images/avatar.jpg')} style={styles.userAvatar}/>
+        <View style={styles.profileText}>
+          <Text style={styles.fullName}>Nikita Romanchik</Text>
+          <Text style={styles.userName}>nikitaromanchik</Text>
+        </View>
+        {/* <Image source={require('../assets/images/avatar.jpg')} style={styles.userAvatar}/> */}
       </View>
-      <Text style={styles.biography}>A highly caffeine-dependent lifestyle</Text>
+      <Text style={styles.biography}>A highly caffeine-dependent</Text>
       <View style={styles.profileLinks}>
         <TouchableOpacity onPress={() => {}} activeOpacity={1}>
           <Text style={styles.profileLinksText}>34 followers</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => {}} activeOpacity={1}>
-          <Text style={styles.profileLinksText}>t.me/nikit04ka</Text>
+          <Text style={styles.profileLinksText}>t.me/nikit04</Text>
         </TouchableOpacity>
       </View>
     </View>

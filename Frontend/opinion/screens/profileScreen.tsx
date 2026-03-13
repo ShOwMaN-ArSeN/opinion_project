@@ -21,17 +21,6 @@ export function ProfileScreen({ navigation }) {
     }, 1000);
   }, []);
 
-  const renderBackdrop = useCallback((props) => (
-		<BottomSheetBackdrop 
-      {...props}        
-      appearsOnIndex={0}
-      backdropComponent={renderBackdrop}
-      disappearsOnIndex={-1}
-      opacity={0.3} 
-      pressBehavior="close" 
-    />
-  ), []);
-
   const carouselPress = (page) => {
     setCurrentPage(page);
     flatListRef.current.scrollToOffset({ offset: 0, animated: true });
@@ -55,11 +44,11 @@ export function ProfileScreen({ navigation }) {
         </TouchableOpacity>
       </View>
       <View style={styles.profileInfoHeader}>
-        <View style={styles.profileText}>
-        <Text style={styles.fullName}>Nikita Romanchik</Text>
-        <Text style={styles.userName}>nikitaromanchik</Text>
-        </View>
         <Image source={require('../assets/images/avatar.jpg')} style={styles.userAvatar}/>
+        <View style={styles.profileText}>
+          <Text style={styles.fullName}>Nikita Romanchik</Text>
+          <Text style={styles.userName}>nikitaromanchik</Text>
+        </View>
       </View>
       <Text style={styles.biography}>A highly caffeine-dependent lifestyle</Text>
       <View style={styles.profileLinks}>
@@ -100,8 +89,6 @@ export function ProfileScreen({ navigation }) {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
-        // onEndReached={() => {}}
-        // onEndReachedThreshold={0.5}
       />
     </View>
   );
@@ -115,15 +102,14 @@ const styles = StyleSheet.create({
   },
   profileInfoHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
   },
   profileText: {
-    width: '77%',
+    marginLeft: 12,
   },
   userAvatar: {
-    width: 63,
-    height: 63,
+    width: 70,
+    height: 70,
     borderRadius: 50,
   },
   fullName: {
