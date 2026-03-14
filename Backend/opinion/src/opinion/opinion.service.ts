@@ -6,11 +6,6 @@ import { NullTypes } from '@prisma/client/runtime/index-browser';
 export class OpinionService {
   constructor(private readonly prisma:PrismaService){}
 
-  async getAllUsers() {
-    const users = await this.prisma.users.findMany();
-    return users;
-  }
-
   async Feeds(userId: number, cursor?: number) {
     return await this.prisma.posts.findMany({
       where: {
@@ -41,7 +36,4 @@ export class OpinionService {
       ]
     });
   }
-
-  
-
 }
