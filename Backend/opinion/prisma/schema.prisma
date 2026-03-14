@@ -132,12 +132,12 @@ model users {
   user_id                             BigInt              @id @default(autoincrement())
   name                                String              @db.VarChar(50)
   user_name                           String?             @unique @db.VarChar(30)
-  biography                           String?
-  link                                String?
+  biography                           String?             @default("")
+  link                                String?             @default("")
   email                               String              @unique @db.VarChar(50)
   password_hash                       String
-  based_in                            String?             @db.VarChar(30)
-  avatar_url                          String?
+  based_in                            String?             @default("") @db.VarChar(30)
+  avatar_url                          String?             @default("/photo/default.jpg")
   is_private                          Boolean?            @default(false)
   followers_count                     Int?                @default(0)
   following_count                     Int?                @default(0)
