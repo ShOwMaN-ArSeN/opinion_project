@@ -30,9 +30,6 @@ export class UsersService {
     const user = await this.prisma.users.findUnique({
       where: { email }
     });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
     return user;
   }
 

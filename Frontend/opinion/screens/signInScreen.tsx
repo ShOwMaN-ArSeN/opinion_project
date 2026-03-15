@@ -6,10 +6,35 @@ import { InputPassword } from '../components/inputPassword';
 import { TouchableText } from '../components/touchableText';
 import { ConfirmButton } from '../components/confirmButton';
 import { Colors } from '../shared/tokens';
+import * as SecureStore from 'expo-secure-store';
+import { BASE_URL } from '../shared/tokens';
 
 export function SignInScreen({ navigation }) {
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [pass, setPass] = useState('');
+
+  const signIn = async () => {
+    try {
+      const res = await fetch(`${BASE_URL}/auth/sign_in`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email,
+          pass
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        await SecureStore.setItemAsync("access_token", String(data.access_token));
+        await SecureStore.setItemAsync("refresh_token", String(data.refresh_token));
+        navigation.replace('bottom');
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -26,16 +51,14 @@ export function SignInScreen({ navigation }) {
         />
         <InputPassword 
           placeholder="Your Password"
-          value={password}
-          onChangeText={setPassword}
+          value={pass}
+          onChangeText={setPass}
         />
       </View>
       <View style={styles.formButton}>
         <TouchableText title="Forgot password?" />
-        <ConfirmButton title='Sing In' 
-          onPress={() => navigation.replace('bottom')}
-        />
-        <TouchableOpacity style={styles.signInGoogleButton} activeOpacity={0.7}>
+        <ConfirmButton title='Sing In' onPress={signIn} />
+        <TouchableOpacity style={styles.signInGoogleButton} activeOpacity={1}>
           <View style={styles.signInGoogleButtonContent}>
             <Image source={require('../assets/images/google.png')} style={styles.signInGoogleIcon}/>
             <Text style={styles.signInGoogleButtonText}>Sign In With Google</Text>

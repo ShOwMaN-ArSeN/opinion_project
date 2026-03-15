@@ -1,20 +1,20 @@
 import * as React from "react"
-import Svg, { Path } from "react-native-svg"
+import Svg, { Path, Rect } from "react-native-svg"
 const Logo = (props) => (
-  <Svg
-    width={38}
-    height={38}
-    fill="none"
-    viewBox="0 0 24 24"
+  <Svg 
+    width={33}
+    height={33} 
+    viewBox="0 0 220 220"
     {...props}
   >
     <Path
-      d="M22 10H12C9 10 6 8.5 6 6s2.5-4 5-2 3 4 3 16"
+      fill="none"
       stroke="#000"
-      strokeWidth={2.5}
       strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth={15}
+      d="M110 40c50 0 70 30 70 70s-30 70-70 70-70-30-70-70 30-70 70-70c25 0 40 20 40 40s-15 30-40 30"
     />
   </Svg>
+
 )
 export default Logo

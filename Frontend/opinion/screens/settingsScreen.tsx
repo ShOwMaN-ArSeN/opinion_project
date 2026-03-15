@@ -1,13 +1,37 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
-import Lock from '../assets/images/lock'
-import Back from '../assets/images/back'
-import Bell from '../assets/images/bell'
-import Bookmark from '../assets/images/bookmark'
-import UserBox from '../assets/images/userBox'
+import Lock from '../assets/images/lock';
+import Back from '../assets/images/back';
+import Bell from '../assets/images/bell';
+import Bookmark from '../assets/images/bookmark';
+import UserBox from '../assets/images/userBox';
+import * as SecureStore from 'expo-secure-store';
+import { BASE_URL } from '../shared/tokens';
 
 export function SettingsScreen({ navigation }) {
+  const logOut = async () => {
+    try {
+      const refresh_token = await SecureStore.getItemAsync("refresh_token");
+      const res = await fetch(`${BASE_URL}/auth/log_out`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          refresh_token
+        })
+      });
+      if (res.ok) {
+        await SecureStore.deleteItemAsync("access_token");
+        await SecureStore.deleteItemAsync("refresh_token");
+        navigation.replace('signIn')
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Padding />
@@ -39,7 +63,7 @@ export function SettingsScreen({ navigation }) {
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Text style={styles.settingBottomtText}>Delete account</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.replace('signIn')} activeOpacity={1}>
+        <TouchableOpacity style={styles.iconSetting} onPress={logOut} activeOpacity={1}>
           <Text style={styles.settingBottomtText}>Log out</Text>
         </TouchableOpacity>
       </View>
