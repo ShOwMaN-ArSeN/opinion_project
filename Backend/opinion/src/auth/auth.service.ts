@@ -1,13 +1,15 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException  } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { PrismaService } from '../prisma.service';
+import { jwtConstants } from './constants';
 
 @Injectable()
 export class AuthService {
-  constructor(private usersService: UsersService, private jwtService: JwtService) {}
+  constructor(private usersService: UsersService, private jwtService: JwtService, private readonly prisma:PrismaService) {}
 
-  async signIn(email: string, pass: string): Promise<{ access_token: string }> {
+  async signIn(email: string, pass: string): Promise<{ access_token: string, refresh_token: string }> {
     const user = await this.usersService.getUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Invalid email');
@@ -17,8 +19,21 @@ export class AuthService {
       throw new UnauthorizedException('Invalid password');
     }
     const payload = { sub: user.user_id, email: user.email };
+    const access_token = await this.jwtService.signAsync(payload);
+    const refresh_token = await this.jwtService.signAsync(payload, {
+      secret: jwtConstants.refresh_secret,
+      expiresIn: '7d',
+    });
+    const refresh_token_hash = await bcrypt.hash(refresh_token, 10);
+    await this.prisma.refresh_tokens.create({
+      data: {
+        token_hash: refresh_token_hash,
+        expire: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        user_id: user.user_id,
+      },
+    });
     return{
-      access_token: await this.jwtService.signAsync(payload),
+      access_token, refresh_token
     } 
   }
 
@@ -35,5 +50,59 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(pass, 10);
     const newUser = await this.usersService.createUser(name, randomUsername, email, passwordHash);
     return newUser;
+  }
+
+  async logOut(refresh_token: string){
+    const tokens = await this.prisma.refresh_tokens.findMany();
+    for (const token of tokens) {
+      if (await bcrypt.compare(refresh_token, token.token_hash)) {
+        await this.prisma.refresh_tokens.delete({
+          where: { id: token.id }
+        });
+        return { message: 'Log out' };
+      }
+    }
+    throw new NotFoundException('Token not found');
+  }
+
+  async refreshTokens(refresh_token: string): Promise<{ access_token: string, refresh_token: string }> {
+    const tokens = await this.prisma.refresh_tokens.findMany({
+      include: {
+        users: true
+      }
+    });
+    let validToken: any = null;
+    for (const token of tokens) {
+      if (await bcrypt.compare(refresh_token, token.token_hash)) {
+        validToken = token;
+        break;
+      }
+    }
+    if (!validToken) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+    if (validToken.expire < new Date()) {
+      throw new UnauthorizedException('Refresh token expired');
+    }
+    await this.prisma.refresh_tokens.delete({
+      where: { id: validToken.id }
+    });
+    const payload = { sub: validToken.user_id, email: validToken.users.email };
+    const new_access_token = await this.jwtService.signAsync(payload);
+    const new_refresh_token = await this.jwtService.signAsync(payload, {
+      secret: jwtConstants.refresh_secret,
+      expiresIn: '7d',
+    });
+    const new_refresh_token_hash = await bcrypt.hash(new_refresh_token, 10);
+    await this.prisma.refresh_tokens.create({
+      data: {
+        token_hash: new_refresh_token_hash,
+        expire: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        user_id: validToken.user_id,
+      },
+    });
+    return {
+      access_token: new_access_token, refresh_token: new_refresh_token
+    };
   }
 }
