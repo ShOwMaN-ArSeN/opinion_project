@@ -6,12 +6,35 @@ import { InputPassword } from '../components/inputPassword';
 import { TouchableText } from '../components/touchableText';
 import { ConfirmButton } from '../components/confirmButton';
 import { Colors } from '../shared/tokens';
+import { BASE_URL } from '../shared/tokens';
 
 export function SignUpScreen({ navigation }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pass, setPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
+
+  const signUp = async () => {
+    try {
+      const res = await fetch(`${BASE_URL}/auth/sign_up`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          pass
+        })
+      });
+      if (res.ok) {
+        navigation.replace('signIn')
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  
 
   return (
     <View style={styles.container}>
@@ -33,17 +56,17 @@ export function SignUpScreen({ navigation }) {
         />
         <InputPassword 
           placeholder="Enter Password"
-          value={password}
-          onChangeText={setPassword}
+          value={pass}
+          onChangeText={setPass}
         />
         <InputPassword 
           placeholder="Confirm Password"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
+          value={confirmPass}
+          onChangeText={setConfirmPass}
         />
       </View>
       <View style={styles.formButton}>
-        <ConfirmButton title='Sing Up'/>
+        <ConfirmButton title='Sing Up' onPress={signUp}/>
         <TouchableOpacity style={styles.signUpGoogleButton} activeOpacity={1}>
           <View style={styles.signUpGoogleButtonContent}>
             <Image source={require('../assets/images/google.png')} style={styles.signUpGoogleIcon}/>
@@ -52,7 +75,7 @@ export function SignUpScreen({ navigation }) {
         </TouchableOpacity>
         <View style={styles.haveAccount}>
           <Text style={styles.haveAccountText}>Already have an account?</Text>
-          <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.replace('signIn')}>
+          <TouchableOpacity activeOpacity={1} onPress={() => navigation.replace('signIn')}>
             <Text style={styles.touchableSignInText}>Sign In</Text>
           </TouchableOpacity>
         </View>
@@ -67,12 +90,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     backgroundColor: Colors.white,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   informationText: {
     flexDirection: 'column',
     alignItems: 'center',
-    marginBottom: 40,
+    marginBottom: 30,
+    marginTop: 20,
   },
   textOne: {
     fontSize: 50,

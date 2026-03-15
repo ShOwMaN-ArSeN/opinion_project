@@ -1,6 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState, useCallback, useEffect } from 'react';
-
 import { StyleSheet, View, TouchableOpacity, Platform, Vibration } from 'react-native';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -30,6 +29,7 @@ import Likes from './assets/images/likes';
 import Profile from './assets/images/profile';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import * as SecureStore from 'expo-secure-store';
 
 SplashScreen.preventAutoHideAsync();
 const Tab = createBottomTabNavigator();
@@ -88,11 +88,24 @@ function BottomStack() {
 }
 
 export default function App() {
+  const [userToken, setUserToken] = useState(null);
   const [fontsLoaded] = useFonts({
     'openSansBold': require('./assets/fronts/OpenSans-Bold.ttf'),
     'openSansSemiBold': require('./assets/fronts/OpenSans-SemiBold.ttf'),
     'openSansMedium': require('./assets/fronts/OpenSans-Medium.ttf'),
   });
+
+  useEffect(() => {
+    const checkToken = async () => {
+      try {
+        const token = await SecureStore.getItemAsync('access_token');
+        setUserToken(token);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    checkToken();
+  }, []);
 
   const onLayoutRootView = useCallback(async () => {
     if(fontsLoaded) {
@@ -104,12 +117,11 @@ export default function App() {
     return null;
   };
 
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
       <NavigationContainer>
         <BottomSheetModalProvider>
-          <Stack.Navigator id="mainStack" initialRouteName="signIn" screenOptions={{headerShown: false}}>
+          <Stack.Navigator id="mainStack" initialRouteName={userToken ? "bottom" : "signIn"} screenOptions={{headerShown: false}}>
             <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
 

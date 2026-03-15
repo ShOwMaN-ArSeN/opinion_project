@@ -9,7 +9,7 @@
     "newArchEnabled": true,
     "plugins": [
       "expo-asset",
-      "expo-font" ,
+      "expo-font",
       [
         "expo-splash-screen",
         {
@@ -17,7 +17,9 @@
           "image": "./assets/images/logo.png",
           "imageWidth": 200
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-video"
     ]
   }
 }

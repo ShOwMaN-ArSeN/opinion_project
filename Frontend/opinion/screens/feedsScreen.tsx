@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     backgroundColor: Colors.white,
   },
   messagesText: {
@@ -164,11 +164,11 @@ const styles = StyleSheet.create({
   menuIcon: {
     paddingRight: 14,
     borderRadius: 12,
-    paddingVertical: 4,
+    paddingVertical: 1,
   },
   searchIcon: {
     paddingLeft: 14,
     borderRadius: 12,
-    paddingVertical: 4,
+    paddingVertical: 1,
   },
 });
