@@ -1,6 +1,5 @@
 import { Body, Controller, Post, Get, Request, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { AuthGuard } from './auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -15,5 +14,14 @@ export class AuthController {
   signUp(@Body('name') name: string, @Body('email') email: string, @Body('pass') pass: string) {
     return this.authService.signUp(name, email, pass);
   }
-  
+
+  @Post('log_out')
+  logOut(@Body('refresh_token') refresh_token: string) {
+    return this.authService.logOut(refresh_token);
+  }
+
+  @Post('refresh')
+  refreshTokens(@Body('refresh_token') refresh_token: string) {
+    return this.authService.refreshTokens(refresh_token);
+  }
 }
