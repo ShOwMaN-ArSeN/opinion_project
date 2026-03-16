@@ -13,8 +13,40 @@ export function SignUpScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
+  const [nameError, setNameError] = useState(false);
+  const [emailError, setEmailError] = useState(false);
+  const [passError, setPassError] = useState(false);
+  const [confPassError, setConfPassError] = useState(false);
 
   const signUp = async () => {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    setNameError(false);
+    setEmailError(false);
+    setPassError(false);
+    setConfPassError(false);
+    let isValid = true;
+    if (!name.trim()) {
+      setNameError(true);
+      isValid = false;
+    }
+    if (!email.trim() || !emailRegex.test(email)) {
+      setEmailError(true);
+      isValid = false;
+    }
+    if (!pass.trim()) {
+      setPassError(true);
+      isValid = false;
+    }
+    if (!confirmPass.trim()) {
+      setConfPassError(true);
+      isValid = false;
+    }
+    if(pass !== confirmPass) {
+      setPassError(true);
+      setConfPassError(true);
+      isValid = false;
+    }
+    if (!isValid) return;
     try {
       const res = await fetch(`${BASE_URL}/auth/sign_up`, {
         method: 'POST',
@@ -35,7 +67,6 @@ export function SignUpScreen({ navigation }) {
     }
   };
   
-
   return (
     <View style={styles.container}>
       <Padding />
@@ -47,22 +78,38 @@ export function SignUpScreen({ navigation }) {
         <Input 
           placeholder="Enter Name"
           value={name}
-          onChangeText={setName}
+          onChangeText={(text) => {
+            setName(text);
+            setNameError(false);
+          }}
+          style={nameError && { borderColor: 'red', borderWidth: 2 }}
         />
         <Input 
           placeholder="Enter Email"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(text) => {
+            setEmail(text);
+            setEmailError(false);
+          }}
+          style={emailError && { borderColor: 'red', borderWidth: 2 }}
         />
         <InputPassword 
           placeholder="Enter Password"
           value={pass}
-          onChangeText={setPass}
+           onChangeText={(text) => {
+            setPass(text);
+            setPassError(false);
+          }}
+          style={passError && { borderColor: 'red', borderWidth: 2 }}
         />
         <InputPassword 
           placeholder="Confirm Password"
           value={confirmPass}
-          onChangeText={setConfirmPass}
+           onChangeText={(text) => {
+            setConfirmPass(text);
+            setConfPassError(false);
+          }}
+          style={confPassError && { borderColor: 'red', borderWidth: 2 }}
         />
       </View>
       <View style={styles.formButton}>

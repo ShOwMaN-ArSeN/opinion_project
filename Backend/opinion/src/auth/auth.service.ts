@@ -57,7 +57,7 @@ export class AuthService {
     for (const token of tokens) {
       if (await bcrypt.compare(refresh_token, token.token_hash)) {
         await this.prisma.refresh_tokens.delete({
-          where: { id: token.id }
+          where: { refresh_token_id: token.refresh_token_id }
         });
         return { message: 'Log out' };
       }
@@ -85,7 +85,7 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token expired');
     }
     await this.prisma.refresh_tokens.delete({
-      where: { id: validToken.id }
+      where: { refresh_token_id: validToken.refresh_token_id }
     });
     const payload = { sub: validToken.user_id, email: validToken.users.email };
     const new_access_token = await this.jwtService.signAsync(payload);

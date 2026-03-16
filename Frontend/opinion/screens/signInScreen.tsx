@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, Image, View, TouchableOpacity, TextInput } from 'react-native';
 import { Padding } from '../components/padding';
 import { Input } from '../components/input';
 import { InputPassword } from '../components/inputPassword';
@@ -12,8 +12,23 @@ import { BASE_URL } from '../shared/tokens';
 export function SignInScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
+  const [emailError, setEmailError] = useState(false);
+  const [passError, setPassError] = useState(false);
 
   const signIn = async () => {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    setEmailError(false);
+    setPassError(false);
+    let isValid = true;
+    if (!email.trim() || !emailRegex.test(email)) {
+      setEmailError(true);
+      isValid = false;
+    }
+    if (!pass.trim()) {
+      setPassError(true);
+      isValid = false;
+    }
+    if (!isValid) return;
     try {
       const res = await fetch(`${BASE_URL}/auth/sign_in`, {
         method: 'POST',
@@ -47,12 +62,20 @@ export function SignInScreen({ navigation }) {
         <Input 
           placeholder="Your Email"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(text) => {
+            setEmail(text);
+            setEmailError(false);
+          }}
+          style={emailError && { borderColor: 'red', borderWidth: 2 }}
         />
         <InputPassword 
           placeholder="Your Password"
           value={pass}
-          onChangeText={setPass}
+          onChangeText={(text) => {
+            setPass(text);
+            setPassError(false);
+          }}
+          style={passError && { borderColor: 'red', borderWidth: 2 }}
         />
       </View>
       <View style={styles.formButton}>

@@ -30,6 +30,7 @@ import Profile from './assets/images/profile';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SecureStore from 'expo-secure-store';
+import { BASE_URL } from './shared/tokens';
 
 SplashScreen.preventAutoHideAsync();
 const Tab = createBottomTabNavigator();
@@ -89,31 +90,64 @@ function BottomStack() {
 
 export default function App() {
   const [userToken, setUserToken] = useState(null);
+  const [isLoading, setIsLoading] = useState(true)
   const [fontsLoaded] = useFonts({
     'openSansBold': require('./assets/fronts/OpenSans-Bold.ttf'),
     'openSansSemiBold': require('./assets/fronts/OpenSans-SemiBold.ttf'),
     'openSansMedium': require('./assets/fronts/OpenSans-Medium.ttf'),
   });
 
-  useEffect(() => {
-    const checkToken = async () => {
-      try {
-        const token = await SecureStore.getItemAsync('access_token');
-        setUserToken(token);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    checkToken();
-  }, []);
-
   const onLayoutRootView = useCallback(async () => {
-    if(fontsLoaded) {
+    if (fontsLoaded && !isLoading) {
       await SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [fontsLoaded, isLoading]);
 
-  if (!fontsLoaded) {
+  useEffect(() => {
+    const checkTokens = async () => {
+      try {
+        const accessToken = await SecureStore.getItemAsync('access_token');
+        const refreshToken = await SecureStore.getItemAsync('refresh_token');
+
+        if (!accessToken || !refreshToken) {
+          setUserToken(null);
+        } else {
+          const verifyUser = await fetch(`${BASE_URL}/users/verify_user`, {
+            headers: { 'Authorization': `Bearer ${accessToken}` }
+          });
+
+          if (verifyUser.ok) {
+            setUserToken(accessToken);
+          } else {
+            const response = await fetch(`${BASE_URL}/auth/refresh`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refresh_token: refreshToken }),
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              await SecureStore.setItemAsync('access_token', data.access_token);
+              await SecureStore.setItemAsync('refresh_token', data.refresh_token);
+              setUserToken(data.access_token);
+            } else {
+              await SecureStore.deleteItemAsync('access_token');
+              await SecureStore.deleteItemAsync('refresh_token');
+              setUserToken(null);
+            }
+          }
+        }
+      } catch (error) {
+        console.log(error);
+        setUserToken(null);
+      } finally {
+        setIsLoading(false); 
+      }
+    };
+    checkTokens();
+  }, []);
+
+  if (!fontsLoaded || isLoading) {
     return null;
   };
 
