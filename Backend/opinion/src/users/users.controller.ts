@@ -7,10 +7,15 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
   
   @UseGuards(AuthGuard)
+  @Get('verify_user')
+  async verifyUser(@Request() req) {
+    return this.usersService.verifyUser(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('profile')
   async getProfile(@Request() req) {
-    const user = this.usersService.getProfile(req.user.sub);
-    return user;
+    return this.usersService.getProfile(req.user.sub);
   }
 
   @Post('user_by_email')

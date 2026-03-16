@@ -4,15 +4,15 @@ import { useState } from 'react';
 import EyeClose from '../assets/images/eyeClose';
 import EyeOpen from '../assets/images/eyeOpen';
 
-export function InputPassword(props: TextInputProps) {
+export function InputPassword({ style, ...rest }: TextInputProps) {
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
   return(
     <View style={styles.inputContent}>
       <TextInput
-        style={styles.input}
+        style={[styles.input, style]}
         placeholderTextColor={Colors.gray}
         secureTextEntry={!isPasswordVisible}
-        {...props}
+        {...rest}
       />
       <Pressable 
         style={styles.eye}

@@ -158,18 +158,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    backgroundColor: Colors.gray,
   },
   sheetBackground: {
     backgroundColor: Colors.white,
   },
   sideMenuIcon: {
-    paddingLeft: 14,
     paddingRight: 3,
     paddingVertical: 5,
     borderRadius: 12,
   },
   analitycsIcon: {
-    paddingRight: 14,
     paddingLeft: 3,
     paddingVertical: 5,
     borderRadius: 12,

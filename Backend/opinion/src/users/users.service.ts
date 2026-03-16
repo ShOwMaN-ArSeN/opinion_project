@@ -1,10 +1,26 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma:PrismaService){}
   
+  async verifyUser(user_id: number) {
+    const activeSession = await this.prisma.refresh_tokens.findFirst({
+      where: {
+        user_id: user_id,
+        expire: { gt: new Date() }
+      },
+      select: { 
+        refresh_token_id: true 
+      }
+    });
+    if (!activeSession) {
+      throw new UnauthorizedException('No active sessions found');
+    }
+    return { status: 'active' };
+  }
+
   async getProfile(user_id: number) {
     const user = await this.prisma.users.findUnique({
       where: { user_id },

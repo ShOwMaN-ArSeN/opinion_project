@@ -1,14 +1,14 @@
 import { TextInput, TextInputProps, StyleSheet } from 'react-native';
 import { Colors } from '../shared/tokens';
 
-export function Input(props: TextInputProps) {
-  return(
+export function Input({ style, ...rest }: TextInputProps) {
+  return (
     <TextInput
-      style={styles.input} 
+      style={[styles.input, style]}
       placeholderTextColor={Colors.gray}
-      {...props}
+      {...rest}
     />
-  )
+  );
 }
 
 const styles = StyleSheet.create({
