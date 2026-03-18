@@ -25,7 +25,6 @@ export class UsersService {
     const user = await this.prisma.users.findUnique({
       where: { user_id },
       select: {
-        user_id: true,
         name: true,
         user_name: true,
         biography: true,
@@ -45,36 +44,23 @@ export class UsersService {
     return user;
   }
 
-  // async userOpines(userId: number, cursor?: number) {
-  //   return await this.prisma.posts.findMany({
-  //     where: {
-  //       AND: [
-  //         {parent_id: null},
-  //         {root_id: null},
-  //         { NOT: { author_id: userId } }
-  //     ]},
-  //     take: 10,
-  //     ...(cursor && {
-  //       skip: 1,
-  //       cursor: {
-  //         post_id: cursor
-  //       }
-  //     }),
-  //     include: {
-  //       media: true,
-  //       users: {
-  //         select: {
-  //           user_name: true,
-  //           avatar_url: true
-  //         }
-  //       }
-  //     },
-  //     orderBy: [
-  //       { created_at: 'desc' },
-  //       { post_id: 'desc' }
-  //     ]
-  //   });
-  // }
+  async aboutProfile(user_id: number) {
+    const user = await this.prisma.users.findUnique({
+      where: { user_id },
+      select: {
+        name: true,
+        user_name: true,
+        avatar_url: true,
+        based_in: true,
+        is_private: true,
+        created_at: true
+      }
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
 
   async userPosts(user_id: number) {
     return await this.prisma.posts.findMany({

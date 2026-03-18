@@ -1,5 +1,4 @@
 import { View, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
-import { Modal, Pressable } from 'react-native';
 import { useState, useEffect } from 'react';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
@@ -93,7 +92,7 @@ export function UserPost({ post }) {
           </View>
           <Ionicons name="ellipsis-horizontal" size={17} color={Colors.black} style={styles.moreIcon}/>
         </View>
-        <Text style={styles.contentText}>{post.content}</Text>
+        <Text style={styles.contentText}>{post?.content}</Text>
         {post.media && post.media.length > 0 && (
           <View style={styles.mediaWrapper}>
             <ScrollView 

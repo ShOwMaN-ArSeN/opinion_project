@@ -19,6 +19,12 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('about_profile')
+  async aboutProfile(@Request() req) {
+    return this.usersService.aboutProfile(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('user_posts')
   async userPosts(@Request() req) {
     return this.usersService.userPosts(req.user.sub);
@@ -29,9 +35,6 @@ export class UsersController {
   async userReposts(@Request() req) {
     return this.usersService.userReposts(req.user.sub);
   }
-
-
-
 
 
 

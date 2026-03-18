@@ -52,7 +52,6 @@ export function UserProfileScreen({ navigation }) {
       if (userProfileResponse.ok) { 
         const userProfileData = await userProfileResponse.json(); 
         setProfile(userProfileData); 
-        console.log("Данные с сервера:", userProfileData);
       }
     } catch (error) {
       console.error( error);
@@ -70,7 +69,6 @@ export function UserProfileScreen({ navigation }) {
       if (userPostsResponse.ok) { 
         const userPostsData = await userPostsResponse.json(); 
         setPosts(userPostsData); 
-        console.log("Данные с сервера:", userPostsData);
       }
     } catch (error) {
       console.error(error);
@@ -112,7 +110,7 @@ export function UserProfileScreen({ navigation }) {
     return(
       <View>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('search')}} activeOpacity={1}>
+          <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('userSearch')}} activeOpacity={1}>
             <Search />
           </TouchableOpacity>
           <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings')}} activeOpacity={1}>
