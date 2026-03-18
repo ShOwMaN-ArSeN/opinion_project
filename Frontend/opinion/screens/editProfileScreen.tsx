@@ -4,6 +4,11 @@ import Back from '../assets/images/back'
 import { Padding } from '../components/padding';
 
 export function EditProfileScreen({ navigation }) {
+  const saveChange = async () => {
+    // await saveProfile();
+    navigation.goBack()
+  };
+
   return (
     <View style={styles.container}>
       <Padding />

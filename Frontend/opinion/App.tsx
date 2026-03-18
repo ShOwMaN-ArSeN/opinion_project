@@ -10,7 +10,7 @@ import { Colors } from './shared/tokens';
 import { SignInScreen } from './screens/signInScreen';
 import { SignUpScreen } from './screens/signUpScreen';
 import { FeedsScreen } from './screens/feedsScreen';
-import { ProfileScreen } from './screens/profileScreen';
+import { UserProfileScreen } from './screens/userProfileScreen';
 import { CreateScreen } from './screens/createScreen';
 import { ChatsScreen } from './screens/chatsScreen';
 import { LikesScreen } from './screens/likesScreen';
@@ -31,6 +31,18 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from './shared/tokens';
+
+const originalWarn = console.warn;
+console.warn = (...args) => {
+  const message = args.join(' ');
+  if (
+    message.includes('[Reanimated] Reading from `value`') || 
+    message.includes('expo-av')
+  ) {
+    return;
+  }
+  originalWarn(...args);
+};
 
 SplashScreen.preventAutoHideAsync();
 const Tab = createBottomTabNavigator();
@@ -83,7 +95,7 @@ function BottomStack() {
       <Tab.Screen name="feeds" component={FeedsScreen} />
       <Tab.Screen name="chats" component={ChatsScreen} />
       <Tab.Screen name="likes" component={LikesScreen} />
-      <Tab.Screen name="profile" component={ProfileScreen} />
+      <Tab.Screen name="profile" component={UserProfileScreen} />
     </Tab.Navigator>
   );
 }
