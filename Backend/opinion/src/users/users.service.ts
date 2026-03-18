@@ -29,10 +29,13 @@ export class UsersService {
         name: true,
         user_name: true,
         biography: true,
+        link: true,
         avatar_url: true,
         based_in: true,
+        is_private: true,
         followers_count: true,
         following_count: true,
+        pending_count: true,
         created_at: true
       }
     });
@@ -41,6 +44,88 @@ export class UsersService {
     }
     return user;
   }
+
+  // async userOpines(userId: number, cursor?: number) {
+  //   return await this.prisma.posts.findMany({
+  //     where: {
+  //       AND: [
+  //         {parent_id: null},
+  //         {root_id: null},
+  //         { NOT: { author_id: userId } }
+  //     ]},
+  //     take: 10,
+  //     ...(cursor && {
+  //       skip: 1,
+  //       cursor: {
+  //         post_id: cursor
+  //       }
+  //     }),
+  //     include: {
+  //       media: true,
+  //       users: {
+  //         select: {
+  //           user_name: true,
+  //           avatar_url: true
+  //         }
+  //       }
+  //     },
+  //     orderBy: [
+  //       { created_at: 'desc' },
+  //       { post_id: 'desc' }
+  //     ]
+  //   });
+  // }
+
+  async userPosts(user_id: number) {
+    return await this.prisma.posts.findMany({
+      where: {
+        AND: [
+          { parent_id: null },
+          { root_id: null },
+          { author_id: user_id } 
+      ]},
+      include: {
+        media: true,
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' },
+        { post_id: 'desc' }
+      ]
+    });
+  }
+
+  async userReposts(user_id: number) {
+    return await this.prisma.reposts.findMany({
+      where: {
+        repost_user_id: user_id 
+      },
+      include: {
+        posts: {
+          include: {
+            media: true,
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' },
+        { repost_user_id: 'desc' }
+      ]
+    });
+  }
+
+  
 
   async getUserByEmail(email: string) {
     const user = await this.prisma.users.findUnique({
@@ -64,5 +149,4 @@ export class UsersService {
     const { password_hash: _, ...result } = user;
     return result;
   }
-
 }

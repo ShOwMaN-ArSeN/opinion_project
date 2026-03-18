@@ -18,6 +18,27 @@ export class UsersController {
     return this.usersService.getProfile(req.user.sub);
   }
 
+  @UseGuards(AuthGuard)
+  @Get('user_posts')
+  async userPosts(@Request() req) {
+    return this.usersService.userPosts(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('user_reposts')
+  async userReposts(@Request() req) {
+    return this.usersService.userReposts(req.user.sub);
+  }
+
+
+
+
+
+
+
+
+
+
   @Post('user_by_email')
   getUserByEmail(@Body('email') email: string) {
     return this.usersService.getUserByEmail(email);

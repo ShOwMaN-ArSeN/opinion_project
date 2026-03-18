@@ -9,7 +9,6 @@ import { Padding } from '../components/padding';
 import { Opine } from '../components/singleOpine';
 import { BASE_URL } from '../shared/tokens';
 
-
 export function FeedsScreen({ navigation }) {
   const flatListRef = useRef(null);
   const snapPointsFeeds = useMemo(() => ['30%'], []);
