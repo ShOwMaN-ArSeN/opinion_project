@@ -1,7 +1,10 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { useState, useMemo, useRef, useCallback } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
+import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
 import Lock from '../assets/images/lock';
+import Heart from '../assets/images/heart';
 import Back from '../assets/images/back';
 import Bell from '../assets/images/bell';
 import Bookmark from '../assets/images/bookmark';
@@ -10,6 +13,20 @@ import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
 
 export function SettingsScreen({ navigation }) {
+  const snapPointsFeeds = useMemo(() => ['40%'], []);
+  const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
+  const [aboutProfile, setAboutProfile] = useState(null);
+
+  const renderBackdrop = useCallback((props) => (
+    <BottomSheetBackdrop 
+      {...props}        
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={0.3} 
+      pressBehavior="close" 
+    />
+  ), []);
+
   const logOut = async () => {
     try {
       const refresh_token = await SecureStore.getItemAsync("refresh_token");
@@ -32,6 +49,26 @@ export function SettingsScreen({ navigation }) {
     }
   };
 
+  const fetchAboutProfile = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const aboutProfileResponse = await fetch(`${BASE_URL}/users/about_profile`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (aboutProfileResponse.ok) { 
+        const aboutProfileData = await aboutProfileResponse.json(); 
+        setAboutProfile(aboutProfileData); 
+      }
+    } catch (error) {
+      console.error( error);
+    }
+  };
+
+  const aboutProfileClick = () => {
+    fetchAboutProfile();
+    bottomSheetFeedsRef.current.present();
+  }
+
   return (
     <View style={styles.container}>
       <Padding />
@@ -43,17 +80,21 @@ export function SettingsScreen({ navigation }) {
       </View>
       <View style={styles.line}/>
       <View style={styles.content}>
-        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
+        <TouchableOpacity style={styles.iconSetting} onPress={aboutProfileClick} activeOpacity={1}>
           <UserBox />
-          <Text style={styles.settingText}>Account status</Text>
+          <Text style={styles.settingText}>About profile</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('liked')}} activeOpacity={1}>
+          <Heart width={29} height={29}/>
+          <Text style={styles.settingText}>Liked</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('saved')}} activeOpacity={1}>
+          <Bookmark />
+          <Text style={styles.settingText}>Saved</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Bell />
           <Text style={styles.settingText}>Nitifications</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-          <Bookmark />
-          <Text style={styles.settingText}>Saved</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Lock />
@@ -67,11 +108,97 @@ export function SettingsScreen({ navigation }) {
           <Text style={styles.settingBottomtText}>Log out</Text>
         </TouchableOpacity>
       </View>
+
+      <BottomSheetModal
+        ref={bottomSheetFeedsRef}
+        snapPoints={snapPointsFeeds}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={styles.sheetBackground}
+      >
+        <BottomSheetView style={styles.bottomContent}>
+          <Text style={styles.bottomContentText}>About profile</Text>
+          <View style={styles.bottomContentBlock}>
+            <View style={styles.bottomContentFieldAvatar}>
+              <View>
+                <Text style={styles.bottomContentBlockTextHeader}>Name</Text>
+                <Text style={styles.bottomContentBlockText}>{aboutProfile?.name} ({aboutProfile?.user_name})</Text>
+              </View>
+              <Image source={{uri: `${BASE_URL}${aboutProfile?.avatar_url}`}} style={styles.avatar}/>
+            </View>
+            <View style={styles.bottomContentField}>
+              <Text style={styles.bottomContentBlockTextHeader}>Joined</Text>
+              <Text style={styles.timestamp}>
+                {new Date(aboutProfile?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
+              </Text>
+            </View>
+            <View style={styles.bottomContentField}>
+              <Text style={styles.bottomContentBlockTextHeader}>Based in</Text>
+              <Text style={styles.bottomContentBlockText}>{aboutProfile?.based_in}</Text>
+            </View>
+          </View>
+        </BottomSheetView>
+      </BottomSheetModal>
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  timestamp: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+  },
+  bottomContentField: {
+    borderColor: Colors.liteGray,
+    borderTopWidth: 1,
+    marginTop: 10,
+    paddingTop: 10,
+  },
+  bottomContentFieldAvatar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  bottomContentBlockTextHeader: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+    marginBottom: 5,
+  },
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 50,
+    marginLeft: 14,
+  },
+  bottomContentBlockText: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+  },
+  bottomContentBlock: {
+    padding: 14,
+    borderRadius: 12,
+    borderColor: Colors.liteGray,
+    borderWidth: 1,
+  },
+  bottomContentText: {
+    textAlign: 'center',
+    fontSize: 21,
+    letterSpacing: 0.5,
+    fontFamily: 'openSansBold',
+    marginBottom: 15,
+  },
+  bottomContent: {
+    paddingHorizontal: 20,
+    paddingTop: 5,
+  },
+  sheetBackground: {
+    backgroundColor: Colors.white,
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.white,
