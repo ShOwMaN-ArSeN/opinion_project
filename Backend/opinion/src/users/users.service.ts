@@ -135,4 +135,14 @@ export class UsersService {
     const { password_hash: _, ...result } = user;
     return result;
   }
+
+  async deleteAccount(user_id: number) {
+    const user = await this.prisma.users.delete({
+      where: { user_id },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return { status: 'deleted' };
+  }
 }

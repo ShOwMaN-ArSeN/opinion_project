@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useCallback } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Image, Alert } from 'react-native';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
@@ -22,15 +22,31 @@ export function SettingsScreen({ navigation }) {
       {...props}        
       appearsOnIndex={0}
       disappearsOnIndex={-1}
-      opacity={0.3} 
+      opacity={0.5} 
       pressBehavior="close" 
     />
   ), []);
 
+  const confirmDeleteAccount = () => {
+    Alert.alert('Are you sure?', 'Do you really want to delete account?', [
+      {
+        text: 'Cansel',
+        style: 'cancel',
+      },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteAccount();
+        }
+      }
+    ]);
+  };
+
   const logOut = async () => {
     try {
       const refresh_token = await SecureStore.getItemAsync("refresh_token");
-      const res = await fetch(`${BASE_URL}/auth/log_out`, {
+      const logOutResponse = await fetch(`${BASE_URL}/auth/log_out`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -39,13 +55,30 @@ export function SettingsScreen({ navigation }) {
           refresh_token
         })
       });
-      if (res.ok) {
+      if (logOutResponse.ok) {
         await SecureStore.deleteItemAsync("access_token");
         await SecureStore.deleteItemAsync("refresh_token");
-        navigation.replace('signIn')
+        navigation.replace('signIn');
       }
     } catch (error) {
       console.log(error);
+    }
+  };
+
+  const deleteAccount = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const deleteAccountResponse = await fetch(`${BASE_URL}/users/delete_account`, {
+        method: 'DELETE',
+        headers: {'Authorization': `Bearer ${accessToken}`}
+      });
+      if (deleteAccountResponse.ok) { 
+        await SecureStore.deleteItemAsync('access_token');
+        await SecureStore.deleteItemAsync('refresh_token');
+        navigation.replace('signIn');
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -60,12 +93,12 @@ export function SettingsScreen({ navigation }) {
         setAboutProfile(aboutProfileData); 
       }
     } catch (error) {
-      console.error( error);
+      console.error(error);
     }
   };
 
-  const aboutProfileClick = () => {
-    fetchAboutProfile();
+  const aboutProfileClick = async () => {
+    await fetchAboutProfile();
     bottomSheetFeedsRef.current.present();
   }
 
@@ -101,7 +134,7 @@ export function SettingsScreen({ navigation }) {
           <Text style={styles.settingText}>Privacy</Text>
         </TouchableOpacity>
         <View style={styles.line}/>
-        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
+        <TouchableOpacity style={styles.iconSetting} onPress={confirmDeleteAccount} activeOpacity={1}>
           <Text style={styles.settingBottomtText}>Delete account</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={logOut} activeOpacity={1}>

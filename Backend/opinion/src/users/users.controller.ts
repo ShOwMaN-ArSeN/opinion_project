@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Request, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Request, UseGuards, Delete } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { AuthGuard } from '../auth/auth.guard';
 
@@ -50,6 +50,12 @@ export class UsersController {
   @Post('create_user')
   createUser(@Body('name') name: string, @Body('user_name') user_name: string, @Body('email') email: string, @Body('password_hash') password_hash: string) {
     return this.usersService.createUser(name, user_name, email, password_hash);
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete('delete_account')
+  deleteAccount(@Request() req) {
+    return this.usersService.deleteAccount(req.user.sub);
   }
 }
 

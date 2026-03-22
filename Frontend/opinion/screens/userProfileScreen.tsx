@@ -130,7 +130,7 @@ export function UserProfileScreen({ navigation }) {
             <Text style={styles.profileLinksText}>{profile.followers_count} followers</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => {}} activeOpacity={1}>
-            <Text style={styles.profileLinksText}>{profile.link.replace(/^https?:\/\//, '')}</Text>
+            <Text style={styles.profileLinksText}>{profile.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.profileButton}>
@@ -153,7 +153,7 @@ export function UserProfileScreen({ navigation }) {
             TabItemComponent={(itemProps) => (
               <MaterialTabItem {...itemProps} pressColor="transparent" pressOpacity={1} />
             )}
-            indicatorStyle={{ backgroundColor: Colors.black}} 
+            indicatorStyle={{backgroundColor: Colors.black,}} 
             activeColor={Colors.black} 
             inactiveColor={Colors.gray}
             getLabelText={(name) => name}
@@ -244,6 +244,7 @@ const styles = StyleSheet.create({
   },
   profileText: {
     marginLeft: 12,
+    width: '80%',
   },
   userAvatar: {
     width: 70,
