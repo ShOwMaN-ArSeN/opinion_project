@@ -29,6 +29,10 @@ export function SignUpScreen({ navigation }) {
       setNameError(true);
       isValid = false;
     }
+    if (name.length > 50) {
+      setNameError(true);
+      isValid = false;
+    }
     if (!email.trim() || !emailRegex.test(email)) {
       setEmailError(true);
       isValid = false;
