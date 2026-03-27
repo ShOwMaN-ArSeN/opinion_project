@@ -127,7 +127,7 @@ export function SettingsScreen({ navigation }) {
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Bell />
-          <Text style={styles.settingText}>Nitifications</Text>
+          <Text style={styles.settingText}>Notifications</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Lock />
