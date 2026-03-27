@@ -1,18 +1,16 @@
-import { useState, useCallback, useRef, useMemo, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Search from '../assets/images/search';
-import Align from '../assets/images/align';
+// import Align from '../assets/images/align';
+import { Dropdown } from '../components/dropdawn'
 import Logo from '../assets/images/logo';
-import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Padding } from '../components/padding';
 import { Opine } from '../components/singleOpine';
 import { BASE_URL } from '../shared/tokens';
 
 export function FeedsScreen({ navigation }) {
   const flatListRef = useRef(null);
-  const snapPointsFeeds = useMemo(() => ['30%'], []);
-  const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const [posts, setPosts] = useState([]);
@@ -57,27 +55,17 @@ export function FeedsScreen({ navigation }) {
     }
   }, [hasMore, loading, lastId]);
 
-  const renderBackdrop = useCallback((props) => (
-		<BottomSheetBackdrop 
-      {...props}        
-      appearsOnIndex={0}
-      disappearsOnIndex={-1}
-      opacity={0.3} 
-      pressBehavior="close" 
-    />
-  ), []);
-
-  const headerComponent = () => (
+  const header = () => {
+    return(
     <View style={styles.header}>
-      <TouchableOpacity style={styles.menuIcon} onPress={() => {bottomSheetFeedsRef.current.present()}} activeOpacity={1}>
-        <Align />
-      </TouchableOpacity>
+      <Dropdown />
       <Logo />
       <TouchableOpacity style={styles.searchIcon} onPress={() => {navigation.navigate('search')}} activeOpacity={1}>
         <Search />
       </TouchableOpacity>
     </View>
-  );
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -86,13 +74,13 @@ export function FeedsScreen({ navigation }) {
       <FlatList
         contentContainerStyle={{ flexGrow: 1 }}
         ref={flatListRef}
-        style={styles.flexOne}
+        style={styles.feedsFlatList}
         data={posts}
         keyExtractor={(item) => item.post_id.toString()}
         renderItem={({ item }) => (<Opine opine={item}/>)}
         ItemSeparatorComponent={() => (<View style={styles.line}/>)}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={headerComponent}
+        ListHeaderComponent={header}
         stickyHeaderIndices={[0]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
@@ -100,36 +88,16 @@ export function FeedsScreen({ navigation }) {
         onEndReachedThreshold={0.5}
         onEndReached={loadMore}
       />
-      
-      <BottomSheetModal
-        ref={bottomSheetFeedsRef}
-        snapPoints={snapPointsFeeds}
-        enableDynamicSizing={false}
-        enablePanDownToClose={true}
-        backdropComponent={renderBackdrop}
-        backgroundStyle={styles.sheetBackground}
-      >
-        <BottomSheetView style={styles.bottomcontent}>
-          <Text>Feeds</Text>
-        </BottomSheetView>
-      </BottomSheetModal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bottomcontent: {
-    padding: 40,
-  },
-  sheetBackground: {
-    backgroundColor: Colors.white,
-  },
-  flexOne: {
+  feedsFlatList: {
     flex: 1,
   },
   line: {
     marginTop: 13,
-    marginBottom: 13,
     borderBottomWidth: 1,
     borderBottomColor: Colors.liteGray,
   },
@@ -137,37 +105,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  content: {
-    paddingHorizontal: 12,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 8,
-    backgroundColor: Colors.white,
-  },
-  messagesText: {
-    fontSize: 33,
-    letterSpacing: 0.5,
-    fontFamily: 'openSansBold',
-  },
-  logoRefreshButtom: {
-    width: 30,
     height: 30,
-  },
-  logoIcon: {
-    borderRadius: 12,
-    paddingHorizontal: 10,
+    backgroundColor: Colors.white,
   },
   menuIcon: {
     paddingRight: 14,
     borderRadius: 12,
-    paddingVertical: 1,
   },
   searchIcon: {
     paddingLeft: 14,
     borderRadius: 12,
-    paddingVertical: 1,
   },
 });

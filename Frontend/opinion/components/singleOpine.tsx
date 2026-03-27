@@ -140,6 +140,7 @@ export function Opine({ opine }) {
         onRequestClose={() => setVisible(false)}
         doubleTapToZoomEnabled
         swipeToCloseEnabled={true}
+        presentationStyle="overFullScreen" 
       />
     </View>
   )
@@ -147,6 +148,7 @@ export function Opine({ opine }) {
 
 const styles = StyleSheet.create({
   container: {
+    marginTop: 13,
     flexDirection: 'row',
   },
   avatar: {

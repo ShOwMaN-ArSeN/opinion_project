@@ -139,6 +139,7 @@ export function UserPost({ post }) {
         onRequestClose={() => setVisible(false)}
         doubleTapToZoomEnabled
         swipeToCloseEnabled={true}
+        presentationStyle="overFullScreen" 
       />
     </View>
   )
@@ -146,6 +147,7 @@ export function UserPost({ post }) {
 
 const styles = StyleSheet.create({
   container: {
+    marginTop: 13,
     flexDirection: 'row',
   },
   avatar: {

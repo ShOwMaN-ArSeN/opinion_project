@@ -124,7 +124,9 @@ export function UserProfileScreen({ navigation }) {
             <Text style={styles.userName}>{profile.user_name}</Text>
           </View>
         </View>
-        <Text style={styles.biography}>{profile.biography}</Text>
+        {profile.biography && (
+          <Text style={styles.biography}>{profile.biography}</Text>
+        )}
         <View style={styles.profileLinks}>
           <TouchableOpacity onPress={() => {}} activeOpacity={1}>
             <Text style={styles.profileLinksText}>{profile.followers_count} followers</Text>
@@ -153,7 +155,7 @@ export function UserProfileScreen({ navigation }) {
             TabItemComponent={(itemProps) => (
               <MaterialTabItem {...itemProps} pressColor="transparent" pressOpacity={1} />
             )}
-            indicatorStyle={{backgroundColor: Colors.black,}} 
+            indicatorStyle={{backgroundColor: Colors.black}} 
             activeColor={Colors.black} 
             inactiveColor={Colors.gray}
             getLabelText={(name) => name}
@@ -293,7 +295,6 @@ const styles = StyleSheet.create({
   },
   profileFlatList: {
     flex: 1,
-    marginTop: 13,
   },
   header: {
     paddingHorizontal: 8,
@@ -321,7 +322,6 @@ const styles = StyleSheet.create({
   },
   line: {
     marginTop: 13,
-    marginBottom: 13,
     borderBottomWidth: 1,
     borderBottomColor: Colors.liteGray,
   },

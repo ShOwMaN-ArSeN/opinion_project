@@ -21,13 +21,14 @@ import { EditProfileScreen } from './screens/editProfileScreen';
 import { AnalyticsScreen } from './screens/analyticsScreen';
 import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
+import { NotificationsScreen } from './screens/notificationsScreem'
 import { UserSearchScreen } from './screens/userSearchScreen';
 import { FollowingOpineScreen } from './screens/followingOpineScreens';
 import * as Haptics from 'expo-haptics';
 import Feeds from './assets/images/feeds';
 import Chats from './assets/images/chats';
 import Plus from './assets/images/plus';
-import Look from './assets/images/look';
+import Notifications from './assets/images/notifications';
 import Profile from './assets/images/profile';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -67,8 +68,8 @@ function CustomTabBar({ state, navigation }) {
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('feeds')}>
         <Feeds fill={currentIndex === 0 ? "#000" : "#ffffff"} />
       </TouchableOpacity>
-      <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('search')}>
-        <Look fill={currentIndex === 1 ? "#000" : "#ffffff"} stroke={currentIndex === 1 ? "#ffffff" : "#000"}/>
+      <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('notifications')}>
+        <Notifications fill={currentIndex === 1 ? "#000" : "#ffffff"} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.plusBackground} onPress={addOpinePress} activeOpacity={1}>
         <Plus />
@@ -95,7 +96,7 @@ function BottomStack() {
       tabBar={(props) => <CustomTabBar {...props} />}
     >
       <Tab.Screen name="feeds" component={FeedsScreen} />
-      <Tab.Screen name="search" component={SearchScreen} />
+      <Tab.Screen name="notifications" component={NotificationsScreen} />
       <Tab.Screen name="chats" component={ChatsScreen} />
       <Tab.Screen name="profile" component={UserProfileScreen} />
     </Tab.Navigator>
@@ -184,6 +185,7 @@ export default function App() {
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="saved" component={SavedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="userSearch" component={UserSearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="followingOpine" component={FollowingOpineScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
           </Stack.Navigator>
         </BottomSheetModalProvider>

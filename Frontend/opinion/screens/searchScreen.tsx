@@ -1,15 +1,22 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
+import { Padding } from '../components/padding';
 import { SearchField } from '../components/searchField'
+import Back from '../assets/images/back'
+
 
 export function SearchScreen({ navigation }) {
   return (
     <View style={styles.container}>
-      <Padding />
+     <Padding />
       <View style={styles.header}>
-        <Text style={styles.messagesText}>Search</Text>
+        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+          <Back />
+        </TouchableOpacity>
+        <Text style={styles.headerText}>Search</Text>
       </View>
+      <View style={styles.line}/>
       <View style={styles.content}>
         <SearchField /> 
       </View>
@@ -25,25 +32,36 @@ const styles = StyleSheet.create({
   flexOne: {
     flex: 1,
   },
-  content: {
-    paddingHorizontal: 12,
-    paddingTop: 8,
-    backgroundColor: Colors.white,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 2,
+    paddingTop: 4,
+    paddingBottom: 9,
   },
-  messagesText: {
-    fontSize: 33,
-    letterSpacing: 0.5,
-    fontFamily: 'openSansBold',
-  },
-  pencilIcon: {
-    paddingLeft: 14,
-    paddingRight: 3,
+  headerIconBack: {
+    position: 'absolute',
+    left: 2,
+    top:-2,
+    paddingRight: 14,
+    paddingLeft: 3,
     paddingVertical: 7,
     borderRadius: 12,
   },
+  headerText: {
+    margin: 'auto',
+    fontSize: 21,
+    letterSpacing: 0.5,
+    fontFamily: 'openSansBold',
+  },
+  content: {
+    paddingHorizontal: 12,
+  },
+  line: {
+    marginTop: 10,
+    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.liteGray,
+  },
 });
+
