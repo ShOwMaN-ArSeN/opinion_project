@@ -111,6 +111,51 @@ export class UsersService {
     });
   }
 
+  async userFollowers(user_id: number) {
+    return await this.prisma.follows.findMany({
+      where: { 
+        following_id: user_id,
+        status: 'accepted'
+      },
+      select: {
+        follow_id: true,
+        users_follows_follower_idTousers: {
+          select: {
+            name: true,
+            user_name: true,
+            avatar_url: true,
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' }
+      ]
+    });
+  }
+
+  async userFollowing(user_id: number) {
+    return await this.prisma.follows.findMany({
+      where: { 
+        follower_id: user_id,
+        status: 'accepted'
+      },
+      select: {
+        follow_id: true,
+        users_follows_following_idTousers: {
+          select: {
+            name: true,
+            user_name: true,
+            avatar_url: true,
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' }
+      ]
+    });
+  }
+
+
   
 
   async getUserByEmail(email: string) {
