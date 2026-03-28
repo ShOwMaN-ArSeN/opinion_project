@@ -14,7 +14,8 @@ import { UserProfileScreen } from './screens/userProfileScreen';
 import { CreateScreen } from './screens/createScreen';
 import { ChatsScreen } from './screens/chatsScreen';
 import { LikedScreen } from './screens/likedScreen';
-import { SavedScreen } from './screens/savedScreen'
+import { SavedScreen } from './screens/savedScreen';
+import { FollowingScreen } from './screens/followingScreen';
 import { PrivateChatScreen } from './screens/privateChatScreen';
 import { SettingsScreen } from './screens/settingsScreen';
 import { EditProfileScreen } from './screens/editProfileScreen';
@@ -184,6 +185,7 @@ export default function App() {
             <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="saved" component={SavedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
+            <Stack.Screen name="following" component={FollowingScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="userSearch" component={UserSearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="followingOpine" component={FollowingOpineScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 

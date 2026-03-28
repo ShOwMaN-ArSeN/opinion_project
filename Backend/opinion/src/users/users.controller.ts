@@ -36,7 +36,17 @@ export class UsersController {
     return this.usersService.userReposts(req.user.sub);
   }
 
+  @UseGuards(AuthGuard)
+  @Get('user_followers')
+  async userFollowers(@Request() req) {
+    return this.usersService.userFollowers(req.user.sub);
+  }
 
+  @UseGuards(AuthGuard)
+  @Get('user_following')
+  async userFollowing(@Request() req) {
+    return this.usersService.userFollowing(req.user.sub);
+  }
 
 
 

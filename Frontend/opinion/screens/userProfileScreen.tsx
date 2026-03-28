@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { StyleSheet, Text, RefreshControl, Image, View, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
@@ -7,11 +7,15 @@ import { ProfileButton } from '../components/profileButton';
 import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import { BASE_URL } from '../shared/tokens';
-import { UserPost } from '../components/userPost'
+import { UserPost } from '../components/userPost';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
+import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
+import { Follows } from '../components/follows'
 
 export function UserProfileScreen({ navigation }) {
+  const snapPointsFeeds = useMemo(() => ['94%'], []);
+  const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
   const [refreshingPosts, setRefreshingPosts] = useState(false);
   const [refreshingReplies, setRefreshingReplies] = useState(false);
   const [refreshingReposts, setRefreshingReposts] = useState(false);
@@ -20,6 +24,16 @@ export function UserProfileScreen({ navigation }) {
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const renderBackdrop = useCallback((props) => (
+    <BottomSheetBackdrop 
+      {...props}        
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={0.5} 
+      pressBehavior="close" 
+    />
+  ), []);
 
   const refreshPosts = useCallback(() => {
     setRefreshingPosts(true);
@@ -128,7 +142,7 @@ export function UserProfileScreen({ navigation }) {
           <Text style={styles.biography}>{profile.biography}</Text>
         )}
         <View style={styles.profileLinks}>
-          <TouchableOpacity onPress={() => {}} activeOpacity={1}>
+          <TouchableOpacity onPress={() => {bottomSheetFeedsRef.current.present();}} activeOpacity={1}>
             <Text style={styles.profileLinksText}>{profile.followers_count} followers</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => {}} activeOpacity={1}>
@@ -223,11 +237,33 @@ export function UserProfileScreen({ navigation }) {
           /> 
         </Tabs.Tab> 
       </Tabs.Container > 
+
+      <BottomSheetModal
+        ref={bottomSheetFeedsRef}
+        snapPoints={snapPointsFeeds}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={styles.sheetBackground}
+      >
+        <BottomSheetView style={styles.bottomContent}>
+          <Follows />
+        </BottomSheetView>
+      </BottomSheetModal>
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  sheetBackground: {
+    backgroundColor: Colors.white,
+  },
+  bottomContent: {
+    paddingTop: 5,
+    flex: 1,
+  },
+  
   empty: {
     flex: 1, 
     alignItems: 'center', 

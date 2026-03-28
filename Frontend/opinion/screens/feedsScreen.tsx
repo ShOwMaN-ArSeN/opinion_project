@@ -2,7 +2,6 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Search from '../assets/images/search';
-// import Align from '../assets/images/align';
 import { Dropdown } from '../components/dropdawn'
 import Logo from '../assets/images/logo';
 import { Padding } from '../components/padding';
@@ -58,8 +57,7 @@ export function FeedsScreen({ navigation }) {
   const header = () => {
     return(
     <View style={styles.header}>
-      <Dropdown />
-      <Logo />
+      <Dropdown navigation={navigation}/>
       <TouchableOpacity style={styles.searchIcon} onPress={() => {navigation.navigate('search')}} activeOpacity={1}>
         <Search />
       </TouchableOpacity>
@@ -70,7 +68,6 @@ export function FeedsScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <Padding />
-
       <FlatList
         contentContainerStyle={{ flexGrow: 1 }}
         ref={flatListRef}
@@ -81,7 +78,7 @@ export function FeedsScreen({ navigation }) {
         ItemSeparatorComponent={() => (<View style={styles.line}/>)}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
-        stickyHeaderIndices={[0]}
+        // stickyHeaderIndices={[0]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
