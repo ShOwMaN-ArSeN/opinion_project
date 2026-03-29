@@ -1,6 +1,10 @@
 import { Controller, Get, Post, Body, Request, UseGuards, Delete } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { AuthGuard } from '../auth/auth.guard';
+import { UseInterceptors, UploadedFile } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
 
 @Controller('users')
 export class UsersController {
@@ -22,6 +26,30 @@ export class UsersController {
   @Get('about_profile')
   async aboutProfile(@Request() req) {
     return this.usersService.aboutProfile(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('user_info')
+  async userInfo(@Request() req) {
+    return this.usersService.userInfo(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('update_user_info')
+  @UseInterceptors(FileInterceptor('avatar', {
+    storage: diskStorage({
+      destination: '../photo',
+      filename: (req, file, callback) => {
+        const uniqueSuffix = Date.now() + '_' + Math.round(Math.random() * 1e7);
+        const ext = extname(file.originalname);
+        callback(null, `photo_${uniqueSuffix}${ext}`);
+      },
+    }),
+  }))
+  async updateUserInfo(@Request() req, @Body() body: any, @UploadedFile() file: Express.Multer.File) {
+    const avatar_url = file ? `/photo/${file.filename}` : undefined;
+    const privacy = body.is_private === 'true'; 
+    return this.usersService.updateUserInfo(req.user.sub, body.name, body.user_name, body.biography, body.link, body.based_in, privacy, avatar_url);
   }
 
   @UseGuards(AuthGuard)
@@ -52,19 +80,21 @@ export class UsersController {
 
 
 
+  
+
   @Post('user_by_email')
-  getUserByEmail(@Body('email') email: string) {
+  async getUserByEmail(@Body('email') email: string) {
     return this.usersService.getUserByEmail(email);
   }
 
   @Post('create_user')
-  createUser(@Body('name') name: string, @Body('user_name') user_name: string, @Body('email') email: string, @Body('password_hash') password_hash: string) {
+  async createUser(@Body('name') name: string, @Body('user_name') user_name: string, @Body('email') email: string, @Body('password_hash') password_hash: string) {
     return this.usersService.createUser(name, user_name, email, password_hash);
   }
 
   @UseGuards(AuthGuard)
   @Delete('delete_account')
-  deleteAccount(@Request() req) {
+  async deleteAccount(@Request() req) {
     return this.usersService.deleteAccount(req.user.sub);
   }
 }

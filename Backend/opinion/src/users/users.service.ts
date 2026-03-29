@@ -30,12 +30,12 @@ export class UsersService {
         biography: true,
         link: true,
         avatar_url: true,
-        based_in: true,
+        // based_in: true,
         is_private: true,
         followers_count: true,
-        following_count: true,
-        pending_count: true,
-        created_at: true
+        // following_count: true,
+        // pending_count: true,
+        // created_at: true
       }
     });
     if (!user) {
@@ -52,9 +52,42 @@ export class UsersService {
         user_name: true,
         avatar_url: true,
         based_in: true,
-        is_private: true,
         created_at: true
       }
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
+  async userInfo(user_id: number) {
+    const user = await this.prisma.users.findUnique({
+      where: { user_id },
+      select: {
+        name: true,
+        user_name: true,
+        biography: true,
+        link: true,
+        avatar_url: true,
+        based_in: true,
+        is_private: true,
+      }
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
+  async updateUserInfo(user_id: number, name: string, user_name: string, biography: string, link: string, based_in: string, is_private: boolean, avatar_url?: string) {
+    const data: any = { name, user_name, biography, link, based_in, is_private, updated_at: new Date() };
+    if (avatar_url) {
+      data.avatar_url = avatar_url;
+    }
+    const user = await this.prisma.users.update({
+      where: { user_id },
+      data: data,
     });
     if (!user) {
       throw new NotFoundException('User not found');
@@ -156,6 +189,10 @@ export class UsersService {
   }
 
 
+
+
+
+
   
 
   async getUserByEmail(email: string) {
@@ -174,9 +211,9 @@ export class UsersService {
         password_hash,
       }
     });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+    // if (!user) {
+    //   throw new NotFoundException('User not found');
+    // }
     const { password_hash: _, ...result } = user;
     return result;
   }
