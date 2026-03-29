@@ -14,11 +14,11 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Follows } from '../components/follows'
 
 export function UserProfileScreen({ navigation }) {
-  const snapPointsFeeds = useMemo(() => ['94%'], []);
+  const snapPointsFeeds = useMemo(() => ['40%', '94%'], []);
   const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
-  const [refreshingPosts, setRefreshingPosts] = useState(false);
-  const [refreshingReplies, setRefreshingReplies] = useState(false);
-  const [refreshingReposts, setRefreshingReposts] = useState(false);
+  // const [refreshingPosts, setRefreshingPosts] = useState(false);
+  // const [refreshingReplies, setRefreshingReplies] = useState(false);
+  // const [refreshingReposts, setRefreshingReposts] = useState(false);
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
@@ -35,27 +35,27 @@ export function UserProfileScreen({ navigation }) {
     />
   ), []);
 
-  const refreshPosts = useCallback(() => {
-    setRefreshingPosts(true);
-    setTimeout(() => {
-      fetchPosts();
-      setRefreshingPosts(false);
-    }, 1000);
-  }, []);
+  // const refreshPosts = useCallback(() => {
+  //   setRefreshingPosts(true);
+  //   setTimeout(() => {
+  //     fetchPosts();
+  //     setRefreshingPosts(false);
+  //   }, 1000);
+  // }, []);
 
-  const refreshReplies = useCallback(() => {
-    setRefreshingReplies(true);
-    setTimeout(() => {
-      setRefreshingReplies(false);
-    }, 1000);
-  }, []);
+  // const refreshReplies = useCallback(() => {
+  //   setRefreshingReplies(true);
+  //   setTimeout(() => {
+  //     setRefreshingReplies(false);
+  //   }, 1000);
+  // }, []);
 
-  const refreshReposts = useCallback(() => {
-    setRefreshingReposts(true);
-    setTimeout(() => {
-      setRefreshingReposts(false);
-    }, 1000);
-  }, []);
+  // const refreshReposts = useCallback(() => {
+  //   setRefreshingReposts(true);
+  //   setTimeout(() => {
+  //     setRefreshingReposts(false);
+  //   }, 1000);
+  // }, []);
 
   const fetchUserProfile = async () => {
     try {
@@ -127,7 +127,7 @@ export function UserProfileScreen({ navigation }) {
           <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('userSearch')}} activeOpacity={1}>
             <Search />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings')}} activeOpacity={1}>
+          <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings', {privacy: profile.is_private})}} activeOpacity={1}>
             <SideMenu />
           </TouchableOpacity>
         </View>
@@ -186,9 +186,9 @@ export function UserProfileScreen({ navigation }) {
             renderItem={({ item }) => <UserPost post={item} />}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl refreshing={refreshingPosts} onRefresh={refreshPosts}/>
-            }
+            // refreshControl={
+            //   <RefreshControl refreshing={refreshingPosts} onRefresh={refreshPosts}/>
+            // }
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>You haven't any posts yet</Text>
@@ -206,9 +206,9 @@ export function UserProfileScreen({ navigation }) {
             renderItem={({ item }) => <UserPost post={item} />}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl refreshing={refreshingReplies} onRefresh={refreshReplies}/>
-            }
+            // refreshControl={
+            //   <RefreshControl refreshing={refreshingReplies} onRefresh={refreshReplies}/>
+            // }
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>You haven't any replies yet</Text>
@@ -226,9 +226,9 @@ export function UserProfileScreen({ navigation }) {
             renderItem={({ item }) => <UserPost post={item.posts} />}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl refreshing={refreshingReposts} onRefresh={refreshReposts}/>
-            }
+            // refreshControl={
+            //   <RefreshControl refreshing={refreshingReposts} onRefresh={refreshReposts}/>
+            // }
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>You haven't any reposts yet</Text>

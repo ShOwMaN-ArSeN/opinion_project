@@ -19,6 +19,13 @@ import { FollowingScreen } from './screens/followingScreen';
 import { PrivateChatScreen } from './screens/privateChatScreen';
 import { SettingsScreen } from './screens/settingsScreen';
 import { EditProfileScreen } from './screens/editProfileScreen';
+import { EditNameScreen } from './screens/editNameScreen';
+import { EditUsernameScreen } from './screens/editUsernameScreen';
+import { EditBioScreen } from './screens/editBioScreen';
+import { EditLinkScreen } from './screens/editLinkScreen';
+import { EditBaseInScreen } from './screens/editBaseInScreen';
+
+
 import { AnalyticsScreen } from './screens/analyticsScreen';
 import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
@@ -41,7 +48,8 @@ console.warn = (...args) => {
   const message = args.join(' ');
   if (
     message.includes('[Reanimated] Reading from `value`') || 
-    message.includes('expo-av')
+    message.includes('expo-av') ||
+    message.includes('Non-serializable values were found in the navigation state')
   ) {
     return;
   }
@@ -181,6 +189,13 @@ export default function App() {
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
+            <Stack.Screen name="editName" component={EditNameScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="editUsername" component={EditUsernameScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="editBio" component={EditBioScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="editLink" component={EditLinkScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="editBaseIn" component={EditBaseInScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+
+
             <Stack.Screen name="analytics" component={AnalyticsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 

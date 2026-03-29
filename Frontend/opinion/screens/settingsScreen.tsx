@@ -6,16 +6,18 @@ import { Colors } from '../shared/tokens';
 import Lock from '../assets/images/lock';
 import Heart from '../assets/images/heart';
 import Back from '../assets/images/back';
+import Go from '../assets/images/go';
 import Bell from '../assets/images/bell';
 import Bookmark from '../assets/images/bookmark';
 import UserBox from '../assets/images/userBox';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
 
-export function SettingsScreen({ navigation }) {
+export function SettingsScreen({ navigation, route }) {
   const snapPointsFeeds = useMemo(() => ['40%'], []);
   const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
   const [aboutProfile, setAboutProfile] = useState(null);
+  const { privacy } = route.params;
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -129,9 +131,17 @@ export function SettingsScreen({ navigation }) {
           <Bell />
           <Text style={styles.settingText}>Notifications</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
-          <Lock />
-          <Text style={styles.settingText}>Privacy</Text>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.navigate('editProfile')} activeOpacity={1}>
+          <View style={styles.privacy}>
+            <View style={styles.privacyIconBlock}>
+              <Lock />
+              <Text style={styles.settingText}>Privacy</Text>
+            </View>
+            <View style={styles.privacyTextBlock}>
+              <Text style={styles.privacyText}>{privacy ? 'Private' : 'Public'}</Text>
+              <Go />
+            </View>
+          </View>
         </TouchableOpacity>
         <View style={styles.line}/>
         <TouchableOpacity style={styles.iconSetting} onPress={confirmDeleteAccount} activeOpacity={1}>
@@ -217,6 +227,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderColor: Colors.liteGray,
     borderWidth: 1,
+    backgroundColor: Colors.liteWhite,
   },
   bottomContentText: {
     textAlign: 'center',
@@ -267,6 +278,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
     paddingBottom: 5,
     paddingVertical: 15,
+  },
+  privacy: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  privacyIconBlock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  privacyTextBlock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  privacyText: {
+    fontSize: 14,
+    fontFamily: 'openSansMedium',
+    color: Colors.gray,
   },
   settingText: {
     fontSize: 14,
