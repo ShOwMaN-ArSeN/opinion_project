@@ -117,16 +117,6 @@ export function EditProfileScreen({ navigation }) {
       console.error(error);
     }
   };
-  //   navigation.navigate(screen, {
-  //     initial: value,
-  //     onSave: (newValue) => {
-  //       setInfo(prev => ({
-  //         ...prev,
-  //         [field]: newValue,
-  //       }));
-  //     },
-  //   });
-  // };
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -196,7 +186,7 @@ export function EditProfileScreen({ navigation }) {
               </Modal>
             </TouchableOpacity>
             <TouchableOpacity style={styles.changePhoto} onPress={() => pickImageAsync()} activeOpacity={1}>
-              <Image source={{ uri: selectedImage ? selectedImage : info?.avatar_url ? `${BASE_URL}${info.avatar_url}` : undefined }} style={styles.userPhoto}/>
+              <Image source={{ uri: selectedImage ? selectedImage : info?.avatar_url ? `${BASE_URL}${info?.avatar_url}` : undefined }} style={styles.userPhoto}/>
             </TouchableOpacity>
           </View>
           <View style={styles.lineForm}/>
@@ -254,7 +244,6 @@ export function EditProfileScreen({ navigation }) {
                     placeholderTextColor={Colors.gray} 
                     autoFocus={true} 
                     value={tempBio} 
-                    maxLength={50}
                     onChangeText={(text) => {setTempBio(text)}}
                   />
                 </View>
@@ -284,7 +273,7 @@ export function EditProfileScreen({ navigation }) {
                     style={styles.fieldTextModal} 
                     placeholderTextColor={Colors.gray} 
                     autoFocus={true} 
-                    value={tempLink} 
+                    value={tempLink}
                     onChangeText={(text) => {setTempLink(text)}}
                   />
                 </View>
@@ -315,6 +304,7 @@ export function EditProfileScreen({ navigation }) {
                     placeholderTextColor={Colors.gray} 
                     autoFocus={true} 
                     value={tempBacedIn} 
+                    maxLength={30}
                     onChangeText={(text) => {setTempBacedIn(text)}}
                   />
                 </View>

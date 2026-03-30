@@ -1,17 +1,79 @@
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Image, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Image, TextInput, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons'; 
 import { Colors } from '../shared/tokens';
 import Camera from '../assets/images/camera';
 import Galery from '../assets/images/galery';
+import { Video } from 'expo-av';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
+import * as ImagePicker from 'expo-image-picker';
 import { Keyboard } from 'react-native';
 
+const MediaItem = ({ item, onRemove }) => {
+  const [dims, setDims] = useState({ width: 250, height: 200 });
+
+  const calculateDims = (w, h) => {
+    const SCALE = 0.6;
+    const screenWidth = 250;
+    const maxHeight = 300;
+    const aspectRatio = w / h;
+
+    let finalWidth = screenWidth;
+    let finalHeight = screenWidth / aspectRatio;
+
+    if (finalHeight > maxHeight) {
+      finalHeight = maxHeight;
+      finalWidth = maxHeight * aspectRatio;
+    }
+
+    setDims({ width: finalWidth * SCALE, height: finalHeight * SCALE});
+  };
+
+  useEffect(() => {
+    if (item.type === 'image') {
+      Image.getSize(item.uri, (w, h) => calculateDims(w, h));
+    }
+  }, [item.uri]);
+
+  const RemoveButton = () => (
+    <TouchableOpacity style={styles.removeButton} onPress={onRemove}>
+      <Ionicons name="close-circle" size={30} color={Colors.liteBlack} />
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={[styles.mediaContainer, { width: dims.width, height: dims.height }]}>
+      {item.type === 'video' ? (
+        <Video
+          source={{ uri: item.uri }}
+          style={[styles.mediaImage, { width: '100%', height: '100%' }]}
+          useNativeControls={true}
+          shouldPlay={false}
+          onReadyForDisplay={(event) => {
+            const { width, height } = event.naturalSize;
+            calculateDims(width, height);
+          }}
+        />
+      ) : (
+        <Image source={{ uri: item.uri }} style={[styles.mediaImage, { width: '100%', height: '100%' }]} />
+      )}
+      <RemoveButton />
+    </View>
+  );
+};
+  
 export function Create({ visible, onClose }) {
   const [info, setInfo] = useState(null);
   const [text, setText] = useState('');
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const inputRef = useRef(null);
+  const [selectedImages, setSelectedImages] = useState([]);
+
+  const removeImage = (indexToRemove) => {
+    setSelectedImages(prev =>
+      prev.filter((_, index) => index !== indexToRemove)
+    );
+  };
 
   const fetchInfo = async () => {
     try {
@@ -28,6 +90,45 @@ export function Create({ visible, onClose }) {
     }
   };
 
+  const newpost = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const formData = new FormData();
+      formData.append('content', text || '');
+      if (selectedImages) {
+        formData.append('images', {uri: selectedImages} as any);
+      }
+      const newPostResponse = await fetch(`${BASE_URL}/users/new_post`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${accessToken}`,
+        },
+        body: formData,
+      });
+
+      if (newPostResponse.ok) {
+       onClose();
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const pickImagesAsync = async () => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images', 'videos'],
+      allowsMultipleSelection: true,
+      allowsEditing: false,
+      selectionLimit: 10,
+      quality: 1,
+    });
+  
+    if (!result.canceled) {
+      const assets = result.assets.map(asset => ({uri: asset.uri, type: asset.type}));
+      setSelectedImages(assets);
+    }
+  };
+
   const clean = () => {
     Alert.alert('Clean post?', '', [
       {
@@ -39,6 +140,7 @@ export function Create({ visible, onClose }) {
         style: 'destructive',
         onPress: () => {
           setText('');
+          setSelectedImages([]);
         }
       }
     ]);
@@ -58,14 +160,6 @@ export function Create({ visible, onClose }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (visible) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 10);
-    }
-  }, [visible]);
-
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={styles.headerModal}>
@@ -77,38 +171,48 @@ export function Create({ visible, onClose }) {
           <Text style={styles.saveText}>Clean</Text>
         </TouchableOpacity>
       </View> 
-      <View style={styles.content}>
-        <View style={styles.box}>
-          <View style={styles.topRow}>
-            <Image source={{uri: `${BASE_URL}${info?.avatar_url}`}} style={styles.userPhoto}/>
-            <View style={styles.center}>
-              <Text style={styles.username}>{info?.user_name}</Text>
-              <TextInput 
-                keyboardAppearance="light"
-                placeholder="What's new?"
-                style={styles.fieldText} 
-                placeholderTextColor={Colors.gray} 
-                ref={inputRef}
-                value={text} 
-                maxLength={250}
-                onChangeText={(text) => {setText(text)}}
-                multiline
-              />
-            </View>
-          </View>
-          <View style={styles.icons}>
-            <TouchableOpacity style={styles.icon} onPress={() => {}} activeOpacity={1}>
-              <Galery />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.icon} onPress={() => {}} activeOpacity={1}>
-              <Camera />
-            </TouchableOpacity>
+      <View>
+        <View style={styles.topRow}>
+          <Image source={{uri: `${BASE_URL}${info?.avatar_url}`}} style={styles.userPhoto}/>
+          <View style={styles.center}>
+            <Text style={styles.username}>{info?.user_name}</Text>
+            <TextInput 
+              keyboardAppearance="light"
+              placeholder="What's new?"
+              style={styles.fieldText} 
+              placeholderTextColor={Colors.gray} 
+              value={text} 
+              maxLength={250}
+              onChangeText={(text) => {setText(text)}}
+              multiline
+              autoFocus={true}
+            />
           </View>
         </View>
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          keyboardShouldPersistTaps="handled"
+          style={styles.scrollMediaImage}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {selectedImages.map((item, index) => (
+            <MediaItem key={index} item={item} onRemove={() => removeImage(index)}/>
+          ))}
+        </ScrollView>
+        <View style={styles.icons}>
+          <TouchableOpacity style={styles.icon} onPress={() => pickImagesAsync()} activeOpacity={1}>
+            <Galery />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.icon} onPress={() => {}} activeOpacity={1}>
+            <Camera />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.box} />
       </View>
       <View style={[styles.absoluteBottomRow, { bottom: keyboardHeight > 0 ? keyboardHeight : 20 } ]}>
         <Text style={styles.bottomRowText}>If your profile is public, all users can view, likes, replies, reposts and shares this post.</Text>
-        <TouchableOpacity style={styles.post} activeOpacity={1}>
+        <TouchableOpacity style={styles.post} activeOpacity={1} onPress={() => newpost()}>
           <Text style={styles.postText}>Post</Text>
         </TouchableOpacity>
       </View>
@@ -117,6 +221,26 @@ export function Create({ visible, onClose }) {
 }
 
 const styles = StyleSheet.create({
+  mediaContainer: {
+    marginRight: 8,
+    position: 'relative',
+  },
+  removeButton: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    borderRadius: 12,
+    zIndex: 1,
+  },
+  mediaImage: {
+    borderRadius: 15,
+  },
+  scrollMediaImage: {
+    marginBottom: 5,
+  },
+  scrollContent: {
+    paddingLeft: 68,
+  },
   absoluteBottomRow: {
     position: 'absolute',
     left: 0,
@@ -124,7 +248,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    marginBottom: 8,
+    marginBottom: 7,
   },
   bottomRowText: {
     width: '73%',
@@ -148,7 +272,7 @@ const styles = StyleSheet.create({
   icons: {
     flexDirection: 'row',
     gap: 12,
-    marginLeft: 56,
+    marginLeft: 68,
   },
   icon: {
     padding: 5,
@@ -161,11 +285,13 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.liteGray,
     borderBottomWidth: 1,
     paddingBottom: 8,
+    marginHorizontal: 12,
   },
   topRow: {
     flexDirection: 'row',
     paddingBottom: 12,
-    marginTop: 20,
+    paddingHorizontal: 12,
+    marginTop: 15,
     gap: 12,
     alignItems: 'center',
   },
@@ -199,7 +325,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'openSansMedium',
     color: Colors.gray,
-    maxHeight: 200,
+    maxHeight: 100,
   },
   formModal: {
     marginTop: 20,
@@ -220,8 +346,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: 'openSansSemiBold',
     marginLeft: 12,
-  },
-  content: {
-    paddingHorizontal: 12,
   },
 });
