@@ -178,7 +178,6 @@ export function EditProfileScreen({ navigation }) {
                     <Text style={styles.saveText}>Done</Text>
                   </TouchableOpacity>
                 </View> 
-                <View style={styles.line}/>
                 <View style={styles.content}>
                   <View style={styles.formModal}>
                     <Text style={styles.fieldHeaderText}>Name</Text>
@@ -197,7 +196,7 @@ export function EditProfileScreen({ navigation }) {
               </Modal>
             </TouchableOpacity>
             <TouchableOpacity style={styles.changePhoto} onPress={() => pickImageAsync()} activeOpacity={1}>
-              <Image source={{ uri: selectedImage ? selectedImage : info?.avatar_url ? `${BASE_URL}${info.avatar_url}` : undefined }} style={styles.avatar}/>
+              <Image source={{ uri: selectedImage ? selectedImage : info?.avatar_url ? `${BASE_URL}${info.avatar_url}` : undefined }} style={styles.userPhoto}/>
             </TouchableOpacity>
           </View>
           <View style={styles.lineForm}/>
@@ -214,7 +213,6 @@ export function EditProfileScreen({ navigation }) {
                   <Text style={styles.saveText}>Done</Text>
                 </TouchableOpacity>
               </View> 
-              <View style={styles.line}/>
               <View style={styles.content}>
                 <View style={styles.formModal}>
                   <Text style={styles.fieldHeaderText}>Username</Text>
@@ -246,7 +244,6 @@ export function EditProfileScreen({ navigation }) {
                   <Text style={styles.saveText}>Done</Text>
                 </TouchableOpacity>
               </View> 
-              <View style={styles.line}/>
               <View style={styles.content}>
                 <View style={styles.formModal}>
                   <Text style={styles.fieldHeaderText}>Biography</Text>
@@ -278,7 +275,6 @@ export function EditProfileScreen({ navigation }) {
                   <Text style={styles.saveText}>Done</Text>
                 </TouchableOpacity>
               </View> 
-              <View style={styles.line}/>
               <View style={styles.content}>
                 <View style={styles.formModal}>
                   <Text style={styles.fieldHeaderText}>Link</Text>
@@ -309,7 +305,6 @@ export function EditProfileScreen({ navigation }) {
                   <Text style={styles.saveText}>Done</Text>
                 </TouchableOpacity>
               </View> 
-              <View style={styles.line}/>
               <View style={styles.content}>
                 <View style={styles.formModal}>
                   <Text style={styles.fieldHeaderText}>Based in</Text>
@@ -366,18 +361,19 @@ const styles = StyleSheet.create({
   },
   fieldTextModal: {
     height: 30,
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: 'openSansMedium',
     color: Colors.gray,
     marginBottom: 4,
   },
   formModal: {
-    marginTop: 30,
+    marginTop: 20,
     borderRadius: 14,
     borderColor: Colors.liteGray,
     backgroundColor: Colors.liteWhite,
     borderWidth: 1,
-    padding: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 16,
   },
   form: {
     marginTop: 30,
@@ -396,7 +392,7 @@ const styles = StyleSheet.create({
   elementimageBox: {
     flex: 1,
   },
-  avatar: {
+  userPhoto: {
     width: 63,
     height: 63,
     borderRadius: 50,
@@ -476,13 +472,13 @@ const styles = StyleSheet.create({
   saveText: {
     fontSize: 15,
     letterSpacing: 0.5,
-    fontFamily: 'openSansBold',
+    fontFamily: 'openSansSemiBold',
     marginRight: 12,
   },
   backText: {
     fontSize: 15,
     letterSpacing: 0.5,
-    fontFamily: 'openSansBold',
+    fontFamily: 'openSansSemiBold',
     marginLeft: 12,
   },
   content: {

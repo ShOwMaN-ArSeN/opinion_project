@@ -44,6 +44,20 @@ export class UsersService {
     return user;
   }
 
+  async getInfoForAddPost(user_id: number) {
+    const user = await this.prisma.users.findUnique({
+      where: { user_id },
+      select: {
+        user_name: true,
+        avatar_url: true,
+      }
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
   async aboutProfile(user_id: number) {
     const user = await this.prisma.users.findUnique({
       where: { user_id },
