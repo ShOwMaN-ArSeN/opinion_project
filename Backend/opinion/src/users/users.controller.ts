@@ -23,6 +23,12 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('info_add_post')
+  async getInfoForAddPost(@Request() req) {
+    return this.usersService.getInfoForAddPost(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('about_profile')
   async aboutProfile(@Request() req) {
     return this.usersService.aboutProfile(req.user.sub);

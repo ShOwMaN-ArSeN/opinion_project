@@ -132,7 +132,7 @@ export function UserProfileScreen({ navigation }) {
           </TouchableOpacity>
         </View>
         <View style={styles.profileInfoHeader}>
-          <Image source={{uri: `${BASE_URL}${profile.avatar_url}`}} style={styles.userAvatar}/>
+          <Image source={{uri: `${BASE_URL}${profile.avatar_url}`}} style={styles.userPhoto}/>
           <View style={styles.profileText}>
             <Text style={styles.fullName}>{profile.name}</Text>
             <Text style={styles.userName}>{profile.user_name}</Text>
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
     width: '80%',
   },
-  userAvatar: {
+  userPhoto: {
     width: 70,
     height: 70,
     borderRadius: 50,

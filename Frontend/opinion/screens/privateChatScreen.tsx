@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { useHeaderHeight } from '@react-navigation/elements';
 import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
 import More from '../assets/images/more'
@@ -10,6 +11,7 @@ import Plain from '../assets/images/plain'
 export function PrivateChatScreen({ navigation }) {
   const [enterMassege, setEnterMassege] = useState('');
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const headerHeight = useHeaderHeight();
   const snapPoints = useMemo(() => ['30%'], []); 
   const bottomSheetRef = useRef(null);
 
@@ -53,7 +55,7 @@ export function PrivateChatScreen({ navigation }) {
           <More width={45} height={45}/>
         </TouchableOpacity>
       </View>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={-30}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={headerHeight}>
         <View style={styles.flexOne}>
           <FlatList
             contentContainerStyle={{ flexGrow: 1 }}
@@ -68,7 +70,7 @@ export function PrivateChatScreen({ navigation }) {
             inverted
             showsVerticalScrollIndicator={false}
           />
-          <View style={styles.enterMessage}>
+          <View style={[styles.enterMessage, { paddingBottom: isKeyboardVisible ? 7 : 35 } ]}>
             <TouchableOpacity style={styles.clipIcon} onPress={() => {}} activeOpacity={1}>
               <Clip />
             </TouchableOpacity>
@@ -153,7 +155,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap:5,
     paddingTop: 5,
-    paddingBottom: 35,
     paddingHorizontal: 13,
     backgroundColor: Colors.white,
   },

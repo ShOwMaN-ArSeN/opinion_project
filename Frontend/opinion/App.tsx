@@ -25,6 +25,7 @@ import { SearchScreen } from './screens/searchScreen';
 import { NotificationsScreen } from './screens/notificationsScreem'
 import { UserSearchScreen } from './screens/userSearchScreen';
 import { FollowingOpineScreen } from './screens/followingOpineScreens';
+import { Create } from './components/create';
 import * as Haptics from 'expo-haptics';
 import Feeds from './assets/images/feeds';
 import Chats from './assets/images/chats';
@@ -54,14 +55,17 @@ const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function CustomTabBar({ state, navigation }) {
-  const addOpinePress = useCallback(() => {
+  const [createVisible, setCreateVisible] = useState(false);
+
+  const addPost = () => {
     if (Platform.OS === 'ios') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } else {
       Vibration.vibrate(50);
     }
-    navigation.navigate('create');
-  }, []);
+    setCreateVisible(true);
+    // navigation.navigate('create');
+  };
 
   const currentIndex = state.index;
 
@@ -73,7 +77,7 @@ function CustomTabBar({ state, navigation }) {
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('notifications')}>
         <Notifications fill={currentIndex === 1 ? "#000" : "#ffffff"} />
       </TouchableOpacity>
-      <TouchableOpacity style={styles.plusBackground} onPress={addOpinePress} activeOpacity={1}>
+      <TouchableOpacity style={styles.plusBackground} onPress={addPost} activeOpacity={1}>
         <Plus />
       </TouchableOpacity>
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('chats')}>
@@ -82,6 +86,8 @@ function CustomTabBar({ state, navigation }) {
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('profile')}>
         <Profile fill={currentIndex === 3 ? "#000" : "#ffffff"} />
       </TouchableOpacity>
+
+      <Create visible={createVisible} onClose={() => setCreateVisible(false)} />
     </View>
   );
 }
