@@ -202,6 +202,18 @@ export class UsersService {
     });
   }
 
+  async newPost() {
+    const data: any = {  };
+    const user = await this.prisma.posts.create({
+      where: { user_id },
+      data: data,
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
 
 
 

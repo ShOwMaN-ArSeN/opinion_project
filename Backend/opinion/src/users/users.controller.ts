@@ -82,6 +82,21 @@ export class UsersController {
     return this.usersService.userFollowing(req.user.sub);
   }
 
+  @UseGuards(AuthGuard)
+  @Post('new_post')
+  @UseInterceptors(FileInterceptor('images', {
+    storage: diskStorage({
+      destination: '../photo',
+      filename: (req, file, callback) => {
+        const uniqueSuffix = Date.now() + '_' + Math.round(Math.random() * 1e7);
+        const ext = extname(file.originalname);
+        callback(null, `photo_${uniqueSuffix}${ext}`);
+      },
+    }),
+  }))
+  async newPost(@Request() req, @Body() body: any, @UploadedFile() file: Express.Multer.File) {
+    return this.usersService.newPost();
+  }
 
 
 
