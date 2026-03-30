@@ -1,17 +1,76 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, Switch } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Image, Switch, Modal, Button, TextInput } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Back from '../assets/images/back'
 import { Padding } from '../components/padding';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import * as ImagePicker from 'expo-image-picker';
-import { Host, Toggle } from '@expo/ui/swift-ui';
 
 export function EditProfileScreen({ navigation }) {
   const [info, setInfo] = useState(null);
   const [selectedImage, setSelectedImage] = useState<string | undefined>(undefined);
   const [isOn, setIsOn] = useState(null);
+  const [isVisibleName, setIsVisibleName] = useState(false);
+  const [tempName, setTempName] = useState('');
+  const [isVisibleUsername, setIsVisibleUsername] = useState(false);
+  const [tempUsername, setTempUsername] = useState('');
+  const [isVisibleBio, setIsVisibleBio] = useState(false);
+  const [tempBio, setTempBio] = useState('');
+  const [isVisibleLink, setIsVisibleLink] = useState(false);
+  const [tempLink, setTempLink] = useState('');
+  const [isVisibleBacedIn, setIsVisibleBacedIn] = useState(false);
+  const [tempBacedIn, setTempBacedIn] = useState('');
+
+  const openModalName = () => {
+    setTempName(info?.name || '');
+    setIsVisibleName(true);
+  };
+
+  const saveName = () => {
+    setInfo(prev => ({ ...prev, name: tempName }));
+    setIsVisibleName(false);
+  };
+
+  const openModalUsername = () => {
+    setTempUsername(info?.user_name || '');
+    setIsVisibleUsername(true);
+  };
+
+  const saveUsername = () => {
+    setInfo(prev => ({ ...prev, user_name: tempUsername }));
+    setIsVisibleUsername(false);
+  };
+
+  const openModalBio = () => {
+    setTempBio(info?.biography || '');
+    setIsVisibleBio(true);
+  };
+
+  const saveBio = () => {
+    setInfo(prev => ({ ...prev, biography: tempBio }));
+    setIsVisibleBio(false);
+  };
+
+  const openModalLink = () => {
+    setTempLink(info?.link || '');
+    setIsVisibleLink(true);
+  };
+
+  const saveLink = () => {
+    setInfo(prev => ({ ...prev, link: tempLink }));
+    setIsVisibleLink(false);
+  };
+
+  const openModalBacedIn = () => {
+    setTempBacedIn(info?.based_in || '');
+    setIsVisibleBacedIn(true);
+  };
+
+  const saveBacedIn = () => {
+    setInfo(prev => ({ ...prev, based_in: tempBacedIn }));
+    setIsVisibleBacedIn(false);
+  };
 
   const toggleSwitch = () => setIsOn(previousState => !previousState);
 
@@ -58,18 +117,16 @@ export function EditProfileScreen({ navigation }) {
       console.error(error);
     }
   };
-
-  const openEditField = (screen, field, value) => {
-    navigation.navigate(screen, {
-      initial: value,
-      onSave: (newValue) => {
-        setInfo(prev => ({
-          ...prev,
-          [field]: newValue,
-        }));
-      },
-    });
-  };
+  //   navigation.navigate(screen, {
+  //     initial: value,
+  //     onSave: (newValue) => {
+  //       setInfo(prev => ({
+  //         ...prev,
+  //         [field]: newValue,
+  //       }));
+  //     },
+  //   });
+  // };
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -108,33 +165,166 @@ export function EditProfileScreen({ navigation }) {
       <View style={styles.content}>
         <View style={styles.form}>
           <View style={styles.imageBox}>
-            <TouchableOpacity style={styles.elementimageBox}onPress={() => openEditField('editName', 'name', info?.name)} activeOpacity={1}>
+            <TouchableOpacity style={styles.elementimageBox} onPress={() => openModalName()} activeOpacity={1}>
               <Text style={styles.fieldHeaderText}>Name</Text>
               <Text style={styles.fieldText}>{info?.name}</Text>
+              <Modal visible={isVisibleName} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsVisibleName(false)}>
+                <View style={styles.headerModal}>
+                  <TouchableOpacity onPress={() => setIsVisibleName(false)} activeOpacity={1}>
+                    <Text style={styles.backText}>Back</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.headerTextModal}>Edit name</Text>
+                  <TouchableOpacity onPress={() => saveName()} activeOpacity={1}>
+                    <Text style={styles.saveText}>Done</Text>
+                  </TouchableOpacity>
+                </View> 
+                <View style={styles.line}/>
+                <View style={styles.content}>
+                  <View style={styles.formModal}>
+                    <Text style={styles.fieldHeaderText}>Name</Text>
+                    <TextInput 
+                      keyboardAppearance="light"
+                      placeholder="Write a name..."
+                      style={styles.fieldTextModal} 
+                      placeholderTextColor={Colors.gray} 
+                      autoFocus={true} 
+                      value={tempName} 
+                      maxLength={50}
+                      onChangeText={(text) => {setTempName(text)}}
+                    />
+                  </View>
+                </View>
+              </Modal>
             </TouchableOpacity>
             <TouchableOpacity style={styles.changePhoto} onPress={() => pickImageAsync()} activeOpacity={1}>
               <Image source={{ uri: selectedImage ? selectedImage : info?.avatar_url ? `${BASE_URL}${info.avatar_url}` : undefined }} style={styles.avatar}/>
             </TouchableOpacity>
           </View>
           <View style={styles.lineForm}/>
-          <TouchableOpacity style={styles.elementForm} onPress={() => openEditField('editUsername', 'user_name', info?.user_name)} activeOpacity={1}>
+          <TouchableOpacity style={styles.elementForm} onPress={() => openModalUsername()} activeOpacity={1}>
             <Text style={styles.fieldHeaderText}>Uresname</Text>
             <Text style={styles.fieldText}>{info?.user_name}</Text>
+            <Modal visible={isVisibleUsername} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsVisibleUsername(false)}>
+              <View style={styles.headerModal}>
+                <TouchableOpacity onPress={() => setIsVisibleUsername(false)} activeOpacity={1}>
+                  <Text style={styles.backText}>Back</Text>
+                </TouchableOpacity>
+                <Text style={styles.headerTextModal}>Edit username</Text>
+                <TouchableOpacity onPress={() => saveUsername()} activeOpacity={1}>
+                  <Text style={styles.saveText}>Done</Text>
+                </TouchableOpacity>
+              </View> 
+              <View style={styles.line}/>
+              <View style={styles.content}>
+                <View style={styles.formModal}>
+                  <Text style={styles.fieldHeaderText}>Username</Text>
+                  <TextInput 
+                    keyboardAppearance="light"
+                    placeholder="Write a username..."
+                    style={styles.fieldTextModal} 
+                    placeholderTextColor={Colors.gray} 
+                    autoFocus={true} 
+                    value={tempUsername} 
+                    maxLength={30}
+                    onChangeText={(text) => {setTempUsername(text)}}
+                  />
+                </View>
+              </View>
+            </Modal>
           </TouchableOpacity>
           <View style={styles.lineForm}/>
-          <TouchableOpacity style={styles.elementForm} onPress={() => openEditField('editBio', 'biography', info?.biography)} activeOpacity={1}>
+          <TouchableOpacity style={styles.elementForm} onPress={() => openModalBio()} activeOpacity={1}>
             <Text style={styles.fieldHeaderText}>Biography</Text>
             <Text style={styles.fieldText}>{info?.biography}</Text>
+            <Modal visible={isVisibleBio} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsVisibleBio(false)}>
+              <View style={styles.headerModal}>
+                <TouchableOpacity onPress={() => setIsVisibleBio(false)} activeOpacity={1}>
+                  <Text style={styles.backText}>Back</Text>
+                </TouchableOpacity>
+                <Text style={styles.headerTextModal}>Edit biography</Text>
+                <TouchableOpacity onPress={() => saveBio()} activeOpacity={1}>
+                  <Text style={styles.saveText}>Done</Text>
+                </TouchableOpacity>
+              </View> 
+              <View style={styles.line}/>
+              <View style={styles.content}>
+                <View style={styles.formModal}>
+                  <Text style={styles.fieldHeaderText}>Biography</Text>
+                  <TextInput 
+                    keyboardAppearance="light"
+                    placeholder="Write a biography..."
+                    style={styles.fieldTextModal} 
+                    placeholderTextColor={Colors.gray} 
+                    autoFocus={true} 
+                    value={tempBio} 
+                    maxLength={50}
+                    onChangeText={(text) => {setTempBio(text)}}
+                  />
+                </View>
+              </View>
+            </Modal>
           </TouchableOpacity>
           <View style={styles.lineForm}/>
-          <TouchableOpacity style={styles.elementForm} onPress={() => openEditField('editLink', 'link', info?.link)} activeOpacity={1}>
+          <TouchableOpacity style={styles.elementForm} onPress={() => openModalLink()} activeOpacity={1}>
             <Text style={styles.fieldHeaderText}>Link</Text>
             <Text style={styles.fieldText}>{info?.link}</Text>
+            <Modal visible={isVisibleLink} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsVisibleLink(false)}>
+              <View style={styles.headerModal}>
+                <TouchableOpacity onPress={() => setIsVisibleLink(false)} activeOpacity={1}>
+                  <Text style={styles.backText}>Back</Text>
+                </TouchableOpacity>
+                <Text style={styles.headerTextModal}>Edit link</Text>
+                <TouchableOpacity onPress={() => saveLink()} activeOpacity={1}>
+                  <Text style={styles.saveText}>Done</Text>
+                </TouchableOpacity>
+              </View> 
+              <View style={styles.line}/>
+              <View style={styles.content}>
+                <View style={styles.formModal}>
+                  <Text style={styles.fieldHeaderText}>Link</Text>
+                  <TextInput 
+                    keyboardAppearance="light"
+                    placeholder="Url..."
+                    style={styles.fieldTextModal} 
+                    placeholderTextColor={Colors.gray} 
+                    autoFocus={true} 
+                    value={tempLink} 
+                    onChangeText={(text) => {setTempLink(text)}}
+                  />
+                </View>
+              </View>
+            </Modal>
           </TouchableOpacity>
           <View style={styles.lineForm}/>
-          <TouchableOpacity style={styles.elementForm} onPress={() => openEditField('editBaseIn', 'based_in', info?.based_in)} activeOpacity={1}>
+          <TouchableOpacity style={styles.elementForm} onPress={() => openModalBacedIn()} activeOpacity={1}>
             <Text style={styles.fieldHeaderText}>Based in</Text>
             <Text style={styles.fieldText}>{info?.based_in}</Text>
+            <Modal visible={isVisibleBacedIn} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsVisibleBacedIn(false)}>
+              <View style={styles.headerModal}>
+                <TouchableOpacity onPress={() => setIsVisibleBacedIn(false)} activeOpacity={1}>
+                  <Text style={styles.backText}>Back</Text>
+                </TouchableOpacity>
+                <Text style={styles.headerTextModal}>Edit based in</Text>
+                <TouchableOpacity onPress={() => saveBacedIn()} activeOpacity={1}>
+                  <Text style={styles.saveText}>Done</Text>
+                </TouchableOpacity>
+              </View> 
+              <View style={styles.line}/>
+              <View style={styles.content}>
+                <View style={styles.formModal}>
+                  <Text style={styles.fieldHeaderText}>Based in</Text>
+                  <TextInput 
+                    keyboardAppearance="light"
+                    placeholder="Write a base in..."
+                    style={styles.fieldTextModal} 
+                    placeholderTextColor={Colors.gray} 
+                    autoFocus={true} 
+                    value={tempBacedIn} 
+                    onChangeText={(text) => {setTempBacedIn(text)}}
+                  />
+                </View>
+              </View>
+            </Modal>
           </TouchableOpacity>
           <View style={styles.lineForm}/>
           <View style={styles.privacy}>
@@ -160,6 +350,35 @@ export function EditProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  headerModal: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 2,
+    paddingTop: 4,
+    paddingBottom: 9,
+    marginTop: 15,
+  },
+  headerTextModal: {
+    margin: 'auto',
+    fontSize: 19,
+    letterSpacing: 0.5,
+    fontFamily: 'openSansBold',
+  },
+  fieldTextModal: {
+    height: 30,
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.gray,
+    marginBottom: 4,
+  },
+  formModal: {
+    marginTop: 30,
+    borderRadius: 14,
+    borderColor: Colors.liteGray,
+    backgroundColor: Colors.liteWhite,
+    borderWidth: 1,
+    padding: 14,
+  },
   form: {
     marginTop: 30,
     borderRadius: 14,
@@ -255,10 +474,16 @@ const styles = StyleSheet.create({
     fontFamily: 'openSansBold',
   },
   saveText: {
-    fontSize: 16,
+    fontSize: 15,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
     marginRight: 12,
+  },
+  backText: {
+    fontSize: 15,
+    letterSpacing: 0.5,
+    fontFamily: 'openSansBold',
+    marginLeft: 12,
   },
   content: {
     paddingHorizontal: 12,
