@@ -1,10 +1,24 @@
 import { Controller, Get, Post, Body, Request, UseGuards, Delete } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { AuthGuard } from '../auth/auth.guard';
-import { UseInterceptors, UploadedFile } from '@nestjs/common';
+import { UseInterceptors, UploadedFile, UploadedFiles } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
+
+function getExtension(mimetype: string): string {
+  const map = {
+    'image/jpeg': '.jpg',
+    'image/jpg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/gif': '.gif',
+    'video/mp4': '.mp4',
+    'video/quicktime': '.mov',
+  };
+  return map[mimetype] || '';
+}
 
 @Controller('users')
 export class UsersController {
@@ -84,18 +98,18 @@ export class UsersController {
 
   @UseGuards(AuthGuard)
   @Post('new_post')
-  @UseInterceptors(FileInterceptor('images', {
+  @UseInterceptors(FilesInterceptor('media', 10, {
     storage: diskStorage({
       destination: '../photo',
       filename: (req, file, callback) => {
         const uniqueSuffix = Date.now() + '_' + Math.round(Math.random() * 1e7);
-        const ext = extname(file.originalname);
-        callback(null, `photo_${uniqueSuffix}${ext}`);
+        const ext = getExtension(file.mimetype);
+        callback(null, `media_${uniqueSuffix}${ext}`);
       },
     }),
   }))
-  async newPost(@Request() req, @Body() body: any, @UploadedFile() file: Express.Multer.File) {
-    return this.usersService.newPost();
+  async newPost(@Request() req, @Body('content') content: string, @UploadedFiles() files: Express.Multer.File[]) {
+    return this.usersService.newPost(req.user.sub, content, files);
   }
 
 

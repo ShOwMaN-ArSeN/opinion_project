@@ -68,6 +68,7 @@ export function Create({ visible, onClose }) {
   const [text, setText] = useState('');
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [selectedImages, setSelectedImages] = useState([]);
+  const isPostDisabled = !text.trim() && selectedImages.length === 0;
 
   const removeImage = (indexToRemove) => {
     setSelectedImages(prev =>
@@ -95,20 +96,28 @@ export function Create({ visible, onClose }) {
       const accessToken = await SecureStore.getItemAsync('access_token');
       const formData = new FormData();
       formData.append('content', text || '');
-      if (selectedImages) {
-        formData.append('images', {uri: selectedImages} as any);
-      }
-      const newPostResponse = await fetch(`${BASE_URL}/users/new_post`, {
-        method: 'POST',
-        headers: { 
-          'Authorization': `Bearer ${accessToken}`,
-        },
-        body: formData,
+      if (selectedImages.length) {
+      selectedImages.forEach((file, index) => {
+        const isVideo = file.uri.endsWith('.mp4');
+        formData.append('media', {
+          uri: file.uri,
+          name: isVideo ? `video_${index}.mp4` : `photo_${index}.jpg`,
+          type: isVideo ? 'video/mp4' : 'image/jpeg',
+        } as any);
       });
+    }
 
-      if (newPostResponse.ok) {
-       onClose();
-      }
+    const newPostResponse = await fetch(`${BASE_URL}/users/new_post`, {
+      method: 'POST',
+      headers: { 
+        'Authorization': `Bearer ${accessToken}`,
+      },
+      body: formData,
+    });
+
+    if (newPostResponse.ok) {
+      onClose();
+    }
     } catch (error) {
       console.error(error);
     }
@@ -212,7 +221,7 @@ export function Create({ visible, onClose }) {
       </View>
       <View style={[styles.absoluteBottomRow, { bottom: keyboardHeight > 0 ? keyboardHeight : 20 } ]}>
         <Text style={styles.bottomRowText}>If your profile is public, all users can view, likes, replies, reposts and shares this post.</Text>
-        <TouchableOpacity style={styles.post} activeOpacity={1} onPress={() => newpost()}>
+        <TouchableOpacity style={[styles.post, isPostDisabled && styles.postDisabled]} activeOpacity={1} onPress={() => !isPostDisabled && newpost()} disabled={isPostDisabled}>
           <Text style={styles.postText}>Post</Text>
         </TouchableOpacity>
       </View>
@@ -259,6 +268,14 @@ const styles = StyleSheet.create({
   post: {
     width: '26%',
     backgroundColor: Colors.black,
+    borderRadius: 16,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postDisabled: {
+    width: '26%',
+    backgroundColor: Colors.liteBlack,
     borderRadius: 16,
     height: 40,
     alignItems: 'center',

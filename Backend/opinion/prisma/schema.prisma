@@ -87,7 +87,7 @@ model posts {
   author_id                          BigInt
   parent_id                          BigInt?
   root_id                            BigInt?
-  content                            String
+  content                            String?
   likes_count                        Int?       @default(0)
   replies_count                      Int?       @default(0)
   reposts_count                      Int?       @default(0)

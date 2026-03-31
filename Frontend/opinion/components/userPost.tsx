@@ -92,6 +92,9 @@ export function UserPost({ post }) {
           </View>
           <Ionicons name="ellipsis-horizontal" size={17} color={Colors.black} style={styles.moreIcon}/>
         </View>
+                {/* {post?.content && (
+                  <Text style={styles.contentText}>{post?.content}</Text>
+                )} */}
         <Text style={styles.contentText}>{post?.content}</Text>
         {post.media && post.media.length > 0 && (
           <View style={styles.mediaWrapper}>
@@ -187,7 +190,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'openSansMedium',
     letterSpacing: 0.5,
-    marginBottom: 8,
+    marginBottom: 4,
     marginRight: 6,
   },
   mediaWrapper: {
