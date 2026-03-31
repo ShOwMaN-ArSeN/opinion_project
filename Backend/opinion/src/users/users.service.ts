@@ -4,6 +4,13 @@ import { PrismaService } from '../prisma.service';
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma:PrismaService){}
+
+  private getMediaType(mimetype: string): string {
+    if (mimetype.startsWith('image/')) return 'photo';
+    if (mimetype.startsWith('video/')) return 'video';
+    if (mimetype === 'image/gif') return 'gif';
+    return 'photo';
+  }
   
   async verifyUser(user_id: number) {
     const activeSession = await this.prisma.refresh_tokens.findFirst({
@@ -202,24 +209,37 @@ export class UsersService {
     });
   }
 
-  async newPost() {
-    const data: any = {  };
-    const user = await this.prisma.posts.create({
-      where: { user_id },
-      data: data,
+  async newPost(user_id: number, content: string, files?: Express.Multer.File[]) {
+    const post = await this.prisma.posts.create({
+      data: {
+        author_id: user_id,
+        parent_id: null,
+        root_id: null,
+        content: content,
+      }
     });
-    if (!user) {
-      throw new NotFoundException('User not found');
+    
+    if (!post) {
+      throw new NotFoundException('Post not created');
     }
-    return user;
+
+    if (files) {
+      const mediaData = files.map(file => ({
+        media_post_id: post.post_id,
+        media_url: `/photo/${file.filename}`,
+        media_type: this.getMediaType(file.mimetype),
+      }));
+
+      await this.prisma.media.createMany({
+        data: mediaData,
+      });
+    }
+    return post;
   }
 
 
 
 
-
-
-  
 
   async getUserByEmail(email: string) {
     const user = await this.prisma.users.findUnique({
