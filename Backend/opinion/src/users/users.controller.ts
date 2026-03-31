@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Request, UseGuards, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Request, UseGuards, Delete } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { AuthGuard } from '../auth/auth.guard';
 import { UseInterceptors, UploadedFile, UploadedFiles } from '@nestjs/common';
@@ -7,18 +7,19 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 
-function getExtension(mimetype: string): string {
-  const map = {
-    'image/jpeg': '.jpg',
-    'image/jpg': '.jpg',
-    'image/png': '.png',
-    'image/webp': '.webp',
-    'image/gif': '.gif',
-    'video/mp4': '.mp4',
-    'video/quicktime': '.mov',
-  };
-  return map[mimetype] || '';
-}
+// function getExtension(mimetype: string): string {
+//   const map = {
+//     'image/heic': '.heic',
+//     'image/jpeg': '.jpg',
+//     'image/jpg': '.jpg',
+//     'image/png': '.png',
+//     'image/webp': '.webp',
+//     'image/gif': '.gif',
+//     'video/mp4': '.mp4',
+//     'video/quicktime': '.mov',
+//   };
+//   return map[mimetype] || '';
+// }
 
 @Controller('users')
 export class UsersController {
@@ -37,7 +38,7 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
-  @Get('info_add_post')
+  @Get('info_post')
   async getInfoForAddPost(@Request() req) {
     return this.usersService.getInfoForAddPost(req.user.sub);
   }
@@ -103,13 +104,35 @@ export class UsersController {
       destination: '../photo',
       filename: (req, file, callback) => {
         const uniqueSuffix = Date.now() + '_' + Math.round(Math.random() * 1e7);
-        const ext = getExtension(file.mimetype);
+        const ext = extname(file.originalname);
         callback(null, `media_${uniqueSuffix}${ext}`);
       },
     }),
   }))
   async newPost(@Request() req, @Body('content') content: string, @UploadedFiles() files: Express.Multer.File[]) {
     return this.usersService.newPost(req.user.sub, content, files);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('edit_post/:post_id')
+  @UseInterceptors(FilesInterceptor('media', 10, {
+    storage: diskStorage({
+      destination: '../photo',
+      filename: (req, file, callback) => {
+        const uniqueSuffix = Date.now() + '_' + Math.round(Math.random() * 1e7);
+        const ext = extname(file.originalname);
+        callback(null, `media_${uniqueSuffix}${ext}`);
+      },
+    }),
+  }))
+  async editPost(@Param('post_id') post_id: number, @Body('content') content: string, @UploadedFiles() files: Express.Multer.File[]) {
+    return this.usersService.editPost(post_id, content, files);
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete('delete_post/:post_id')
+  async deletePost(@Param('post_id') post_id: number) {
+    return this.usersService.deletePost(post_id);
   }
 
 
