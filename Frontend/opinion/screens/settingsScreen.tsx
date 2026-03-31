@@ -124,7 +124,7 @@ export function SettingsScreen({ navigation, route }) {
           <Text style={styles.settingText}>Liked</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('saved')}} activeOpacity={1}>
-          <Bookmark />
+          <Bookmark width={29} height={29}/>
           <Text style={styles.settingText}>Saved</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>

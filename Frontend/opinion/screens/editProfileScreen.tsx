@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, Switch, Modal, Button, TextInput } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Image, Switch, Modal, DeviceEventEmitter, TextInput } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Back from '../assets/images/back'
 import { Padding } from '../components/padding';
@@ -111,6 +111,7 @@ export function EditProfileScreen({ navigation }) {
       });
 
       if (updateUserInfoResponse.ok) {
+        DeviceEventEmitter.emit('edit_profile');
         navigation.goBack();
       }
     } catch (error) {

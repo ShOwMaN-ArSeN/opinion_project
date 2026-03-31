@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Image, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Image, TextInput, Alert, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; 
 import { Colors } from '../shared/tokens';
 import Camera from '../assets/images/camera';
@@ -79,7 +79,7 @@ export function Create({ visible, onClose }) {
   const fetchInfo = async () => {
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
-      const userInfoResponse = await fetch(`${BASE_URL}/users/info_add_post`, {
+      const userInfoResponse = await fetch(`${BASE_URL}/users/info_post`, {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (userInfoResponse.ok) { 
@@ -98,11 +98,13 @@ export function Create({ visible, onClose }) {
       formData.append('content', text || '');
       if (selectedImages.length) {
       selectedImages.forEach((file, index) => {
-        const isVideo = file.uri.endsWith('.mp4');
+        const uri = file.uri;
+        const ext = uri.split('.').pop()?.toLowerCase() || 'jpg';
+        const isVideo = ['mp4', 'mov', 'avi'].includes(ext);
         formData.append('media', {
-          uri: file.uri,
-          name: isVideo ? `video_${index}.mp4` : `photo_${index}.jpg`,
-          type: isVideo ? 'video/mp4' : 'image/jpeg',
+          uri: uri,
+          name: `file_${index}.${ext}`,
+          type: isVideo ? `video/${ext}` : `image/${ext}`,
         } as any);
       });
     }
@@ -116,6 +118,7 @@ export function Create({ visible, onClose }) {
     });
 
     if (newPostResponse.ok) {
+      DeviceEventEmitter.emit('post_created');
       onClose();
     }
     } catch (error) {

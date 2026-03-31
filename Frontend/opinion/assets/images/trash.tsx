@@ -2,14 +2,14 @@ import * as React from "react"
 import Svg, { Path } from "react-native-svg"
 const Trash = (props) => (
   <Svg
-    width={29}
-    height={29}
+    width={24}
+    height={24}
     fill="none"
     viewBox="0 0 24 24"
     {...props}
   >
     <Path
-      stroke="#000000"
+      stroke="red"
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={2}

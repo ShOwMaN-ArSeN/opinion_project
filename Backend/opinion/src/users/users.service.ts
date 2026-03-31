@@ -237,6 +237,46 @@ export class UsersService {
     return post;
   }
 
+  async editPost(post_id: number, content: string, files?: Express.Multer.File[]) {
+    const post = await this.prisma.posts.update({
+      where: { post_id },
+      data: {
+        content: content,
+        updated_at: new Date()
+      }
+    });
+    
+    if (!post) {
+      throw new NotFoundException('Post not created');
+    }
+
+    if (files) {
+      await this.prisma.media.deleteMany({
+        where: { media_post_id: post_id },
+      });
+      const mediaData = files.map(file => ({
+        media_post_id: post_id,
+        media_url: `/photo/${file.filename}`,
+        media_type: this.getMediaType(file.mimetype),
+      }));
+
+      await this.prisma.media.createMany({
+        data: mediaData,
+      });
+    }
+    return post;
+  }
+
+  async deletePost(post_id: number) {
+    const post = await this.prisma.posts.delete({
+      where: { post_id },
+    });
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+    return { status: 'deleted' };
+  }
+
 
 
 

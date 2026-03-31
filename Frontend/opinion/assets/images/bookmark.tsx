@@ -2,8 +2,8 @@ import * as React from "react"
 import Svg, { Path } from "react-native-svg"
 const Bookmark = (props) => (
   <Svg
-    width={29}
-    height={29}
+    width={props}
+    height={props}
     fill="none"
     viewBox="0 0 24 24"
     {...props}

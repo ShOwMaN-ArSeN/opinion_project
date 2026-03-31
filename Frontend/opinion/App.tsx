@@ -64,7 +64,6 @@ function CustomTabBar({ state, navigation }) {
       Vibration.vibrate(50);
     }
     setCreateVisible(true);
-    // navigation.navigate('create');
   };
 
   const currentIndex = state.index;

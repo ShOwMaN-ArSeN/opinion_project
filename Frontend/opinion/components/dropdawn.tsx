@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Pressable } from 'react-native';
+
+import { useState, useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, Pressable, Animated, Easing } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Align from '../assets/images/align';
 import Heart from '../assets/images/heart';
@@ -7,53 +8,78 @@ import Bookmark from '../assets/images/bookmark';
 
 export function Dropdown({ navigation }) {
   const [visible, setVisible] = useState(false);
+  const animatedValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.timing(animatedValue, {
+          toValue: 1,
+          duration: 150,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: true,
+        })
+      ]).start();
+    }
+  }, [visible]);
+
+  const scale = animatedValue.interpolate({inputRange: [0, 1], outputRange: [0.8, 1], });
 
   const liked = () => {
-    navigation.navigate('liked')
-    setVisible(false)
-  }
+    closeMenu(() => navigation.navigate('liked'));
+  };
 
   const saved = () => {
-    navigation.navigate('saved')
-    setVisible(false)
-  }
+    closeMenu(() => navigation.navigate('saved'));
+  };
 
   const following = () => {
-    navigation.navigate('following')
-    setVisible(false)
-  }
+    closeMenu(() => navigation.navigate('following'));
+  };
+
+  const closeMenu = (callback?: () => void) => {
+    Animated.timing(animatedValue, {
+      toValue: 0,
+      duration: 100,
+      useNativeDriver: true,
+    }).start(() => {
+      setVisible(false);
+      if (callback) callback();
+    });
+  };
 
   return (
     <View>
       <TouchableOpacity style={styles.menuIcon} onPress={() => setVisible(true)} activeOpacity={1}>
         <Align />
       </TouchableOpacity>
+      
       <Modal
         transparent={true}
         visible={visible}
         animationType="none"
-        onRequestClose={() => setVisible(false)}
+        onRequestClose={() => closeMenu()}
       >
-        <Pressable style={styles.absoluteFill} onPress={() => setVisible(false)}>
-          <View style={styles.menuContent}>
+        <Pressable style={styles.absoluteFill} onPress={() => closeMenu()}>
+          <Animated.View style={[styles.menuContent, {opacity: animatedValue, transform: [{ scale: scale }]}]}>
             <View style={styles.menuContentTopButton}>
-              <TouchableOpacity style={styles.menuContentTopButtonItem} onPress={() => liked()} activeOpacity={1}>
+              <TouchableOpacity style={styles.menuContentTopButtonItem} onPress={liked} activeOpacity={1}>
                 <Heart width={29} height={29}/>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.menuContentTopButtonItem} onPress={() => saved()} activeOpacity={1}>
-                <Bookmark />
+              <TouchableOpacity style={styles.menuContentTopButtonItem} onPress={saved} activeOpacity={1}>
+                <Bookmark width={29} height={29}/>
               </TouchableOpacity>
             </View>
             <View style={styles.menuContentTextButton}>
-              <TouchableOpacity onPress={() => {setVisible(false)}} activeOpacity={1}>
+              <TouchableOpacity onPress={() => closeMenu()} activeOpacity={1}>
                 <Text style={styles.menuText}>For you</Text>
               </TouchableOpacity>
               <View style={styles.line}/>
-              <TouchableOpacity onPress={() => following()} activeOpacity={1}>
+              <TouchableOpacity onPress={following} activeOpacity={1}>
                 <Text style={styles.menuText}>Following</Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </Animated.View>
         </Pressable>
       </Modal>
     </View>
@@ -76,10 +102,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     width: 200,
     shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 5,
     padding: 10,
+    transformOrigin: 'top left', 
   },
   menuContentTopButton: {
     flexDirection: 'row',

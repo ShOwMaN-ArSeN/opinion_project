@@ -1,29 +1,29 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
-import { StyleSheet, Text, RefreshControl, Image, View, TouchableOpacity } from 'react-native';
+import { useState, useCallback, useMemo, useRef, useEffect  } from 'react';
+import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
 import Search from '../assets/images/search';
 import { ProfileButton } from '../components/profileButton';
+import { Edit } from '../components/edit';
 import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import { BASE_URL } from '../shared/tokens';
 import { UserPost } from '../components/userPost';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useFocusEffect } from '@react-navigation/native';
-import { Follows } from '../components/follows'
+import { Follows } from '../components/follows';
 
 export function UserProfileScreen({ navigation }) {
-  const snapPointsFeeds = useMemo(() => ['40%', '94%'], []);
-  const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
-  // const [refreshingPosts, setRefreshingPosts] = useState(false);
-  // const [refreshingReplies, setRefreshingReplies] = useState(false);
-  // const [refreshingReposts, setRefreshingReposts] = useState(false);
+  const snapPointsFollows = useMemo(() => ['40%', '94%'], []);
+  const bottomSheetFollowsRef = useRef<BottomSheetModal>(null);
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [editVisible, setEditVisible] = useState(false);
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -34,28 +34,6 @@ export function UserProfileScreen({ navigation }) {
       pressBehavior="close" 
     />
   ), []);
-
-  // const refreshPosts = useCallback(() => {
-  //   setRefreshingPosts(true);
-  //   setTimeout(() => {
-  //     fetchPosts();
-  //     setRefreshingPosts(false);
-  //   }, 1000);
-  // }, []);
-
-  // const refreshReplies = useCallback(() => {
-  //   setRefreshingReplies(true);
-  //   setTimeout(() => {
-  //     setRefreshingReplies(false);
-  //   }, 1000);
-  // }, []);
-
-  // const refreshReposts = useCallback(() => {
-  //   setRefreshingReposts(true);
-  //   setTimeout(() => {
-  //     setRefreshingReposts(false);
-  //   }, 1000);
-  // }, []);
 
   const fetchUserProfile = async () => {
     try {
@@ -108,13 +86,31 @@ export function UserProfileScreen({ navigation }) {
     }
   }; 
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchUserProfile();
+  useEffect(() => {
+    fetchUserProfile();
+    fetchPosts();
+    fetchReposts();
+
+    const editPostSubscription = DeviceEventEmitter.addListener('edit_post', () => {
       fetchPosts();
-      fetchReposts();
-    }, [])
-  );
+    });
+    const deletePostSubscription = DeviceEventEmitter.addListener('delete_post', () => {
+      fetchPosts();
+    });
+    const editProfileSubscription = DeviceEventEmitter.addListener('edit_profile', () => {
+      fetchUserProfile();
+    });
+    const newPostSubscription = DeviceEventEmitter.addListener('post_created', () => {
+      fetchPosts();
+    });
+
+    return () => {
+      editPostSubscription.remove();
+      deletePostSubscription.remove();
+      newPostSubscription.remove();
+      editProfileSubscription.remove();
+    };
+  }, []);
 
   if (isLoading) {
     return null;
@@ -142,7 +138,7 @@ export function UserProfileScreen({ navigation }) {
           <Text style={styles.biography}>{profile.biography}</Text>
         )}
         <View style={styles.profileLinks}>
-          <TouchableOpacity onPress={() => {bottomSheetFeedsRef.current.present();}} activeOpacity={1}>
+          <TouchableOpacity onPress={() => {bottomSheetFollowsRef.current.present()}} activeOpacity={1}>
             <Text style={styles.profileLinksText}>{profile.followers_count} followers</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => {}} activeOpacity={1}>
@@ -151,7 +147,7 @@ export function UserProfileScreen({ navigation }) {
         </View>
         <View style={styles.profileButton}>
           <ProfileButton title={'Edit profile'} onPress={() => navigation.navigate('editProfile')}/>
-          <ProfileButton title={'Share profile'} />
+          <ProfileButton title={'Share profile'} onPress={() => {}}/>
         </View>
       </View>
     );
@@ -183,12 +179,9 @@ export function UserProfileScreen({ navigation }) {
             style={styles.profileFlatList}
             data={posts}
             keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <UserPost post={item} />}
+            renderItem={({ item }) => <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
-            // refreshControl={
-            //   <RefreshControl refreshing={refreshingPosts} onRefresh={refreshPosts}/>
-            // }
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>You haven't any posts yet</Text>
@@ -203,12 +196,9 @@ export function UserProfileScreen({ navigation }) {
             style={styles.profileFlatList}
             data={replies}
             keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <UserPost post={item} />}
+            renderItem={({ item }) => <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
-            // refreshControl={
-            //   <RefreshControl refreshing={refreshingReplies} onRefresh={refreshReplies}/>
-            // }
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>You haven't any replies yet</Text>
@@ -223,12 +213,9 @@ export function UserProfileScreen({ navigation }) {
             style={styles.profileFlatList}
             data={reposts}
             keyExtractor={(item) => item.repost_id.toString()}
-            renderItem={({ item }) => <UserPost post={item.posts} />}
+            renderItem={({ item }) => <UserPost post={item.posts} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
-            // refreshControl={
-            //   <RefreshControl refreshing={refreshingReposts} onRefresh={refreshReposts}/>
-            // }
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>You haven't any reposts yet</Text>
@@ -236,11 +223,11 @@ export function UserProfileScreen({ navigation }) {
             }
           /> 
         </Tabs.Tab> 
-      </Tabs.Container > 
+      </Tabs.Container> 
 
       <BottomSheetModal
-        ref={bottomSheetFeedsRef}
-        snapPoints={snapPointsFeeds}
+        ref={bottomSheetFollowsRef}
+        snapPoints={snapPointsFollows}
         enableDynamicSizing={false}
         enablePanDownToClose={true}
         backdropComponent={renderBackdrop}
@@ -250,7 +237,8 @@ export function UserProfileScreen({ navigation }) {
           <Follows />
         </BottomSheetView>
       </BottomSheetModal>
-
+      
+      <Edit visible={editVisible} post={selectedPost} onClose={() => setEditVisible(false)}/>
     </View>
   );
 }
@@ -263,7 +251,6 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     flex: 1,
   },
-  
   empty: {
     flex: 1, 
     alignItems: 'center', 
