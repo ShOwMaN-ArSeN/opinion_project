@@ -3,17 +3,14 @@ import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } fr
 import { Colors } from '../shared/tokens';
 import Search from '../assets/images/search';
 import { Dropdown } from '../components/dropdawn'
-import Logo from '../assets/images/logo';
 import { Padding } from '../components/padding';
 import { Opine } from '../components/singleOpine';
 import { BASE_URL } from '../shared/tokens';
 
 export function FeedsScreen({ navigation }) {
   const flatListRef = useRef(null);
-
   const [refreshing, setRefreshing] = useState(false);
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [lastId, setLastId] = useState<number | null>(null);
   const [hasMore, setHasMore] = useState(true);
 
@@ -22,11 +19,6 @@ export function FeedsScreen({ navigation }) {
   useEffect(() => {fetchPosts()}, []);
 
   const fetchPosts = async(cursorID: number | null = null, isRefresh = false) => {
-    if (loading) 
-      return;
-    else
-      setLoading(true);
-
     const url = `${BASE_URL}/opinion/feeds?userId=${userId}${cursorID ? `&cursor=${cursorID}` : ''}`;
     const response = await fetch(url);
     const data = await response.json();
@@ -36,7 +28,6 @@ export function FeedsScreen({ navigation }) {
     } else {
       setHasMore(false);
     }
-    setLoading(false);
   };
 
   const refresh = useCallback(() => {
@@ -49,10 +40,10 @@ export function FeedsScreen({ navigation }) {
   }, []);
 
   const loadMore = useCallback(() => {
-    if (hasMore && !loading && lastId) {
+    if (hasMore && lastId) {
       fetchPosts(lastId);
     }
-  }, [hasMore, loading, lastId]);
+  }, [hasMore, lastId]);
 
   const header = () => {
     return(
