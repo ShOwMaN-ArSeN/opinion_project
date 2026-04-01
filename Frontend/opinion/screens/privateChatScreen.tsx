@@ -3,7 +3,7 @@ import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, Fla
 import { useHeaderHeight } from '@react-navigation/elements';
 import { Padding } from '../components/padding';
 import { Colors } from '../shared/tokens';
-import More from '../assets/images/more'
+import More from '../assets/images/more';
 import Back from '../assets/images/back'
 import Clip from '../assets/images/clip'
 import Plain from '../assets/images/plain'

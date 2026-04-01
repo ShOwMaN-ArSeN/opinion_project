@@ -20,7 +20,6 @@ export function UserProfileScreen({ navigation }) {
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
 
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
@@ -47,9 +46,7 @@ export function UserProfileScreen({ navigation }) {
       }
     } catch (error) {
       console.error( error);
-    } finally {
-      setIsLoading(false); 
-    }
+    } 
   };
 
   const fetchPosts = async () => {
@@ -64,8 +61,6 @@ export function UserProfileScreen({ navigation }) {
       }
     } catch (error) {
       console.error(error);
-    } finally {
-      setIsLoading(false); 
     }
   };
 
@@ -81,8 +76,6 @@ export function UserProfileScreen({ navigation }) {
       }
     } catch (error) {
       console.error(error);
-    } finally {
-      setIsLoading(false); 
     }
   }; 
 
@@ -117,43 +110,41 @@ export function UserProfileScreen({ navigation }) {
     };
   }, []);
 
-  if (isLoading) {
-    return null;
-  };
-
   const header = () => { 
     return(
       <View>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('userSearch')}} activeOpacity={1}>
-            <Search />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings', {privacy: profile.is_private})}} activeOpacity={1}>
-            <SideMenu />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.profileInfoHeader}>
-          <Image source={{uri: `${BASE_URL}${profile.avatar_url}`}} style={styles.userPhoto}/>
-          <View style={styles.profileText}>
-            <Text style={styles.fullName}>{profile.name}</Text>
-            <Text style={styles.userName}>{profile.user_name}</Text>
+        {profile && (
+          <View>
+            <View style={styles.header}>
+              <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('userSearch')}} activeOpacity={1}>
+                <Search />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings', {privacy: profile?.is_private})}} activeOpacity={1}>
+                <SideMenu />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.profileInfoHeader}>
+              <Image source={{uri: `${BASE_URL}${profile?.avatar_url}`}} style={styles.userPhoto}/>
+              <View style={styles.profileText}>
+                <Text style={styles.fullName}>{profile?.name}</Text>
+                <Text style={styles.userName}>{profile?.user_name}</Text>
+              </View>
+            </View>
+            <Text style={styles.biography}>{profile?.biography}</Text>
+            <View style={styles.profileLinks}>
+              <TouchableOpacity onPress={() => {bottomSheetFollowsRef.current.present()}} activeOpacity={1}>
+                <Text style={styles.profileLinksText}>{profile?.followers_count} followers</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => {}} activeOpacity={1}>
+                <Text style={styles.profileLinksText}>{profile?.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.profileButton}>
+              <ProfileButton title={'Edit profile'} onPress={() => navigation.navigate('editProfile')}/>
+              <ProfileButton title={'Share profile'} onPress={() => {}}/>
+            </View>
           </View>
-        </View>
-        {profile.biography && (
-          <Text style={styles.biography}>{profile.biography}</Text>
         )}
-        <View style={styles.profileLinks}>
-          <TouchableOpacity onPress={() => {bottomSheetFollowsRef.current.present()}} activeOpacity={1}>
-            <Text style={styles.profileLinksText}>{profile.followers_count} followers</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => {}} activeOpacity={1}>
-            <Text style={styles.profileLinksText}>{profile.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.profileButton}>
-          <ProfileButton title={'Edit profile'} onPress={() => navigation.navigate('editProfile')}/>
-          <ProfileButton title={'Share profile'} onPress={() => {}}/>
-        </View>
       </View>
     );
   }

@@ -37,12 +37,8 @@ export class UsersService {
         biography: true,
         link: true,
         avatar_url: true,
-        // based_in: true,
         is_private: true,
         followers_count: true,
-        // following_count: true,
-        // pending_count: true,
-        // created_at: true
       }
     });
     if (!user) {
@@ -287,6 +283,107 @@ export class UsersService {
       throw new NotFoundException('Post not found');
     }
     return { status: 'deleted' };
+  }
+
+  async feeds(user_id: number, cursor?: number) {
+    return await this.prisma.posts.findMany({
+      where: {
+        AND: [
+          {parent_id: null},
+          {root_id: null},
+          { NOT: { author_id: user_id } }
+      ]},
+      take: 3,
+      ...(cursor && {
+        skip: 1,
+        cursor: {
+          post_id: cursor
+        }
+      }),
+      include: {
+        media: true,
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' },
+        { post_id: 'desc' }
+      ]
+    });
+  }
+
+  async like(user_id: number, post_id: number) {
+    const existingLike = await this.prisma.likes.findFirst({
+      where: { like_user_id: user_id, like_post_id: post_id },
+    });
+
+    if (existingLike) {
+      await this.prisma.likes.delete({
+        where: { like_id: existingLike.like_id },
+      });
+      return { liked: false };
+    } else {
+      await this.prisma.likes.create({
+        data: { like_user_id: user_id, like_post_id: post_id},
+      });
+      return { liked: true };
+    } 
+  }
+
+  async checkSave(user_id: number, post_id: number) {
+    const existingSave = await this.prisma.saved.findFirst({
+      where: { saved_user_id: user_id, saved_post_id: post_id },
+    });
+
+    if (existingSave) {
+      return { saved: true };
+    } else {
+      return { saved: false };
+    } 
+  }
+
+  async save(user_id: number, post_id: number) {
+    const existingSave = await this.prisma.saved.findFirst({
+      where: { saved_user_id: user_id, saved_post_id: post_id },
+    });
+
+    if (existingSave) {
+      await this.prisma.saved.delete({
+        where: { saved_id: existingSave.saved_id },
+      });
+      return { saved: false };
+    } else {
+      await this.prisma.saved.create({
+        data: { saved_user_id: user_id, saved_post_id: post_id},
+      });
+      return { saved: true };
+    } 
+  }
+
+  async saved(user_id: number) {
+    return await this.prisma.saved.findMany({
+      where: { saved_user_id: user_id },
+      include: {
+        posts: {
+          include: {
+            media: true,
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' },
+      ]
+    });
   }
 
 

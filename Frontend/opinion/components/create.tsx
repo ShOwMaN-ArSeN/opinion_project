@@ -193,6 +193,7 @@ export function Create({ visible, onClose }) {
             <Text style={styles.username}>{info?.user_name}</Text>
             <TextInput 
               keyboardAppearance="light"
+              autoCapitalize="sentences"
               placeholder="What's new?"
               style={styles.fieldText} 
               placeholderTextColor={Colors.gray} 
