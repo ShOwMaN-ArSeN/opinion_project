@@ -81,6 +81,7 @@ export function SignUpScreen({ navigation }) {
       <View style={styles.formEnter}>
         <Input 
           placeholder="Enter Name"
+          keyboardAppearance="light"
           value={name}
           onChangeText={(text) => {
             setName(text);
@@ -90,6 +91,7 @@ export function SignUpScreen({ navigation }) {
         />
         <Input 
           placeholder="Enter Email"
+          keyboardAppearance="light"
           value={email}
           onChangeText={(text) => {
             setEmail(text);
@@ -99,6 +101,7 @@ export function SignUpScreen({ navigation }) {
         />
         <InputPassword 
           placeholder="Enter Password"
+          keyboardAppearance="light"
           value={pass}
            onChangeText={(text) => {
             setPass(text);
@@ -108,6 +111,7 @@ export function SignUpScreen({ navigation }) {
         />
         <InputPassword 
           placeholder="Confirm Password"
+          keyboardAppearance="light"
           value={confirmPass}
            onChangeText={(text) => {
             setConfirmPass(text);

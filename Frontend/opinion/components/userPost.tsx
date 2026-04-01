@@ -5,7 +5,7 @@ import { BASE_URL } from '../shared/tokens';
 import { Ionicons } from '@expo/vector-icons';
 import Trash from '../assets/images/trash';
 import EditPen from '../assets/images/editPen';
-import Bookmark from '../assets/images/bookmark';
+import Save from '../assets/images/save';
 import Send from '../assets/images/send';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
@@ -70,10 +70,42 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
 export function UserPost({ post, onEdit }) {
   const [visible, setVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
+  const [isSave, setIsSave] = useState(false);
   const snapPointsPost = useMemo(() => ['27%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
+
+  const fetchCheckSave = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const checkSaveResponse = await fetch(`${BASE_URL}/users/check_save/${post.post_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (checkSaveResponse.ok) { 
+        const checkSaveData = await checkSaveResponse.json(); 
+        setIsSave(checkSaveData.saved); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const save = async () => {
+    const previousSaveState = isSave;
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const saveResponse = await fetch(`${BASE_URL}/users/save/${post.post_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (saveResponse.ok) { 
+        setIsSave(!previousSaveState);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     if (visible) {
@@ -130,6 +162,11 @@ export function UserPost({ post, onEdit }) {
     ]);
   };
 
+  const aboutPostClick = async () => {
+    await fetchCheckSave();
+    bottomSheetPostRef.current.present()
+  }
+
   return(
     <View style={styles.container}>
       <Image source={{uri: `${BASE_URL}${post?.users?.avatar_url}`}} style={styles.avatar}/>
@@ -141,7 +178,7 @@ export function UserPost({ post, onEdit }) {
               {new Date(post?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
             </Text>
           </View>
-          <TouchableOpacity style={styles.moreIcon} activeOpacity={1} onPress={() => bottomSheetPostRef.current.present()}>
+          <TouchableOpacity style={styles.moreIcon} activeOpacity={1} onPress={aboutPostClick}>
             <Ionicons name="ellipsis-horizontal" size={18} color={Colors.black} />
           </TouchableOpacity>
         </View>
@@ -206,14 +243,18 @@ export function UserPost({ post, onEdit }) {
       >
         <BottomSheetView style={styles.bottomContentPost}>
           <View style={styles.bottomSavePost}>
-            <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-              <Text style={styles.bottomPostEdit}>Save</Text>
-              <Bookmark width={24} height={24} />
+            <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
+              {isSave ? (
+                <Text style={styles.bottomPostText}>Unsave</Text>
+              ) : (
+                <Text style={styles.bottomPostText}>Save</Text>
+              )}
+              <Save fill={isSave ? "#000" : "#ffffff"}/>
             </TouchableOpacity>
           </View>
           <View style={styles.bottomPost}>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => editPost()} activeOpacity={1}>
-              <Text style={styles.bottomPostEdit}>Edit</Text>
+              <Text style={styles.bottomPostText}>Edit</Text>
               <EditPen />
             </TouchableOpacity>
             <View style={styles.bottomPostLine}/>
@@ -244,7 +285,7 @@ const styles = StyleSheet.create({
   bottomPost: {
     padding: 14,
     borderRadius: 12,
-        borderColor: Colors.liteGray,
+    borderColor: Colors.liteGray,
     borderWidth: 1,
     backgroundColor: Colors.liteWhite,
   },
@@ -264,7 +305,7 @@ const styles = StyleSheet.create({
     color: 'red',
     marginBottom: 5,
   },
-  bottomPostEdit: {
+  bottomPostText: {
     fontSize: 15,
     fontFamily: 'openSansMedium',
     color: Colors.black,
@@ -308,8 +349,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   moreIcon: {
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    marginRight: 14,
+    paddingLeft: 15,
+    paddingVertical: 1,
   },
   contentText: {
     fontSize: 13,

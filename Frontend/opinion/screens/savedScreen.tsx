@@ -1,15 +1,41 @@
-import { useState } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity } from 'react-native';
+import { useState, useEffect } from 'react';
+import { StyleSheet, Text, FlatList, View, TouchableOpacity, DeviceEventEmitter } from 'react-native';
+import { Post } from '../components/post';
+import { BASE_URL } from '../shared/tokens';
+import * as SecureStore from 'expo-secure-store';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back'
 
 export function SavedScreen({ navigation }) {
+  const [posts, setPosts] = useState([]);
 
-  const messages = Array.from({ length: 10 }, (_, i) => ({
-    id: i.toString(),
-    text: `Likes${i}`,
-  }));
+  const fetchSaved = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const savedResponse = await fetch(`${BASE_URL}/users/saved`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (savedResponse.ok) { 
+        const savedData = await savedResponse.json(); 
+        setPosts(savedData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchSaved();
+
+    const unsaveSubscription = DeviceEventEmitter.addListener('unsave_post', () => {
+      fetchSaved();
+    });
+
+    return () => {
+      unsaveSubscription.remove();
+    };
+  },[])
 
   return (
     <View style={styles.container}>
@@ -21,20 +47,15 @@ export function SavedScreen({ navigation }) {
         <Text style={styles.headerText}>Saved</Text>
       </View>
       <View style={styles.line}/>
-      <View style={styles.content}>
         <FlatList
           contentContainerStyle={{ flexGrow: 1 }}
-          style={styles.flexOne}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.content}>
-              <Text>{item.text}</Text>
-            </View>
-          )}
+          style={styles.savedFlatList}
+          data={posts}
+          keyExtractor={(item) => item.saved_id.toString()}
+          renderItem={({ item }) => (<Post post={item.posts}/>)}
+          ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
           showsVerticalScrollIndicator={false}
         />
-      </View>
     </View>
   );
 }
@@ -44,7 +65,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  flexOne: {
+  savedFlatList: {
     flex: 1,
   },
   header: {
@@ -69,12 +90,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },
-  content: {
-    paddingHorizontal: 12,
-  },
   line: {
     marginTop: 10,
-    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.liteGray,
+  },
+  lineSeparator: {
+    marginTop: 13,
     borderBottomWidth: 1,
     borderBottomColor: Colors.liteGray,
   },

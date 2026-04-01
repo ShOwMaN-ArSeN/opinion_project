@@ -1,10 +1,11 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import { Colors } from '../shared/tokens';
 import Search from '../assets/images/search';
 import { Dropdown } from '../components/dropdawn'
 import { Padding } from '../components/padding';
-import { Opine } from '../components/singleOpine';
+import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
 
 export function FeedsScreen({ navigation }) {
@@ -14,21 +15,27 @@ export function FeedsScreen({ navigation }) {
   const [lastId, setLastId] = useState<number | null>(null);
   const [hasMore, setHasMore] = useState(true);
 
-  const userId = 1;
-
-  useEffect(() => {fetchPosts()}, []);
-
-  const fetchPosts = async(cursorID: number | null = null, isRefresh = false) => {
-    const url = `${BASE_URL}/opinion/feeds?userId=${userId}${cursorID ? `&cursor=${cursorID}` : ''}`;
-    const response = await fetch(url);
-    const data = await response.json();
-    if (data.length > 0) {
-      setPosts(prev => isRefresh ? data : [...prev, ...data]);
-      setLastId(data[data.length - 1].post_id);
-    } else {
-      setHasMore(false);
+  const fetchPosts = async (cursor_id: number | null = null, isRefresh = false) => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const feedsResponse = await fetch(`${BASE_URL}/users/feeds?${cursor_id ? `cursor=${cursor_id}` : ''}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (feedsResponse.ok) { 
+        const feedsData = await feedsResponse.json(); 
+        if (feedsData.length > 0) {
+        setPosts(prev => isRefresh ? feedsData : [...prev, ...feedsData]);
+        setLastId(feedsData[feedsData.length - 1].post_id);
+        } else {
+          setHasMore(false);
+        }
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
+
+  useEffect(() => {fetchPosts()}, []);
 
   const refresh = useCallback(() => {
     setRefreshing(true);
@@ -65,15 +72,14 @@ export function FeedsScreen({ navigation }) {
         style={styles.feedsFlatList}
         data={posts}
         keyExtractor={(item) => item.post_id.toString()}
-        renderItem={({ item }) => (<Opine opine={item}/>)}
+        renderItem={({ item }) => (<Post post={item}/>)}
         ItemSeparatorComponent={() => (<View style={styles.line}/>)}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
-        // stickyHeaderIndices={[0]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
-        onEndReachedThreshold={0.5}
+        onEndReachedThreshold={0.4}
         onEndReached={loadMore}
       />
     </View>

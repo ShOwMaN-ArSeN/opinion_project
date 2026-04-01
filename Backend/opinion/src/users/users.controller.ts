@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Request, UseGuards, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Request, UseGuards, Delete, Query } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { AuthGuard } from '../auth/auth.guard';
 import { UseInterceptors, UploadedFile, UploadedFiles } from '@nestjs/common';
@@ -6,20 +6,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
-
-// function getExtension(mimetype: string): string {
-//   const map = {
-//     'image/heic': '.heic',
-//     'image/jpeg': '.jpg',
-//     'image/jpg': '.jpg',
-//     'image/png': '.png',
-//     'image/webp': '.webp',
-//     'image/gif': '.gif',
-//     'video/mp4': '.mp4',
-//     'video/quicktime': '.mov',
-//   };
-//   return map[mimetype] || '';
-// }
 
 @Controller('users')
 export class UsersController {
@@ -135,6 +121,36 @@ export class UsersController {
   @Delete('delete_post/:post_id')
   async deletePost(@Param('post_id') post_id: number) {
     return this.usersService.deletePost(post_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('feeds')
+  feeds(@Request() req, @Query('cursor') cursor?: string) {
+    return this.usersService.feeds(req.user.sub, cursor ? Number(cursor) : undefined);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('like/:post_id')
+  like(@Request() req, @Param('post_id') post_id: number) {
+    return this.usersService.like(req.user.sub, post_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('check_save/:post_id')
+  checkSave(@Request() req, @Param('post_id') post_id: number) {
+    return this.usersService.checkSave(req.user.sub, post_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('save/:post_id')
+  save(@Request() req, @Param('post_id') post_id: number) {
+    return this.usersService.save(req.user.sub, post_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('saved')
+  saved(@Request() req) {
+    return this.usersService.saved(req.user.sub);
   }
 
 

@@ -1,16 +1,20 @@
-import { View, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
-import { useState, useEffect } from 'react';
+import { View, TouchableOpacity, Text, StyleSheet, Image, DeviceEventEmitter } from 'react-native';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 import { Ionicons } from '@expo/vector-icons';
+import More from '../assets/images/more';
 import Send from '../assets/images/send';
+import Save from '../assets/images/save';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
 import Heart from '../assets/images/heart';
+import ImageView from "react-native-image-viewing";
+import * as SecureStore from 'expo-secure-store';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import ImageView from "react-native-image-viewing";
 import { StatusBar } from 'react-native';
+import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
   const uri = `${BASE_URL}${media.media_url}`;
@@ -62,11 +66,56 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
   );
 };
 
-export function Opine({ opine }) {
+export function Post({ post }) {
   const [visible, setVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
-  const photoMedia = opine?.media?.filter(m => m.media_type === "photo") || [];
+  const [isSave, setIsSave] = useState(false);
+  const snapPointsPost = useMemo(() => ['27%'], []);
+  const bottomSheetPostRef = useRef<BottomSheetModal>(null);
+  const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
+
+  const renderBackdrop = useCallback((props) => (
+    <BottomSheetBackdrop 
+      {...props}        
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={0.5} 
+      pressBehavior="close" 
+    />
+  ), []);
+
+  const fetchCheckSave = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const checkSaveResponse = await fetch(`${BASE_URL}/users/check_save/${post.post_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (checkSaveResponse.ok) { 
+        const checkSaveData = await checkSaveResponse.json(); 
+        setIsSave(checkSaveData.saved); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const unsave = async () => {
+    const previousSaveState = isSave;
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const saveResponse = await fetch(`${BASE_URL}/users/save/${post.post_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (saveResponse.ok) {
+        setIsSave(!previousSaveState);
+        DeviceEventEmitter.emit('unsave_post');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     if (visible) {
@@ -76,21 +125,28 @@ export function Opine({ opine }) {
     }
   }, [visible]);
 
+  const aboutPostClick = async () => {
+    await fetchCheckSave();
+    bottomSheetPostRef.current.present()
+  }
+
   return(
     <View style={styles.container}>
-      <Image source={{uri: `${BASE_URL}${opine?.users?.avatar_url}`}} style={styles.avatar}/>
+      <Image source={{uri: `${BASE_URL}${post?.users?.avatar_url}`}} style={styles.avatar}/>
       <View style={styles.flexOne}>
         <View style={styles.header}>
           <View style={styles.headerText}>
-            <Text style={styles.headerTextUsername}>{opine?.users?.user_name}</Text>
+            <Text style={styles.headerTextUsername}>{post?.users?.user_name}</Text>
             <Text style={styles.timestamp}>
-              {new Date(opine?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
+              {new Date(post?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
             </Text>
           </View>
-          <Ionicons name="ellipsis-horizontal" size={17} color={Colors.black} style={styles.moreIcon}/>
+          <TouchableOpacity style={styles.moreIcon} activeOpacity={1} onPress={aboutPostClick}>
+            <Ionicons name="ellipsis-horizontal" size={18} color={Colors.black} />
+          </TouchableOpacity>
         </View>
-        <Text style={styles.contentText}>{opine?.content}</Text>
-        {opine.media && opine.media.length > 0 && (
+        <Text style={styles.contentText}>{post?.content}</Text>
+        {post.media && post.media.length > 0 && (
           <View style={styles.mediaWrapper}>
             <ScrollView 
               horizontal 
@@ -98,7 +154,7 @@ export function Opine({ opine }) {
               style={styles.scrollMediaImage}
               contentContainerStyle={styles.scrollContent}
             >
-              {opine.media.map((item, index) => (
+              {post.media.map((item, index) => (
                 <MediaItem
                   key={index}
                   media={item}
@@ -113,19 +169,19 @@ export function Opine({ opine }) {
         <View style={styles.activity}>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Heart width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{opine?.likes_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.likes_count}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Replies width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{opine?.replies_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Reposts width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{opine?.reposts_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.reposts_count}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Send width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{opine?.send_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.send_count}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -138,11 +194,59 @@ export function Opine({ opine }) {
         swipeToCloseEnabled={true}
         presentationStyle="overFullScreen" 
       />
+
+      <BottomSheetModal
+        ref={bottomSheetPostRef}
+        snapPoints={snapPointsPost}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={styles.sheetBackground}
+      >
+        <BottomSheetView style={styles.bottomContentPost}>
+          <View style={styles.bottomSavePost}>
+            <TouchableOpacity style={styles.bottomPostRow} onPress={() => unsave()} activeOpacity={1}>
+              {isSave ? (
+                <Text style={styles.bottomPostText}>Unsave</Text>
+              ) : (
+                <Text style={styles.bottomPostText}>Save</Text>
+              )}
+              <Save fill={isSave ? "#000" : "#ffffff"}/>
+            </TouchableOpacity>
+          </View>
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
+  bottomPostText: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+    marginBottom: 5,
+  },
+  sheetBackground: {
+    backgroundColor: Colors.white,
+  },
+  bottomContentPost: {
+    paddingTop: 5,
+    paddingHorizontal: 20,
+  },
+  bottomSavePost: {
+    padding: 14,
+    borderRadius: 12,
+    borderColor: Colors.liteGray,
+    borderWidth: 1,
+    backgroundColor: Colors.liteWhite,
+    marginBottom: 12,
+  },
+  bottomPostRow: {
+    flexDirection: 'row',
+    alignContent: 'center',
+    justifyContent: 'space-between',
+  },
   container: {
     marginTop: 13,
     flexDirection: 'row',
@@ -178,7 +282,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   moreIcon: {
-    marginRight: 14,
+    marginRight: 5,
+    paddingLeft: 15,
+    paddingRight: 10,
+    paddingVertical: 1,
   },
   contentText: {
     fontSize: 13,

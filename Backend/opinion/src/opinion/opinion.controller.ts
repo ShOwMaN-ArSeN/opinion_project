@@ -5,9 +5,9 @@ import { OpinionService } from './opinion.service';
 export class OpinionController {
   constructor(private readonly opinionService: OpinionService) {}
 
-  @Get('feeds')
-  getFeeds(@Query('userId') userId: string, @Query('cursor') cursor?: string) {
-    return this.opinionService.Feeds(Number(userId), cursor ? Number(cursor) : undefined);
-  }
+  // @Get('feeds')
+  // getFeeds(@Query('userId') userId: string, @Query('cursor') cursor?: string) {
+  //   return this.opinionService.Feeds(Number(userId), cursor ? Number(cursor) : undefined);
+  // }
 
 }

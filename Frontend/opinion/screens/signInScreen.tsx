@@ -61,6 +61,7 @@ export function SignInScreen({ navigation }) {
       <View style={styles.formEnter}>
         <Input 
           placeholder="Your Email"
+          keyboardAppearance="light"
           value={email}
           onChangeText={(text) => {
             setEmail(text);
@@ -70,6 +71,7 @@ export function SignInScreen({ navigation }) {
         />
         <InputPassword 
           placeholder="Your Password"
+          keyboardAppearance="light"
           value={pass}
           onChangeText={(text) => {
             setPass(text);
