@@ -209,7 +209,7 @@ export class UsersService {
     });
   }
 
-  async newPost(user_id: number, content: string, files?: Express.Multer.File[]) {
+  async newPost(user_id: number, content: string, sizes: any[], files?: Express.Multer.File[]) {
     const post = await this.prisma.posts.create({
       data: {
         author_id: user_id,
@@ -224,11 +224,17 @@ export class UsersService {
     }
 
     if (files) {
-      const mediaData = files.map(file => ({
-        media_post_id: post.post_id,
-        media_url: `/photo/${file.filename}`,
-        media_type: this.getMediaType(file.mimetype),
-      }));
+      const mediaData = files.map((file, index) => {
+        const width = sizes[index]?.w || 0;
+        const height = sizes[index]?.h || 0;
+        return {
+          media_post_id: post.post_id,
+          media_url: `/photo/${file.filename}`,
+          media_type: this.getMediaType(file.mimetype),
+          width: width,
+          height: height,
+        };
+      });
 
       await this.prisma.media.createMany({
         data: mediaData,
@@ -237,7 +243,7 @@ export class UsersService {
     return post;
   }
 
-  async editPost(post_id: number, content: string, files?: Express.Multer.File[]) {
+  async editPost(post_id: number, content: string, sizes: any[], files?: Express.Multer.File[]) {
     const post = await this.prisma.posts.update({
       where: { post_id },
       data: {
@@ -254,11 +260,17 @@ export class UsersService {
       await this.prisma.media.deleteMany({
         where: { media_post_id: post_id },
       });
-      const mediaData = files.map(file => ({
-        media_post_id: post_id,
-        media_url: `/photo/${file.filename}`,
-        media_type: this.getMediaType(file.mimetype),
-      }));
+      const mediaData = files.map((file, index) => {
+        const width = sizes[index]?.w || 0;
+        const height = sizes[index]?.h || 0;
+        return {
+          media_post_id: post.post_id,
+          media_url: `/photo/${file.filename}`,
+          media_type: this.getMediaType(file.mimetype),
+          width: width,
+          height: height,
+        };
+      });
 
       await this.prisma.media.createMany({
         data: mediaData,
@@ -276,7 +288,6 @@ export class UsersService {
     }
     return { status: 'deleted' };
   }
-
 
 
 

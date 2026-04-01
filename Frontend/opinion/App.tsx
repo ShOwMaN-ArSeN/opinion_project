@@ -43,7 +43,8 @@ console.warn = (...args) => {
   if (
     message.includes('[Reanimated] Reading from `value`') || 
     message.includes('expo-av') ||
-    message.includes('Non-serializable values were found in the navigation state')
+    message.includes('Non-serializable values were found in the navigation state') ||
+    message.includes('SafeAreaView has been deprecated and will be removed in a future release')
   ) {
     return;
   }

@@ -11,51 +11,45 @@ import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
 import Heart from '../assets/images/heart';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Video } from 'expo-av';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import ImageView from "react-native-image-viewing";
 import * as SecureStore from 'expo-secure-store';
+import { StatusBar } from 'react-native';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
   const uri = `${BASE_URL}${media.media_url}`;
-  const [dims, setDims] = useState({ width: 280, height: 200 });
-  const photoIndex = photoMedia.findIndex(
-    m => m.media_url === media.media_url
-  );
+  const photoIndex = photoMedia.findIndex(m => m.media_url === media.media_url);
 
-  const calculateDims = (w, h) => {
+  const calculateSize = () => {
     const screenWidth = 250;
     const maxHeight = 300;
-    const aspectRatio = w / h;
+    const aspectRatio = media.width / media.height;
     let finalWidth = screenWidth;
     let finalHeight = screenWidth / aspectRatio;
-
     if (finalHeight > maxHeight) {
       finalHeight = maxHeight;
       finalWidth = maxHeight * aspectRatio;
     }
-    setDims({ width: finalWidth, height: finalHeight });
+    return { width: finalWidth, height: finalHeight };
   };
 
-  useEffect(() => {
-    if (media.media_type === 'photo') {
-      Image.getSize(uri, (w, h) => calculateDims(w, h));
-    }
-  }, [uri]);
+  const size = calculateSize();
+
+  const player = useVideoPlayer(uri, (player) => {
+    player.loop = true;
+    player.muted = true;
+    player.pause();
+  });
 
   if (media.media_type === 'video') {
     return (
-      <Video
-        source={{ uri }}
-        style={[styles.mediaImage, { width: dims.width, height: dims.height }]}
-        useNativeControls={true}
-        isLooping={true}
-        shouldPlay={false}
-        isMuted={true}
-        onReadyForDisplay={(event) => {
-          const { width, height } = event.naturalSize;
-          calculateDims(width, height);
-        }}
+      <VideoView
+        player={player}
+        style={[size, { borderRadius: 15, marginRight: 8 }]}
+        allowsFullscreen={true}
+        allowsPictureInPicture={true}
+        nativeControls={true}
       />
     );
   }
@@ -68,10 +62,7 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
         setVisible(true);
       }}
     >
-      <Image
-        source={{ uri }}
-        style={[styles.mediaImage, { width: dims.width, height: dims.height }]}
-      />
+      <Image source={{ uri }} style={[styles.mediaImage, size]}/>
     </TouchableOpacity>
   );
 };
@@ -83,6 +74,14 @@ export function UserPost({ post, onEdit }) {
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
+
+  useEffect(() => {
+    if (visible) {
+      StatusBar.setHidden(true, 'fade');
+    } else {
+      StatusBar.setHidden(false, 'fade');
+    }
+  }, [visible]);
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -139,7 +138,7 @@ export function UserPost({ post, onEdit }) {
           <View style={styles.headerText}>
             <Text style={styles.headerTextUsername}>{post?.users?.user_name}</Text>
             <Text style={styles.timestamp}>
-              {new Date(post.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
+              {new Date(post?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
             </Text>
           </View>
           <TouchableOpacity style={styles.moreIcon} activeOpacity={1} onPress={() => bottomSheetPostRef.current.present()}>
@@ -170,22 +169,23 @@ export function UserPost({ post, onEdit }) {
         <View style={styles.activity}>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Heart width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{post.likes_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.likes_count}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Replies width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{post.replies_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Reposts width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{post.reposts_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.reposts_count}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Send width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{post.send_count}</Text>
+            <Text style={styles.bottomIconText}>{post?.send_count}</Text>
           </TouchableOpacity>
         </View>
       </View>
+
       <ImageView
         images={images}
         imageIndex={imageIndex}
@@ -224,7 +224,6 @@ export function UserPost({ post, onEdit }) {
           </View>
         </BottomSheetView>
       </BottomSheetModal>
-
     </View>
   )
 }

@@ -1,40 +1,37 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, ScrollView, Image, TextInput, Alert, DeviceEventEmitter } from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; 
 import { Colors } from '../shared/tokens';
 import Camera from '../assets/images/camera';
 import Galery from '../assets/images/galery';
-import { Video } from 'expo-av';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import * as ImagePicker from 'expo-image-picker';
 import { Keyboard } from 'react-native';
 
 const MediaItem = ({ item, onRemove }) => {
-  const [dims, setDims] = useState({ width: 250, height: 200 });
-
-  const calculateDims = (w, h) => {
+  const calculateSize = () => {
     const SCALE = 0.6;
     const screenWidth = 250;
     const maxHeight = 300;
-    const aspectRatio = w / h;
-
+    const aspectRatio = item.width / item.height;
     let finalWidth = screenWidth;
     let finalHeight = screenWidth / aspectRatio;
-
     if (finalHeight > maxHeight) {
       finalHeight = maxHeight;
       finalWidth = maxHeight * aspectRatio;
     }
-
-    setDims({ width: finalWidth * SCALE, height: finalHeight * SCALE});
+    return { width: finalWidth * SCALE, height: finalHeight * SCALE };
   };
 
-  useEffect(() => {
-    if (item.type === 'image') {
-      Image.getSize(item.uri, (w, h) => calculateDims(w, h));
-    }
-  }, [item.uri]);
+  const size = calculateSize();
+
+  const player = useVideoPlayer(item.uri, (player) => {
+    player.loop = true;
+    player.muted = true;
+    player.pause();
+  });
 
   const RemoveButton = () => (
     <TouchableOpacity style={styles.removeButton} onPress={onRemove}>
@@ -43,17 +40,14 @@ const MediaItem = ({ item, onRemove }) => {
   );
 
   return (
-    <View style={[styles.mediaContainer, { width: dims.width, height: dims.height }]}>
+    <View style={[styles.mediaContainer, { width: size.width, height: size.height }]}>
       {item.type === 'video' ? (
-        <Video
-          source={{ uri: item.uri }}
-          style={[styles.mediaImage, { width: '100%', height: '100%' }]}
-          useNativeControls={true}
-          shouldPlay={false}
-          onReadyForDisplay={(event) => {
-            const { width, height } = event.naturalSize;
-            calculateDims(width, height);
-          }}
+        <VideoView
+          player={player}
+          style={{ width: '100%', height: '100%', borderRadius: 15, marginRight: 8 }}
+          allowsFullscreen={false}
+          allowsPictureInPicture={true}
+          nativeControls={false}
         />
       ) : (
         <Image source={{ uri: item.uri }} style={[styles.mediaImage, { width: '100%', height: '100%' }]} />
@@ -97,30 +91,34 @@ export function Create({ visible, onClose }) {
       const formData = new FormData();
       formData.append('content', text || '');
       if (selectedImages.length) {
-      selectedImages.forEach((file, index) => {
-        const uri = file.uri;
-        const ext = uri.split('.').pop()?.toLowerCase() || 'jpg';
-        const isVideo = ['mp4', 'mov', 'avi'].includes(ext);
-        formData.append('media', {
-          uri: uri,
-          name: `file_${index}.${ext}`,
-          type: isVideo ? `video/${ext}` : `image/${ext}`,
-        } as any);
+        const sizesArray = selectedImages.map(img => ({ 
+          w: img.width, 
+          h: img.height 
+        }));  
+        formData.append('sizes', JSON.stringify(sizesArray));
+        selectedImages.forEach((file, index) => {
+          const uri = file.uri;
+          const ext = uri.split('.').pop()?.toLowerCase() || 'jpg';
+          const isVideo = ['mp4', 'mov', 'avi'].includes(ext);
+          formData.append('media', {
+            uri: uri,
+            name: `file_${index}.${ext}`,
+            type: isVideo ? `video/${ext}` : `image/${ext}`,
+          } as any);
+        });
+      }
+      const newPostResponse = await fetch(`${BASE_URL}/users/new_post`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${accessToken}`,
+        },
+        body: formData,
       });
-    }
 
-    const newPostResponse = await fetch(`${BASE_URL}/users/new_post`, {
-      method: 'POST',
-      headers: { 
-        'Authorization': `Bearer ${accessToken}`,
-      },
-      body: formData,
-    });
-
-    if (newPostResponse.ok) {
-      DeviceEventEmitter.emit('post_created');
-      onClose();
-    }
+      if (newPostResponse.ok) {
+        DeviceEventEmitter.emit('post_created');
+        onClose();
+      }
     } catch (error) {
       console.error(error);
     }
@@ -136,7 +134,12 @@ export function Create({ visible, onClose }) {
     });
   
     if (!result.canceled) {
-      const assets = result.assets.map(asset => ({uri: asset.uri, type: asset.type}));
+      const assets = result.assets.map(asset => ({
+        uri: asset.uri,
+        type: asset.type,
+        width: asset.width,
+        height: asset.height,
+      }));
       setSelectedImages(assets);
     }
   };

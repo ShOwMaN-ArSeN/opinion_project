@@ -109,8 +109,9 @@ export class UsersController {
       },
     }),
   }))
-  async newPost(@Request() req, @Body('content') content: string, @UploadedFiles() files: Express.Multer.File[]) {
-    return this.usersService.newPost(req.user.sub, content, files);
+  async newPost(@Request() req, @Body('content') content: string, @Body('sizes') sizesStr: string, @UploadedFiles() files: Express.Multer.File[]) {
+    const sizes = JSON.parse(sizesStr || '[]');
+    return this.usersService.newPost(req.user.sub, content, sizes, files);
   }
 
   @UseGuards(AuthGuard)
@@ -125,8 +126,9 @@ export class UsersController {
       },
     }),
   }))
-  async editPost(@Param('post_id') post_id: number, @Body('content') content: string, @UploadedFiles() files: Express.Multer.File[]) {
-    return this.usersService.editPost(post_id, content, files);
+  async editPost(@Param('post_id') post_id: number, @Body('content') content: string, @Body('sizes') sizesStr: string, @UploadedFiles() files: Express.Multer.File[]) {
+    const sizes = JSON.parse(sizesStr || '[]');
+    return this.usersService.editPost(post_id, content, sizes, files);
   }
 
   @UseGuards(AuthGuard)
