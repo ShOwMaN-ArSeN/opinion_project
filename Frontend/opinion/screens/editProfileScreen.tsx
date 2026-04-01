@@ -100,7 +100,14 @@ export function EditProfileScreen({ navigation }) {
       formData.append('based_in', info?.based_in || '');
       formData.append('is_private', isOn ? 'true' : 'false');
       if (selectedImage) {
-        formData.append('avatar', {uri: selectedImage} as any);
+        const filename = selectedImage.split('/').pop();
+        const match = /\.(\w+)$/.exec(filename);
+        const type = match ? `image/${match[1]}` : `image`;
+        formData.append('avatar', {
+          uri: selectedImage,
+          name: filename,
+          type: type,
+        } as any);
       }
       const updateUserInfoResponse = await fetch(`${BASE_URL}/users/update_user_info`, {
         method: 'POST',
@@ -111,6 +118,9 @@ export function EditProfileScreen({ navigation }) {
       });
 
       if (updateUserInfoResponse.ok) {
+        if(selectedImage) {
+          DeviceEventEmitter.emit('edit_profile_avatar');
+        }
         DeviceEventEmitter.emit('edit_profile');
         navigation.goBack();
       }

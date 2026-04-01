@@ -100,6 +100,10 @@ export function UserProfileScreen({ navigation }) {
     const editProfileSubscription = DeviceEventEmitter.addListener('edit_profile', () => {
       fetchUserProfile();
     });
+    const editProfileAvatarSubscription = DeviceEventEmitter.addListener('edit_profile_avatar', () => {
+      fetchUserProfile();
+      fetchPosts();
+    });
     const newPostSubscription = DeviceEventEmitter.addListener('post_created', () => {
       fetchPosts();
     });
@@ -108,6 +112,7 @@ export function UserProfileScreen({ navigation }) {
       editPostSubscription.remove();
       deletePostSubscription.remove();
       newPostSubscription.remove();
+      editProfileAvatarSubscription.remove();
       editProfileSubscription.remove();
     };
   }, []);
