@@ -1,16 +1,17 @@
-import { View, TouchableOpacity, Text, StyleSheet, Image, DeviceEventEmitter } from 'react-native';
+import { View, TouchableOpacity, Text, StyleSheet, Image, DeviceEventEmitter, Platform, Vibration } from 'react-native';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 import { Ionicons } from '@expo/vector-icons';
-import More from '../assets/images/more';
 import Send from '../assets/images/send';
 import Save from '../assets/images/save';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
 import Heart from '../assets/images/heart';
+import HeartRed from '../assets/images/heartRed';
 import ImageView from "react-native-image-viewing";
 import * as SecureStore from 'expo-secure-store';
+import * as Haptics from 'expo-haptics';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { StatusBar } from 'react-native';
@@ -70,6 +71,8 @@ export function Post({ post }) {
   const [visible, setVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [isSave, setIsSave] = useState(false);
+  const [isLike, setIsLike] = useState(post?.is_like);
+  const [likesCount, setLikesCount] = useState(post?.likes_count);
   const snapPointsPost = useMemo(() => ['27%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
@@ -100,8 +103,13 @@ export function Post({ post }) {
     }
   };
 
-  const unsave = async () => {
+  const save = async () => {
     const previousSaveState = isSave;
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
       const saveResponse = await fetch(`${BASE_URL}/users/save/${post.post_id}`, {
@@ -110,7 +118,35 @@ export function Post({ post }) {
       });
       if (saveResponse.ok) {
         setIsSave(!previousSaveState);
-        DeviceEventEmitter.emit('unsave_post');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const like = async () => {
+    const newLikeState = !isLike;
+    const newLikesCount = newLikeState ? likesCount + 1 : likesCount - 1;
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const likeResponse = await fetch(`${BASE_URL}/users/like/${post.post_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (likeResponse.ok) {
+        setLikesCount(newLikesCount);
+        setIsLike(newLikeState);
+        DeviceEventEmitter.emit('update_post', { 
+          post_id: post.post_id, 
+          is_like: newLikeState,
+          likes_count: newLikesCount 
+        });
+
       }
     } catch (error) {
       console.error(error);
@@ -124,6 +160,12 @@ export function Post({ post }) {
       StatusBar.setHidden(false, 'fade');
     }
   }, [visible]);
+
+  useEffect(() => {
+    setIsLike(post.is_like);
+    setLikesCount(post.likes_count);
+  }, [post.is_like, post.likes_count]); 
+
 
   const aboutPostClick = async () => {
     await fetchCheckSave();
@@ -146,7 +188,7 @@ export function Post({ post }) {
           </TouchableOpacity>
         </View>
         <Text style={styles.contentText}>{post?.content}</Text>
-        {post.media && post.media.length > 0 && (
+        {post?.media && post?.media?.length > 0 && (
           <View style={styles.mediaWrapper}>
             <ScrollView 
               horizontal 
@@ -154,7 +196,7 @@ export function Post({ post }) {
               style={styles.scrollMediaImage}
               contentContainerStyle={styles.scrollContent}
             >
-              {post.media.map((item, index) => (
+              {post?.media?.map((item, index) => (
                 <MediaItem
                   key={index}
                   media={item}
@@ -167,9 +209,13 @@ export function Post({ post }) {
           </View>
         )}
         <View style={styles.activity}>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
-            <Heart width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{post?.likes_count}</Text>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => like()}>
+            {isLike ? (
+              <HeartRed width={21} height={21} />
+            ) : (
+              <Heart width={21} height={21} />
+            )}
+            <Text style={styles.bottomIconText}>{likesCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Replies width={20} height={20}/>
@@ -205,7 +251,7 @@ export function Post({ post }) {
       >
         <BottomSheetView style={styles.bottomContentPost}>
           <View style={styles.bottomSavePost}>
-            <TouchableOpacity style={styles.bottomPostRow} onPress={() => unsave()} activeOpacity={1}>
+            <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
               {isSave ? (
                 <Text style={styles.bottomPostText}>Unsave</Text>
               ) : (

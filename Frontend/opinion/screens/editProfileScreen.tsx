@@ -330,8 +330,8 @@ export function EditProfileScreen({ navigation }) {
               <View style={styles.privacyChangeToggle}>
                 <Text style={styles.privacyChangeText}>{isOn ? 'Private' : 'Public'}</Text>
                 <Switch
-                  trackColor={{ false: Colors.white, true: Colors.black }}
-                  thumbColor={Colors.liteWhite}
+                  trackColor={{ false: Colors.white, true: Colors.liteBlack }}
+                  thumbColor={Colors.liteGray}
                   onValueChange={toggleSwitch}
                   value={isOn}
                   style={styles.toggle}

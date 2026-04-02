@@ -136,6 +136,12 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('liked')
+  liked(@Request() req) {
+    return this.usersService.liked(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('check_save/:post_id')
   checkSave(@Request() req, @Param('post_id') post_id: number) {
     return this.usersService.checkSave(req.user.sub, post_id);

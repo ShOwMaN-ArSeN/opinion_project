@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl } from 'react-native';
+import { StyleSheet, Text, FlatList, View, DeviceEventEmitter, TouchableOpacity, RefreshControl } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { Colors } from '../shared/tokens';
 import Search from '../assets/images/search';
@@ -35,7 +35,28 @@ export function FeedsScreen({ navigation }) {
     }
   };
 
-  useEffect(() => {fetchPosts()}, []);
+  useEffect(() => {
+    fetchPosts();
+
+    const updatePostSubscription = DeviceEventEmitter.addListener('update_post', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_like: data.is_like,
+              likes_count: data.likes_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+
+    return () => {
+      updatePostSubscription.remove();
+    };
+  }, []);
 
   const refresh = useCallback(() => {
     setRefreshing(true);
