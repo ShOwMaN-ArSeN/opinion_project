@@ -286,7 +286,7 @@ export class UsersService {
   }
 
   async feeds(user_id: number, cursor?: number) {
-    return await this.prisma.posts.findMany({
+    const posts = await this.prisma.posts.findMany({
       where: {
         AND: [
           {parent_id: null},
@@ -302,6 +302,9 @@ export class UsersService {
       }),
       include: {
         media: true,
+        likes: {
+          where: { like_user_id: user_id }
+        },
         users: {
           select: {
             user_name: true,
@@ -314,25 +317,70 @@ export class UsersService {
         { post_id: 'desc' }
       ]
     });
+
+    return posts.map(post => ({
+      ...post,
+      is_like: post.likes.length > 0,
+      likes: undefined
+    }));
   }
 
   async like(user_id: number, post_id: number) {
-    const existingLike = await this.prisma.likes.findFirst({
-      where: { like_user_id: user_id, like_post_id: post_id },
+    return await this.prisma.$transaction(async (tx) => {
+      const existingLike = await tx.likes.findFirst({
+        where: { like_user_id: user_id, like_post_id: post_id },
+      });
+
+      if (existingLike) {
+        await tx.likes.delete({
+          where: { like_id: existingLike.like_id },
+        });
+        await tx.posts.update({
+          where: { post_id: post_id },
+          data: { likes_count: { decrement: 1 } },
+        });
+        return { liked: false };
+      } else {
+        await tx.likes.create({
+          data: { like_user_id: user_id, like_post_id: post_id},
+        });
+        await tx.posts.update({
+          where: { post_id: post_id },
+          data: { likes_count: { increment: 1 } },
+        });
+        return { liked: true };
+      } 
+    });
+  }
+
+  async liked(user_id: number) {
+    const posts = await this.prisma.likes.findMany({
+      where: { like_user_id: user_id },
+      include: {
+        posts: {
+          include: {
+            media: true,
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: { created_at: 'desc' }
     });
 
-    if (existingLike) {
-      await this.prisma.likes.delete({
-        where: { like_id: existingLike.like_id },
-      });
-      return { liked: false };
-    } else {
-      await this.prisma.likes.create({
-        data: { like_user_id: user_id, like_post_id: post_id},
-      });
-      return { liked: true };
-    } 
+    return posts.map(post => {
+      return {
+        ...post.posts,
+        like_id: post.like_id,
+        is_like: true
+      };
+    });
   }
+
 
   async checkSave(user_id: number, post_id: number) {
     const existingSave = await this.prisma.saved.findFirst({
@@ -365,12 +413,15 @@ export class UsersService {
   }
 
   async saved(user_id: number) {
-    return await this.prisma.saved.findMany({
+    const posts = await this.prisma.saved.findMany({
       where: { saved_user_id: user_id },
       include: {
         posts: {
           include: {
             media: true,
+            likes: {
+              where: { like_user_id: user_id }
+            },
             users: {
               select: {
                 user_name: true,
@@ -380,11 +431,19 @@ export class UsersService {
           }
         }
       },
-      orderBy: [
-        { created_at: 'desc' },
-      ]
+      orderBy: { created_at: 'desc' },
+    });
+
+    return posts.map(post => {
+      return {
+        ...post.posts,
+        saved_id: post.saved_id,
+        is_like: post.posts.likes.length > 0,
+        likes: undefined
+      };
     });
   }
+
 
 
 

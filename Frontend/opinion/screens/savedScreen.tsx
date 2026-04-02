@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity, DeviceEventEmitter } from 'react-native';
+import { StyleSheet, Text, FlatList, View, TouchableOpacity } from 'react-native';
 import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
@@ -27,14 +27,6 @@ export function SavedScreen({ navigation }) {
 
   useEffect(() => {
     fetchSaved();
-
-    const unsaveSubscription = DeviceEventEmitter.addListener('unsave_post', () => {
-      fetchSaved();
-    });
-
-    return () => {
-      unsaveSubscription.remove();
-    };
   },[])
 
   return (
@@ -52,7 +44,7 @@ export function SavedScreen({ navigation }) {
           style={styles.savedFlatList}
           data={posts}
           keyExtractor={(item) => item.saved_id.toString()}
-          renderItem={({ item }) => (<Post post={item.posts}/>)}
+          renderItem={({ item }) => (<Post post={item}/>)}
           ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
           showsVerticalScrollIndicator={false}
         />

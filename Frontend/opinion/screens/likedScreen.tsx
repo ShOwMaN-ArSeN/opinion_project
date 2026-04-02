@@ -1,15 +1,33 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StyleSheet, Text, FlatList, View, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
+import { Post } from '../components/post';
+import { BASE_URL } from '../shared/tokens';
+import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back'
 
 export function LikedScreen({ navigation }) {
+ const [posts, setPosts] = useState([]);
 
-  const messages = Array.from({ length: 10 }, (_, i) => ({
-    id: i.toString(),
-    text: `Likes${i}`,
-  }));
+  const fetchLiked = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const likedResponse = await fetch(`${BASE_URL}/users/liked`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (likedResponse.ok) { 
+        const likedData = await likedResponse.json(); 
+        setPosts(likedData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchLiked();
+  }, [])
 
   return (
     <View style={styles.container}>
@@ -21,20 +39,15 @@ export function LikedScreen({ navigation }) {
         <Text style={styles.headerText}>Liked</Text>
       </View>
       <View style={styles.line}/>
-      <View style={styles.content}>
         <FlatList
           contentContainerStyle={{ flexGrow: 1 }}
-          style={styles.flexOne}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.content}>
-              <Text>{item.text}</Text>
-            </View>
-          )}
+          style={styles.likedFlatList}
+          data={posts}
+          keyExtractor={(item) => item.like_id.toString()}
+          renderItem={({ item }) => (<Post post={item}/>)}
+          ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
           showsVerticalScrollIndicator={false}
         />
-      </View>
     </View>
   );
 }
@@ -44,7 +57,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  flexOne: {
+  likedFlatList: {
     flex: 1,
   },
   header: {
@@ -69,14 +82,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },
-  content: {
-    paddingHorizontal: 12,
-  },
   line: {
     marginTop: 10,
-    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.liteGray,
+  },
+  lineSeparator: {
+    marginTop: 13,
     borderBottomWidth: 1,
     borderBottomColor: Colors.liteGray,
   },
 });
-
