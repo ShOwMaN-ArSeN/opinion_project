@@ -1,4 +1,4 @@
-import { View, TouchableOpacity, Text, StyleSheet, Image, Alert, DeviceEventEmitter} from 'react-native';
+import { View, TouchableOpacity, Text, StyleSheet, Platform, Vibration, Image, Alert, DeviceEventEmitter} from 'react-native';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
@@ -9,7 +9,10 @@ import Save from '../assets/images/save';
 import Send from '../assets/images/send';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
+import Unrepost from '../assets/images/unrepost';
 import Heart from '../assets/images/heart';
+import HeartRed from '../assets/images/heartRed';
+import * as Haptics from 'expo-haptics';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import ImageView from "react-native-image-viewing";
@@ -70,29 +73,23 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
 export function UserPost({ post, onEdit }) {
   const [visible, setVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
-  const [isSave, setIsSave] = useState(false);
+  const [isSave, setIsSave] = useState(post?.is_saved);
+  const [isLike, setIsLike] = useState(post?.is_like);
+  const [likesCount, setLikesCount] = useState(post?.likes_count);
+  const [repostsCount, setRepostsCount] = useState(post?.repost_count);
+  const [isRepost, setIsRepost] = useState(post?.is_repost);
   const snapPointsPost = useMemo(() => ['27%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
 
-  const fetchCheckSave = async () => {
-    try {
-      const accessToken = await SecureStore.getItemAsync('access_token');
-      const checkSaveResponse = await fetch(`${BASE_URL}/users/check_save/${post.post_id}`, {
-        headers: { 'Authorization': `Bearer ${accessToken}`}
-      });
-      if (checkSaveResponse.ok) { 
-        const checkSaveData = await checkSaveResponse.json(); 
-        setIsSave(checkSaveData.saved); 
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   const save = async () => {
-    const previousSaveState = isSave;
+    const newSaveState = !isSave;
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
       const saveResponse = await fetch(`${BASE_URL}/users/save/${post.post_id}`, {
@@ -100,20 +97,74 @@ export function UserPost({ post, onEdit }) {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (saveResponse.ok) { 
-        setIsSave(!previousSaveState);
+        setIsSave(newSaveState);
+        DeviceEventEmitter.emit('update_post_save', { 
+          post_id: post.post_id, 
+          is_saved: newSaveState
+        });
       }
     } catch (error) {
       console.error(error);
     }
   };
 
-  useEffect(() => {
-    if (visible) {
-      StatusBar.setHidden(true, 'fade');
+  const like = async () => {
+    const newLikeState = !isLike;
+    const newLikesCount = newLikeState ? likesCount + 1 : likesCount - 1;
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } else {
-      StatusBar.setHidden(false, 'fade');
+      Vibration.vibrate(50);
     }
-  }, [visible]);
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const likeResponse = await fetch(`${BASE_URL}/users/like/${post.post_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (likeResponse.ok) {
+        setLikesCount(newLikesCount);
+        setIsLike(newLikeState);
+        DeviceEventEmitter.emit('update_post_likes', { 
+          post_id: post.post_id, 
+          is_like: newLikeState,
+          likes_count: newLikesCount 
+        });
+
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const repost = async () => {
+    const newRepostState = !isRepost;
+    const newRepostsCount = newRepostState ? repostsCount + 1 : repostsCount - 1;
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const repostResponse = await fetch(`${BASE_URL}/users/repost/${post.post_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (repostResponse.ok) {
+        setRepostsCount(newRepostsCount);
+        setIsRepost(newRepostState);
+        DeviceEventEmitter.emit('update_post_reposts', { 
+          post_id: post.post_id, 
+          is_repost: newRepostState,
+          reposts_count: newRepostsCount 
+        });
+        DeviceEventEmitter.emit('new_post_repost');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -162,8 +213,25 @@ export function UserPost({ post, onEdit }) {
     ]);
   };
 
-  const aboutPostClick = async () => {
-    await fetchCheckSave();
+  useEffect(() => {
+    if (visible) {
+      StatusBar.setHidden(true, 'fade');
+    } else {
+      StatusBar.setHidden(false, 'fade');
+    }
+  }, [visible]);
+
+  useEffect(() => {
+    setIsSave(post.is_saved);
+
+    setIsLike(post.is_like);
+    setLikesCount(post.likes_count);
+
+    setIsRepost(post.is_repost);
+    setRepostsCount(post.reposts_count);
+  }, [post.is_saved, post.is_like, post.likes_count, post.is_repost, post.reposts_count]); 
+
+  const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
   }
 
@@ -204,17 +272,25 @@ export function UserPost({ post, onEdit }) {
           </View>
         )}
         <View style={styles.activity}>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
-            <Heart width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{post?.likes_count}</Text>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => like()}>
+            {isLike ? (
+              <HeartRed width={21} height={21} />
+            ) : (
+              <Heart width={21} height={21} />
+            )}
+            <Text style={styles.bottomIconText}>{likesCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Replies width={20} height={20}/>
             <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
-            <Reposts width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{post?.reposts_count}</Text>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => repost()}>
+            {isRepost ? (
+              <Unrepost width={20} height={20} />
+            ) : (
+              <Reposts width={20} height={20}/>
+            )}
+            <Text style={styles.bottomIconText}>{repostsCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Send width={21} height={21}/>
@@ -349,8 +425,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   moreIcon: {
-    marginRight: 14,
+    marginRight: 3,
     paddingLeft: 15,
+    paddingRight: 10,
     paddingVertical: 1,
   },
   contentText: {

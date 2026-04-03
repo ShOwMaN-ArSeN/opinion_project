@@ -66,12 +66,6 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
-  @Get('user_reposts')
-  async userReposts(@Request() req) {
-    return this.usersService.userReposts(req.user.sub);
-  }
-
-  @UseGuards(AuthGuard)
   @Get('user_followers')
   async userFollowers(@Request() req) {
     return this.usersService.userFollowers(req.user.sub);
@@ -142,10 +136,22 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
-  @Get('check_save/:post_id')
-  checkSave(@Request() req, @Param('post_id') post_id: number) {
-    return this.usersService.checkSave(req.user.sub, post_id);
+  @Post('repost/:post_id')
+  repost(@Request() req, @Param('post_id') post_id: number) {
+    return this.usersService.repost(req.user.sub, post_id);
   }
+
+  @UseGuards(AuthGuard)
+  @Get('user_reposts')
+  async userReposts(@Request() req) {
+    return this.usersService.userReposts(req.user.sub);
+  }
+
+  // @UseGuards(AuthGuard)
+  // @Get('liked')
+  // liked(@Request() req) {
+  //   return this.usersService.liked(req.user.sub);
+  // }
 
   @UseGuards(AuthGuard)
   @Post('save/:post_id')

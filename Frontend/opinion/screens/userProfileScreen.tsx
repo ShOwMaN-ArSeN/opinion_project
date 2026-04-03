@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useRef, useEffect  } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter } from 'react-native';
+import { StyleSheet, Text, Image, LayoutAnimation, View, TouchableOpacity, DeviceEventEmitter } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
 import Search from '../assets/images/search';
@@ -9,6 +9,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import { BASE_URL } from '../shared/tokens';
 import { UserPost } from '../components/userPost';
+import { Post } from '../components/post';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Follows } from '../components/follows';
@@ -71,7 +72,7 @@ export function UserProfileScreen({ navigation }) {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (userRepostsResponse.ok) { 
-        const userRepostsData = await userRepostsResponse.json(); 
+        const userRepostsData = await userRepostsResponse.json();
         setReposts(userRepostsData); 
       }
     } catch (error) {
@@ -100,13 +101,61 @@ export function UserProfileScreen({ navigation }) {
     const newPostSubscription = DeviceEventEmitter.addListener('post_created', () => {
       fetchPosts();
     });
+    const newPostRepostSubscription = DeviceEventEmitter.addListener('new_post_repost', () => {
+      fetchReposts();
+    });
+    const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_like: data.is_like,
+              likes_count: data.likes_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_repost: data.is_repost,
+              reposts_count: data.reposts_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_saved: data.is_saved
+            };
+          }
+          return post;
+        })
+      );
+    });
 
     return () => {
       editPostSubscription.remove();
       deletePostSubscription.remove();
       newPostSubscription.remove();
+      newPostRepostSubscription.remove();
       editProfileAvatarSubscription.remove();
       editProfileSubscription.remove();
+      updatePostLikesSubscription.remove();
+      updatePostRepostSubscription.remove();
+      updatePostSaveSubscription.remove();
     };
   }, []);
 
@@ -176,7 +225,7 @@ export function UserProfileScreen({ navigation }) {
             data={posts}
             keyExtractor={(item) => item.post_id.toString()}
             renderItem={({ item }) => <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
-            ItemSeparatorComponent={() => (<View style={styles.line}/>)}
+            ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
@@ -193,7 +242,7 @@ export function UserProfileScreen({ navigation }) {
             data={replies}
             keyExtractor={(item) => item.post_id.toString()}
             renderItem={({ item }) => <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
-            ItemSeparatorComponent={() => (<View style={styles.line}/>)}
+            ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
@@ -209,7 +258,7 @@ export function UserProfileScreen({ navigation }) {
             style={styles.profileFlatList}
             data={reposts}
             keyExtractor={(item) => item.repost_id.toString()}
-            renderItem={({ item }) => <UserPost post={item.posts} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
+            renderItem={({ item }) => (<Post post={item}/>)}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={

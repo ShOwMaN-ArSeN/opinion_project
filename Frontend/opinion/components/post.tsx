@@ -7,6 +7,7 @@ import Send from '../assets/images/send';
 import Save from '../assets/images/save';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
+import Unrepost from '../assets/images/unrepost';
 import Heart from '../assets/images/heart';
 import HeartRed from '../assets/images/heartRed';
 import ImageView from "react-native-image-viewing";
@@ -70,9 +71,11 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
 export function Post({ post }) {
   const [visible, setVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
-  const [isSave, setIsSave] = useState(false);
+  const [isSave, setIsSave] = useState(post?.is_saved);
   const [isLike, setIsLike] = useState(post?.is_like);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
+  const [repostsCount, setRepostsCount] = useState(post?.repost_count);
+  const [isRepost, setIsRepost] = useState(post?.is_repost);
   const snapPointsPost = useMemo(() => ['27%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
@@ -88,23 +91,8 @@ export function Post({ post }) {
     />
   ), []);
 
-  const fetchCheckSave = async () => {
-    try {
-      const accessToken = await SecureStore.getItemAsync('access_token');
-      const checkSaveResponse = await fetch(`${BASE_URL}/users/check_save/${post.post_id}`, {
-        headers: { 'Authorization': `Bearer ${accessToken}`}
-      });
-      if (checkSaveResponse.ok) { 
-        const checkSaveData = await checkSaveResponse.json(); 
-        setIsSave(checkSaveData.saved); 
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   const save = async () => {
-    const previousSaveState = isSave;
+    const newSaveState = !isSave;
     if (Platform.OS === 'ios') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } else {
@@ -117,7 +105,11 @@ export function Post({ post }) {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (saveResponse.ok) {
-        setIsSave(!previousSaveState);
+        setIsSave(newSaveState);
+        DeviceEventEmitter.emit('update_post_save', { 
+          post_id: post.post_id, 
+          is_saved: newSaveState
+        });
       }
     } catch (error) {
       console.error(error);
@@ -141,12 +133,41 @@ export function Post({ post }) {
       if (likeResponse.ok) {
         setLikesCount(newLikesCount);
         setIsLike(newLikeState);
-        DeviceEventEmitter.emit('update_post', { 
+        DeviceEventEmitter.emit('update_post_likes', { 
           post_id: post.post_id, 
           is_like: newLikeState,
           likes_count: newLikesCount 
         });
 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const repost = async () => {
+    const newRepostState = !isRepost;
+    const newRepostsCount = newRepostState ? repostsCount + 1 : repostsCount - 1;
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const repostResponse = await fetch(`${BASE_URL}/users/repost/${post.post_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (repostResponse.ok) {
+        setRepostsCount(newRepostsCount);
+        setIsRepost(newRepostState);
+        DeviceEventEmitter.emit('update_post_reposts', { 
+          post_id: post.post_id, 
+          is_repost: newRepostState,
+          reposts_count: newRepostsCount 
+        });
+        DeviceEventEmitter.emit('new_post_repost');
       }
     } catch (error) {
       console.error(error);
@@ -162,13 +183,16 @@ export function Post({ post }) {
   }, [visible]);
 
   useEffect(() => {
+    setIsSave(post.is_saved);
+
     setIsLike(post.is_like);
     setLikesCount(post.likes_count);
-  }, [post.is_like, post.likes_count]); 
 
+    setIsRepost(post.is_repost);
+    setRepostsCount(post.reposts_count);
+  }, [post.is_saved, post.is_like, post.likes_count, post.is_repost, post.reposts_count]); 
 
-  const aboutPostClick = async () => {
-    await fetchCheckSave();
+  const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
   }
 
@@ -221,9 +245,13 @@ export function Post({ post }) {
             <Replies width={20} height={20}/>
             <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
-            <Reposts width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{post?.reposts_count}</Text>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => repost()}>
+            {isRepost ? (
+              <Unrepost width={20} height={20} />
+            ) : (
+              <Reposts width={20} height={20}/>
+            )}
+            <Text style={styles.bottomIconText}>{repostsCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
             <Send width={21} height={21}/>
@@ -328,7 +356,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   moreIcon: {
-    marginRight: 5,
+    marginRight: 3,
     paddingLeft: 15,
     paddingRight: 10,
     paddingVertical: 1,
