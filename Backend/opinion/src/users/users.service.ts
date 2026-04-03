@@ -136,31 +136,6 @@ export class UsersService {
     });
   }
 
-  async userReposts(user_id: number) {
-    return await this.prisma.reposts.findMany({
-      where: {
-        repost_user_id: user_id 
-      },
-      include: {
-        posts: {
-          include: {
-            media: true,
-            users: {
-              select: {
-                user_name: true,
-                avatar_url: true
-              }
-            }
-          }
-        }
-      },
-      orderBy: [
-        { created_at: 'desc' },
-        { repost_user_id: 'desc' }
-      ]
-    });
-  }
-
   async userFollowers(user_id: number) {
     return await this.prisma.follows.findMany({
       where: { 
@@ -305,6 +280,12 @@ export class UsersService {
         likes: {
           where: { like_user_id: user_id }
         },
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
         users: {
           select: {
             user_name: true,
@@ -321,7 +302,11 @@ export class UsersService {
     return posts.map(post => ({
       ...post,
       is_like: post.likes.length > 0,
-      likes: undefined
+      likes: undefined,
+      is_repost: post.reposts.length > 0,
+      repost: undefined,
+      is_saved: post.saved.length > 0,
+      saved: undefined
     }));
   }
 
@@ -360,6 +345,12 @@ export class UsersService {
         posts: {
           include: {
             media: true,
+            saved: {
+              where: { saved_user_id: user_id }
+            },
+            reposts: {
+              where: { repost_user_id: user_id }
+            },
             users: {
               select: {
                 user_name: true,
@@ -376,22 +367,81 @@ export class UsersService {
       return {
         ...post.posts,
         like_id: post.like_id,
-        is_like: true
+        is_like: true,
+        is_repost: post.posts.reposts.length > 0,
+        reposts: undefined,
+        is_saved: post.posts.saved.length > 0,
+        saved: undefined
       };
     });
   }
 
+  async repost(user_id: number, post_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      const existingRepost = await tx.reposts.findFirst({
+        where: { repost_user_id: user_id, repost_post_id: post_id },
+      });
 
-  async checkSave(user_id: number, post_id: number) {
-    const existingSave = await this.prisma.saved.findFirst({
-      where: { saved_user_id: user_id, saved_post_id: post_id },
+      if (existingRepost) {
+        await tx.reposts.delete({
+          where: { repost_id: existingRepost.repost_id },
+        });
+        await tx.posts.update({
+          where: { post_id: post_id },
+          data: { reposts_count: { decrement: 1 } },
+        });
+        return { reposted: false };
+      } else {
+        await tx.reposts.create({
+          data: { repost_user_id: user_id, repost_post_id: post_id},
+        });
+        await tx.posts.update({
+          where: { post_id: post_id },
+          data: { reposts_count: { increment: 1 } },
+        });
+        return { reposted: true };
+      } 
+    });
+  }
+
+  async userReposts(user_id: number) {
+    const posts =  await this.prisma.reposts.findMany({
+      where: { repost_user_id: user_id },
+      include: {
+        posts: {
+          include: {
+            media: true,
+            saved: {
+              where: { saved_user_id: user_id }
+            },
+            likes: {
+              where: { like_user_id: user_id }
+            },
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' }
+      ]
     });
 
-    if (existingSave) {
-      return { saved: true };
-    } else {
-      return { saved: false };
-    } 
+    return posts.map(post => {
+      return {
+        ...post.posts,
+        repost_id: post.repost_id,
+        is_repost: true,
+        is_like: post.posts.likes.length > 0,
+        likes: undefined,
+        is_saved: post.posts.saved.length > 0,
+        saved: undefined
+      };
+    });
   }
 
   async save(user_id: number, post_id: number) {
@@ -422,6 +472,9 @@ export class UsersService {
             likes: {
               where: { like_user_id: user_id }
             },
+            reposts: {
+              where: { repost_user_id: user_id }
+            },
             users: {
               select: {
                 user_name: true,
@@ -438,8 +491,11 @@ export class UsersService {
       return {
         ...post.posts,
         saved_id: post.saved_id,
+        is_saved: true,
         is_like: post.posts.likes.length > 0,
-        likes: undefined
+        likes: undefined,
+        is_repost: post.posts.reposts.length > 0,
+        reposts: undefined
       };
     });
   }

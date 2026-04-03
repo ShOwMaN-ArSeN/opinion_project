@@ -38,7 +38,7 @@ export function FeedsScreen({ navigation }) {
   useEffect(() => {
     fetchPosts();
 
-    const updatePostSubscription = DeviceEventEmitter.addListener('update_post', (data) => {
+    const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
       setPosts(prev => 
         prev.map(post => {
           if (post.post_id === data.post_id) {
@@ -52,9 +52,38 @@ export function FeedsScreen({ navigation }) {
         })
       );
     });
+    const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_repost: data.is_repost,
+              reposts_count: data.reposts_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_saved: data.is_saved
+            };
+          }
+          return post;
+        })
+      );
+    });
 
     return () => {
-      updatePostSubscription.remove();
+      updatePostLikesSubscription.remove();
+      updatePostRepostSubscription.remove();
+      updatePostSaveSubscription.remove();
     };
   }, []);
 
@@ -93,8 +122,8 @@ export function FeedsScreen({ navigation }) {
         style={styles.feedsFlatList}
         data={posts}
         keyExtractor={(item) => item.post_id.toString()}
-        renderItem={({ item }) => (<Post post={item}/>)}
-        ItemSeparatorComponent={() => (<View style={styles.line}/>)}
+        renderItem={({ item }) => <Post post={item}/>}
+        ItemSeparatorComponent={() => <View style={styles.line}/>}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
         refreshControl={
