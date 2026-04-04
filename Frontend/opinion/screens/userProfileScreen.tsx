@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useRef, useEffect  } from 'react';
-import { StyleSheet, Text, Image, LayoutAnimation, View, TouchableOpacity, DeviceEventEmitter } from 'react-native';
+import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, RefreshControl  } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
 import Search from '../assets/images/search';
@@ -15,13 +15,12 @@ import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/
 import { Follows } from '../components/follows';
 
 export function UserProfileScreen({ navigation }) {
-  const snapPointsFollows = useMemo(() => ['40%', '94%'], []);
+  const snapPointsFollows = useMemo(() => ['39%', '94%'], []);
   const bottomSheetFollowsRef = useRef<BottomSheetModal>(null);
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
-
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
 
@@ -87,16 +86,21 @@ export function UserProfileScreen({ navigation }) {
 
     const editPostSubscription = DeviceEventEmitter.addListener('edit_post', () => {
       fetchPosts();
+      fetchReposts();
     });
     const deletePostSubscription = DeviceEventEmitter.addListener('delete_post', () => {
       fetchPosts();
+      fetchReposts();
     });
     const editProfileSubscription = DeviceEventEmitter.addListener('edit_profile', () => {
       fetchUserProfile();
+      fetchPosts();
+      fetchReposts();
     });
     const editProfileAvatarSubscription = DeviceEventEmitter.addListener('edit_profile_avatar', () => {
       fetchUserProfile();
       fetchPosts();
+      fetchReposts();
     });
     const newPostSubscription = DeviceEventEmitter.addListener('post_created', () => {
       fetchPosts();
@@ -168,7 +172,7 @@ export function UserProfileScreen({ navigation }) {
               <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('userSearch')}} activeOpacity={1}>
                 <Search />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings', {privacy: profile?.is_private})}} activeOpacity={1}>
+              <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings', {profile})}} activeOpacity={1}>
                 <SideMenu />
               </TouchableOpacity>
             </View>
@@ -189,7 +193,7 @@ export function UserProfileScreen({ navigation }) {
               </TouchableOpacity>
             </View>
             <View style={styles.profileButton}>
-              <ProfileButton title={'Edit profile'} onPress={() => navigation.navigate('editProfile')}/>
+              <ProfileButton title={'Edit profile'} onPress={() => navigation.navigate('editProfile', {profile})}/>
               <ProfileButton title={'Share profile'} onPress={() => {}}/>
             </View>
           </View>
@@ -203,6 +207,7 @@ export function UserProfileScreen({ navigation }) {
       <Padding />
       <Tabs.Container 
         renderHeader={header} 
+        allowHeaderOverscroll={true}
         headerContainerStyle={{shadowColor: 'transparent'}}
         renderTabBar={(props) => (
           <MaterialTabBar 
@@ -258,8 +263,15 @@ export function UserProfileScreen({ navigation }) {
             style={styles.profileFlatList}
             data={reposts}
             keyExtractor={(item) => item.repost_id.toString()}
-            renderItem={({ item }) => (<Post post={item}/>)}
-            ItemSeparatorComponent={() => (<View style={styles.line}/>)}
+            renderItem={({item}) => {
+              const isMyPost = item.author_id === profile.user_id;
+              return isMyPost ? (
+                <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
+              ) : (
+                <Post post={item} />
+              );
+            }}
+            ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
@@ -279,7 +291,7 @@ export function UserProfileScreen({ navigation }) {
         backgroundStyle={styles.sheetBackground}
       >
         <BottomSheetView style={styles.bottomContent}>
-          <Follows />
+          <Follows profile={profile} />
         </BottomSheetView>
       </BottomSheetModal>
       

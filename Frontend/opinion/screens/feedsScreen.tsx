@@ -126,6 +126,7 @@ export function FeedsScreen({ navigation }) {
         ItemSeparatorComponent={() => <View style={styles.line}/>}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
+        stickyHeaderIndices={[0]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }

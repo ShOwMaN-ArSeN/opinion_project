@@ -32,6 +32,7 @@ export class UsersService {
     const user = await this.prisma.users.findUnique({
       where: { user_id },
       select: {
+        user_id: true,
         name: true,
         user_name: true,
         biography: true,
@@ -39,6 +40,9 @@ export class UsersService {
         avatar_url: true,
         is_private: true,
         followers_count: true,
+        following_count: true,
+        based_in: true,
+        created_at: true
       }
     });
     if (!user) {
@@ -61,41 +65,24 @@ export class UsersService {
     return user;
   }
 
-  async aboutProfile(user_id: number) {
-    const user = await this.prisma.users.findUnique({
-      where: { user_id },
-      select: {
-        name: true,
-        user_name: true,
-        avatar_url: true,
-        based_in: true,
-        created_at: true
-      }
-    });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    return user;
-  }
-
-  async userInfo(user_id: number) {
-    const user = await this.prisma.users.findUnique({
-      where: { user_id },
-      select: {
-        name: true,
-        user_name: true,
-        biography: true,
-        link: true,
-        avatar_url: true,
-        based_in: true,
-        is_private: true,
-      }
-    });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    return user;
-  }
+  // async userInfo(user_id: number) {
+  //   const user = await this.prisma.users.findUnique({
+  //     where: { user_id },
+  //     select: {
+  //       name: true,
+  //       user_name: true,
+  //       biography: true,
+  //       link: true,
+  //       avatar_url: true,
+  //       based_in: true,
+  //       is_private: true,
+  //     }
+  //   });
+  //   if (!user) {
+  //     throw new NotFoundException('User not found');
+  //   }
+  //   return user;
+  // }
 
   async updateUserInfo(user_id: number, name: string, user_name: string, biography: string, link: string, based_in: string, is_private: boolean, avatar_url?: string) {
     const data: any = { name, user_name, biography, link, based_in, is_private, updated_at: new Date() };
@@ -113,7 +100,7 @@ export class UsersService {
   }
 
   async userPosts(user_id: number) {
-    return await this.prisma.posts.findMany({
+    const posts = await this.prisma.posts.findMany({
       where: {
         AND: [
           { parent_id: null },
@@ -122,6 +109,15 @@ export class UsersService {
       ]},
       include: {
         media: true,
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
         users: {
           select: {
             user_name: true,
@@ -130,9 +126,21 @@ export class UsersService {
         }
       },
       orderBy: [
-        { created_at: 'desc' },
-        { post_id: 'desc' }
+        { created_at: 'desc' }
       ]
+    });
+
+    return posts.map(post => {
+      return {
+        ...post,
+        post_id: post.post_id,
+        is_repost: post.reposts.length > 0,
+        reposts: undefined,
+        is_like: post.likes.length > 0,
+        likes: undefined,
+        is_saved: post.saved.length > 0,
+        saved: undefined
+      };
     });
   }
 
@@ -294,8 +302,7 @@ export class UsersService {
         }
       },
       orderBy: [
-        { created_at: 'desc' },
-        { post_id: 'desc' }
+        { created_at: 'desc' }
       ]
     });
 
@@ -435,6 +442,7 @@ export class UsersService {
       return {
         ...post.posts,
         repost_id: post.repost_id,
+        author_id: post.posts.author_id,
         is_repost: true,
         is_like: post.posts.likes.length > 0,
         likes: undefined,

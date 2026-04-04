@@ -29,17 +29,11 @@ export class UsersController {
     return this.usersService.getInfoForAddPost(req.user.sub);
   }
 
-  @UseGuards(AuthGuard)
-  @Get('about_profile')
-  async aboutProfile(@Request() req) {
-    return this.usersService.aboutProfile(req.user.sub);
-  }
-
-  @UseGuards(AuthGuard)
-  @Get('user_info')
-  async userInfo(@Request() req) {
-    return this.usersService.userInfo(req.user.sub);
-  }
+  // @UseGuards(AuthGuard)
+  // @Get('user_info')
+  // async userInfo(@Request() req) {
+  //   return this.usersService.userInfo(req.user.sub);
+  // }
 
   @UseGuards(AuthGuard)
   @Post('update_user_info')
@@ -146,12 +140,6 @@ export class UsersController {
   async userReposts(@Request() req) {
     return this.usersService.userReposts(req.user.sub);
   }
-
-  // @UseGuards(AuthGuard)
-  // @Get('liked')
-  // liked(@Request() req) {
-  //   return this.usersService.liked(req.user.sub);
-  // }
 
   @UseGuards(AuthGuard)
   @Post('save/:post_id')

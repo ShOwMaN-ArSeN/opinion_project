@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, StyleSheet } from 'react-native';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { Colors } from '../shared/tokens';
@@ -9,10 +8,9 @@ import { BASE_URL } from '../shared/tokens';
 import { Dimensions } from 'react-native';
 const screenHeight = Dimensions.get('window').height;
 
-export function Follows() {
+export function Follows({ profile }) {
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
 
   const fetchFollowers = async () => {
     try {
@@ -26,8 +24,6 @@ export function Follows() {
       }
     } catch (error) {
       console.error(error);
-    } finally {
-      setIsLoading(false); 
     }
   };
 
@@ -43,21 +39,13 @@ export function Follows() {
       }
     } catch (error) {
       console.error(error);
-    } finally {
-      setIsLoading(false); 
     }
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchFollowers();
-      fetchFollowing();
-    }, [])
-  );
-
-  if (isLoading) {
-    return null;
-  };
+  useEffect(() => {
+    fetchFollowers();
+    fetchFollowing();
+  },[])
 
   return (
     <View style={styles.container}>
@@ -72,7 +60,15 @@ export function Follows() {
             indicatorStyle={{backgroundColor: Colors.black}} 
             activeColor={Colors.black} 
             inactiveColor={Colors.gray}
-            getLabelText={(name) => name}
+            getLabelText={(name) => {
+              if (name === 'Followers') {
+                return `Followers  ${profile?.followers_count}`;
+              }
+              if (name === 'Following') {
+                return `Following  ${profile?.following_count}`;
+              }
+              return name;
+            }}
             labelStyle={{fontSize: 14, letterSpacing: 0.5, fontFamily: 'openSansSemiBold'}}
           />
         )}
