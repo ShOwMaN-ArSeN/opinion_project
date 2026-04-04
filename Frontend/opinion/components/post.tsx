@@ -282,19 +282,19 @@ export function Post({ post }) {
         backgroundStyle={styles.sheetBackground}
       >
         <BottomSheetView style={styles.bottomContentPost}>
-          <View style={styles.bottomElement}>
+          <View style={styles.bottomPost}>
+            {isSave ? (
+              <Text style={styles.bottomPostText}>Unsave</Text>
+            ) : (
+              <Text style={styles.bottomPostText}>Save</Text>
+            )}
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
-              {isSave ? (
-                <Text style={styles.bottomPostText}>Unsave</Text>
-              ) : (
-                <Text style={styles.bottomPostText}>Save</Text>
-              )}
               <Save fill={isSave ? "#000" : "#ffffff"}/>
             </TouchableOpacity>
           </View>
-          <View style={styles.bottomElement}>
+          <View style={styles.bottomPost}>
+            <Text style={styles.bottomPostText}>Edit</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-              <Text style={styles.bottomPostDelete}>Report</Text>
               <Report width={24} height={24}/>
             </TouchableOpacity>
           </View>
@@ -305,21 +305,12 @@ export function Post({ post }) {
 }
 
 const styles = StyleSheet.create({
-  bottomPostText: {
-    fontSize: 15,
-    fontFamily: 'openSansMedium',
-    color: Colors.black,
-    marginBottom: 5,
-  },
-  sheetBackground: {
-    backgroundColor: Colors.white,
-  },
-  bottomContentPost: {
-    paddingTop: 5,
-    paddingHorizontal: 20,
-  },
-  bottomElement: {
-    padding: 14,
+  bottomPost: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 5,
+    paddingLeft: 14,
     borderRadius: 12,
     borderColor: Colors.liteGray,
     borderWidth: 1,
@@ -327,9 +318,24 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   bottomPostRow: {
-    flexDirection: 'row',
-    alignContent: 'center',
-    justifyContent: 'space-between',
+    padding: 10,
+  },
+  bottomPostDelete: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: 'red',
+  },
+  bottomPostText: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+  },
+  sheetBackground: {
+    backgroundColor: Colors.white,
+  },
+  bottomContentPost: {
+    paddingTop: 5,
+    paddingHorizontal: 20,
   },
   container: {
     marginTop: 13,
@@ -408,11 +414,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'openSansMedium',
     color: Colors.black,
-  },
-  bottomPostDelete: {
-    fontSize: 15,
-    fontFamily: 'openSansMedium',
-    color: 'red',
-    marginBottom: 5,
   },
 });

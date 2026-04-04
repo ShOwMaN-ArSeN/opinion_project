@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useRef, useEffect  } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, RefreshControl  } from 'react-native';
+import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking, Alert } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
 import Search from '../assets/images/search';
@@ -23,6 +23,11 @@ export function UserProfileScreen({ navigation }) {
   const [reposts, setReposts] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
+
+  const openLink = async () => {
+    if (!profile?.link) return;
+    await Linking.openURL(profile?.link);
+  };
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -121,6 +126,18 @@ export function UserProfileScreen({ navigation }) {
           return post;
         })
       );
+      setReposts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_like: data.is_like,
+              likes_count: data.likes_count
+            };
+          }
+          return post;
+        })
+      );
     });
     const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
       setPosts(prev => 
@@ -138,6 +155,17 @@ export function UserProfileScreen({ navigation }) {
     });
     const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
       setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_saved: data.is_saved
+            };
+          }
+          return post;
+        })
+      );
+      setReposts(prev => 
         prev.map(post => {
           if (post.post_id === data.post_id) {
             return { 
@@ -169,7 +197,7 @@ export function UserProfileScreen({ navigation }) {
         {profile && (
           <View>
             <View style={styles.header}>
-              <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('userSearch')}} activeOpacity={1}>
+              <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('followSuggestion')}} activeOpacity={1}>
                 <Search />
               </TouchableOpacity>
               <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings', {profile})}} activeOpacity={1}>
@@ -188,7 +216,7 @@ export function UserProfileScreen({ navigation }) {
               <TouchableOpacity onPress={() => {bottomSheetFollowsRef.current.present()}} activeOpacity={1}>
                 <Text style={styles.profileLinksText}>{profile?.followers_count} followers</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => {}} activeOpacity={1}>
+              <TouchableOpacity onPress={() => openLink()} activeOpacity={1}>
                 <Text style={styles.profileLinksText}>{profile?.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>
               </TouchableOpacity>
             </View>
@@ -291,7 +319,7 @@ export function UserProfileScreen({ navigation }) {
         backgroundStyle={styles.sheetBackground}
       >
         <BottomSheetView style={styles.bottomContent}>
-          <Follows profile={profile} />
+          <Follows  />
         </BottomSheetView>
       </BottomSheetModal>
       

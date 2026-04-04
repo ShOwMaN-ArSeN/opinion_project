@@ -29,12 +29,6 @@ export class UsersController {
     return this.usersService.getInfoForAddPost(req.user.sub);
   }
 
-  // @UseGuards(AuthGuard)
-  // @Get('user_info')
-  // async userInfo(@Request() req) {
-  //   return this.usersService.userInfo(req.user.sub);
-  // }
-
   @UseGuards(AuthGuard)
   @Post('update_user_info')
   @UseInterceptors(FileInterceptor('avatar', {
@@ -157,6 +151,12 @@ export class UsersController {
   @Post('follow/:following_id')
   follow(@Request() req, @Param('following_id') following_id: number) {
     return this.usersService.follow(req.user.sub, following_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('suggestions')
+  suggestions(@Request() req) {
+    return this.usersService.suggestions(req.user.sub);
   }
 
 

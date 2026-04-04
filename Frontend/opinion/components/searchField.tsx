@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.liteGray,
-    borderRadius: 50,
+    borderRadius: 14,
     paddingHorizontal: 15,
     paddingVertical: 9,
     height: 42,

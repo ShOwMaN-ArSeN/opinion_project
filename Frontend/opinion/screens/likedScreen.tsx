@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     margin: 'auto',
-    fontSize: 19,
+    fontSize: 18,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },
