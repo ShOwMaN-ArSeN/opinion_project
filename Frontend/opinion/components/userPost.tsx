@@ -78,7 +78,7 @@ export function UserPost({ post, onEdit }) {
   const [likesCount, setLikesCount] = useState(post?.likes_count);
   const [repostsCount, setRepostsCount] = useState(post?.repost_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
-  const snapPointsPost = useMemo(() => ['27%'], []);
+  const snapPointsPost = useMemo(() => ['29%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
@@ -318,24 +318,25 @@ export function UserPost({ post, onEdit }) {
         backgroundStyle={styles.sheetBackground}
       >
         <BottomSheetView style={styles.bottomContentPost}>
-          <View style={styles.bottomSavePost}>
+          <View style={styles.bottomPost}>
+            {isSave ? (
+              <Text style={styles.bottomPostText}>Unsave</Text>
+            ) : (
+              <Text style={styles.bottomPostText}>Save</Text>
+            )}
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
-              {isSave ? (
-                <Text style={styles.bottomPostText}>Unsave</Text>
-              ) : (
-                <Text style={styles.bottomPostText}>Save</Text>
-              )}
               <Save fill={isSave ? "#000" : "#ffffff"}/>
             </TouchableOpacity>
           </View>
           <View style={styles.bottomPost}>
+            <Text style={styles.bottomPostText}>Edit</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => editPost()} activeOpacity={1}>
-              <Text style={styles.bottomPostText}>Edit</Text>
               <EditPen />
             </TouchableOpacity>
-            <View style={styles.bottomPostLine}/>
+          </View>
+          <View style={styles.bottomPost}>
+            <Text style={styles.bottomPostDelete}>Delete</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => confirmDeletePost()} activeOpacity={1}>
-              <Text style={styles.bottomPostDelete}>Delete</Text>
               <Trash />
             </TouchableOpacity>
           </View>
@@ -350,42 +351,30 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingHorizontal: 20,
   },
-  bottomSavePost: {
-    padding: 14,
+  bottomPost: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 5,
+    paddingLeft: 14,
     borderRadius: 12,
     borderColor: Colors.liteGray,
     borderWidth: 1,
     backgroundColor: Colors.liteWhite,
     marginBottom: 12,
   },
-  bottomPost: {
-    padding: 14,
-    borderRadius: 12,
-    borderColor: Colors.liteGray,
-    borderWidth: 1,
-    backgroundColor: Colors.liteWhite,
-  },
-  bottomPostLine: {
-    borderColor: Colors.liteGray,
-    borderTopWidth: 1,
-    marginVertical: 10,
-  },
   bottomPostRow: {
-    flexDirection: 'row',
-    alignContent: 'center',
-    justifyContent: 'space-between',
+    padding: 10,
   },
   bottomPostDelete: {
     fontSize: 15,
     fontFamily: 'openSansMedium',
     color: 'red',
-    marginBottom: 5,
   },
   bottomPostText: {
     fontSize: 15,
     fontFamily: 'openSansMedium',
     color: Colors.black,
-    marginBottom: 5,
   },
   sheetBackground: {
     backgroundColor: Colors.white,

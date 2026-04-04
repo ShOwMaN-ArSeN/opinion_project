@@ -64,25 +64,6 @@ export class UsersService {
     return user;
   }
 
-  // async userInfo(user_id: number) {
-  //   const user = await this.prisma.users.findUnique({
-  //     where: { user_id },
-  //     select: {
-  //       name: true,
-  //       user_name: true,
-  //       biography: true,
-  //       link: true,
-  //       avatar_url: true,
-  //       based_in: true,
-  //       is_private: true,
-  //     }
-  //   });
-  //   if (!user) {
-  //     throw new NotFoundException('User not found');
-  //   }
-  //   return user;
-  // }
-
   async updateUserInfo(user_id: number, name: string, user_name: string, biography: string, link: string, based_in: string, is_private: boolean, avatar_url?: string) {
     const data: any = { name, user_name, biography, link, based_in, is_private, updated_at: new Date() };
     if (avatar_url) {
@@ -156,13 +137,9 @@ export class UsersService {
               name: true,
               user_name: true,
               avatar_url: true,
-              users_follows_following_idTousers: {
-                where: {
-                  follower_id: user_id
-                },
-                select: {
-                  follow_id: true
-                }
+              follows_follows_following_idTousers: {
+                where: { follower_id: user_id },
+                select: { follow_id: true }
               }
             }
           }
@@ -179,7 +156,7 @@ export class UsersService {
           ...item,
           users_follows_follower_idTousers: {
             ...item.users_follows_follower_idTousers,
-            is_following: (item.users_follows_follower_idTousers.users_follows_following_idTousers as any).length > 0
+            is_following: (item.users_follows_follower_idTousers.follows_follows_following_idTousers as any).length > 0
           }
         }))
       }
@@ -587,6 +564,26 @@ export class UsersService {
         return { status: 'followed' };
       }
     });
+  }
+
+  async suggestions(user_id: number) {
+    const suggestions = await this.prisma.users.findMany({
+      where: {
+        user_id: {
+          not: user_id
+        }
+      },
+      select: {
+        user_id: true,
+        name: true,
+        user_name: true,
+        avatar_url: true,
+      }
+    });
+    if (!suggestions) {
+      throw new NotFoundException('Suggestions not found');
+    }
+    return suggestions;
   }
 
 

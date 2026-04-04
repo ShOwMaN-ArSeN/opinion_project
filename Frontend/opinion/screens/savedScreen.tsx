@@ -31,23 +31,23 @@ export function SavedScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-     <Padding />
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
-          <Back />
-        </TouchableOpacity>
-        <Text style={styles.headerText}>Saved</Text>
-      </View>
-      <View style={styles.line}/>
-        <FlatList
-          contentContainerStyle={{ flexGrow: 1 }}
-          style={styles.savedFlatList}
-          data={posts}
-          keyExtractor={(item) => item.saved_id.toString()}
-          renderItem={({ item }) => (<Post post={item}/>)}
-          ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
-          showsVerticalScrollIndicator={false}
-        />
+    <Padding />
+    <View style={styles.header}>
+      <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+        <Back />
+      </TouchableOpacity>
+      <Text style={styles.headerText}>Saved</Text>
+    </View>
+    <View style={styles.line}/>
+      <FlatList
+        contentContainerStyle={{ flexGrow: 1 }}
+        style={styles.savedFlatList}
+        data={posts}
+        keyExtractor={(item) => item.saved_id.toString()}
+        renderItem={({ item }) => (<Post post={item}/>)}
+        ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
+        showsVerticalScrollIndicator={false}
+       />
     </View>
   );
 }
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     margin: 'auto',
-    fontSize: 19,
+    fontSize: 18,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },

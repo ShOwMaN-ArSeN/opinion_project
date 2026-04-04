@@ -23,7 +23,7 @@ import { AnalyticsScreen } from './screens/analyticsScreen';
 import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
 import { NotificationsScreen } from './screens/notificationsScreem'
-import { UserSearchScreen } from './screens/userSearchScreen';
+import { FollowSuggestion } from './screens/followSuggestion';
 import { FollowingOpineScreen } from './screens/followingOpineScreens';
 import { Create } from './components/create';
 import * as Haptics from 'expo-haptics';
@@ -193,7 +193,7 @@ export default function App() {
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="saved" component={SavedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="following" component={FollowingScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
-            <Stack.Screen name="userSearch" component={UserSearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="followSuggestion" component={FollowSuggestion} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="followingOpine" component={FollowingOpineScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
           </Stack.Navigator>
