@@ -40,7 +40,6 @@ export class UsersService {
         avatar_url: true,
         is_private: true,
         followers_count: true,
-        following_count: true,
         based_in: true,
         created_at: true
       }
@@ -125,9 +124,7 @@ export class UsersService {
           }
         }
       },
-      orderBy: [
-        { created_at: 'desc' }
-      ]
+      orderBy: { created_at: 'desc' }
     });
 
     return posts.map(post => {
@@ -145,46 +142,84 @@ export class UsersService {
   }
 
   async userFollowers(user_id: number) {
-    return await this.prisma.follows.findMany({
-      where: { 
-        following_id: user_id,
-        status: 'accepted'
-      },
-      select: {
-        follow_id: true,
-        users_follows_follower_idTousers: {
-          select: {
-            name: true,
-            user_name: true,
-            avatar_url: true,
+    return await this.prisma.$transaction(async (tx) => {
+      const followers = await tx.follows.findMany({
+        where: { 
+          following_id: user_id,
+          status: 'accepted'
+        },
+        select: {
+          follow_id: true, 
+          users_follows_follower_idTousers: {
+            select: {
+              user_id: true,
+              name: true,
+              user_name: true,
+              avatar_url: true,
+              users_follows_following_idTousers: {
+                where: {
+                  follower_id: user_id
+                },
+                select: {
+                  follow_id: true
+                }
+              }
+            }
           }
-        }
-      },
-      orderBy: [
-        { created_at: 'desc' }
-      ]
+        },
+        orderBy: { created_at: 'desc' }
+      });
+      const followers_count = await tx.users.findUnique({
+        where: { user_id: user_id },
+        select: { followers_count: true }
+      });
+      return {
+        followers_count: followers_count?.followers_count,
+        list: followers.map(item => ({
+          ...item,
+          users_follows_follower_idTousers: {
+            ...item.users_follows_follower_idTousers,
+            is_following: (item.users_follows_follower_idTousers.users_follows_following_idTousers as any).length > 0
+          }
+        }))
+      }
     });
   }
 
   async userFollowing(user_id: number) {
-    return await this.prisma.follows.findMany({
-      where: { 
-        follower_id: user_id,
-        status: 'accepted'
-      },
-      select: {
-        follow_id: true,
-        users_follows_following_idTousers: {
-          select: {
-            name: true,
-            user_name: true,
-            avatar_url: true,
+    return await this.prisma.$transaction(async (tx) => {
+      const followings = await tx.follows.findMany({
+        where: { 
+          follower_id: user_id,
+          status: 'accepted'
+        },
+        select: {
+          follow_id: true,
+          users_follows_following_idTousers: {
+            select: {
+              user_id: true,
+              name: true,
+              user_name: true,
+              avatar_url: true,
+            }
           }
-        }
-      },
-      orderBy: [
-        { created_at: 'desc' }
-      ]
+        },
+        orderBy: { created_at: 'desc' }
+      });
+      const following_count = await tx.users.findUnique({
+        where: { user_id: user_id },
+        select: { following_count: true }
+      });
+      return {
+        following_count: following_count?.following_count,
+        list: followings.map(item => ({
+          ...item,
+          users_follows_following_idTousers: {
+            ...item.users_follows_following_idTousers,
+            is_following: true
+          }
+        }))
+      }
     });
   }
 
@@ -204,8 +239,8 @@ export class UsersService {
 
     if (files) {
       const mediaData = files.map((file, index) => {
-        const width = sizes[index]?.w || 0;
-        const height = sizes[index]?.h || 0;
+        const width = sizes[index]?.w;
+        const height = sizes[index]?.h;
         return {
           media_post_id: post.post_id,
           media_url: `/photo/${file.filename}`,
@@ -240,8 +275,8 @@ export class UsersService {
         where: { media_post_id: post_id },
       });
       const mediaData = files.map((file, index) => {
-        const width = sizes[index]?.w || 0;
-        const height = sizes[index]?.h || 0;
+        const width = sizes[index]?.w;
+        const height = sizes[index]?.h;
         return {
           media_post_id: post.post_id,
           media_url: `/photo/${file.filename}`,
@@ -433,9 +468,7 @@ export class UsersService {
           }
         }
       },
-      orderBy: [
-        { created_at: 'desc' }
-      ]
+      orderBy: { created_at: 'desc' }
     });
 
     return posts.map(post => {
@@ -508,6 +541,53 @@ export class UsersService {
     });
   }
 
+  async follow(follower_id: number, following_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.follows.findUnique({
+        where: {
+          follower_id_following_id: { follower_id, following_id }
+        }
+      });
+      if (existing) {
+        await tx.follows.delete({
+          where: { follower_id_following_id: { follower_id, following_id } }
+        });
+        await tx.users.update({
+          where: { user_id: follower_id },
+          data: { following_count: { decrement: 1 } },
+        });
+        await tx.users.update({
+          where: { user_id: following_id },
+          data: { followers_count: { decrement: 1 } },
+        });
+        return { status: 'unfollowed' };
+      }
+      else {
+        const chek_private = await tx.users.findUnique({
+          where: { user_id: following_id },
+          select: {
+            is_private: true
+          }
+        });
+        if (!chek_private) {
+          throw new NotFoundException('User not found');
+        }
+        const status = chek_private.is_private ? 'pending' : 'accepted';
+        await tx.follows.create({
+          data: { follower_id, following_id, status: status },
+        });
+        await tx.users.update({
+          where: { user_id: follower_id },
+          data: { following_count: { increment: 1 } },
+        });
+        await tx.users.update({
+          where: { user_id: following_id },
+          data: { followers_count: { increment: 1 } },
+        });
+        return { status: 'followed' };
+      }
+    });
+  }
 
 
 
@@ -528,9 +608,6 @@ export class UsersService {
         password_hash,
       }
     });
-    // if (!user) {
-    //   throw new NotFoundException('User not found');
-    // }
     const { password_hash: _, ...result } = user;
     return result;
   }
