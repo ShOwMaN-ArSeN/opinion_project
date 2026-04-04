@@ -7,6 +7,7 @@ import Send from '../assets/images/send';
 import Save from '../assets/images/save';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
+import Report from '../assets/images/report';
 import Unrepost from '../assets/images/unrepost';
 import Heart from '../assets/images/heart';
 import HeartRed from '../assets/images/heartRed';
@@ -76,7 +77,8 @@ export function Post({ post }) {
   const [likesCount, setLikesCount] = useState(post?.likes_count);
   const [repostsCount, setRepostsCount] = useState(post?.repost_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
-  const snapPointsPost = useMemo(() => ['27%'], []);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const snapPointsPost = useMemo(() => ['21%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
@@ -138,7 +140,6 @@ export function Post({ post }) {
           is_like: newLikeState,
           likes_count: newLikesCount 
         });
-
       }
     } catch (error) {
       console.error(error);
@@ -146,6 +147,8 @@ export function Post({ post }) {
   };
 
   const repost = async () => {
+    if (isProcessing) return;
+    setIsProcessing(true);
     const newRepostState = !isRepost;
     const newRepostsCount = newRepostState ? repostsCount + 1 : repostsCount - 1;
     if (Platform.OS === 'ios') {
@@ -168,6 +171,7 @@ export function Post({ post }) {
           reposts_count: newRepostsCount 
         });
         DeviceEventEmitter.emit('new_post_repost');
+        setIsProcessing(false);
       }
     } catch (error) {
       console.error(error);
@@ -278,7 +282,7 @@ export function Post({ post }) {
         backgroundStyle={styles.sheetBackground}
       >
         <BottomSheetView style={styles.bottomContentPost}>
-          <View style={styles.bottomSavePost}>
+          <View style={styles.bottomElement}>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
               {isSave ? (
                 <Text style={styles.bottomPostText}>Unsave</Text>
@@ -286,6 +290,12 @@ export function Post({ post }) {
                 <Text style={styles.bottomPostText}>Save</Text>
               )}
               <Save fill={isSave ? "#000" : "#ffffff"}/>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.bottomElement}>
+            <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
+              <Text style={styles.bottomPostDelete}>Report</Text>
+              <Report width={24} height={24}/>
             </TouchableOpacity>
           </View>
         </BottomSheetView>
@@ -308,7 +318,7 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingHorizontal: 20,
   },
-  bottomSavePost: {
+  bottomElement: {
     padding: 14,
     borderRadius: 12,
     borderColor: Colors.liteGray,
@@ -398,5 +408,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'openSansMedium',
     color: Colors.black,
-  }
+  },
+  bottomPostDelete: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: 'red',
+    marginBottom: 5,
+  },
 });

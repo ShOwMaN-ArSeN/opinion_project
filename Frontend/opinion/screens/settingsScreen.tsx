@@ -14,10 +14,9 @@ import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
 
 export function SettingsScreen({ navigation, route }) {
-  const snapPointsFeeds = useMemo(() => ['40%'], []);
+  const snapPointsFeeds = useMemo(() => ['38%'], []);
   const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
-  const [aboutProfile, setAboutProfile] = useState(null);
-  const { privacy } = route.params;
+  const { profile } = route.params;
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -84,23 +83,7 @@ export function SettingsScreen({ navigation, route }) {
     }
   };
 
-  const fetchAboutProfile = async () => {
-    try {
-      const accessToken = await SecureStore.getItemAsync('access_token');
-      const aboutProfileResponse = await fetch(`${BASE_URL}/users/about_profile`, {
-        headers: { 'Authorization': `Bearer ${accessToken}`}
-      });
-      if (aboutProfileResponse.ok) { 
-        const aboutProfileData = await aboutProfileResponse.json(); 
-        setAboutProfile(aboutProfileData); 
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   const aboutProfileClick = async () => {
-    await fetchAboutProfile();
     bottomSheetFeedsRef.current.present();
   }
 
@@ -131,14 +114,14 @@ export function SettingsScreen({ navigation, route }) {
           <Bell />
           <Text style={styles.settingText}>Notifications</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.navigate('editProfile')} activeOpacity={1}>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.navigate('editProfile', {profile})} activeOpacity={1}>
           <View style={styles.privacy}>
             <View style={styles.privacyIconBlock}>
               <Lock />
               <Text style={styles.settingText}>Privacy</Text>
             </View>
             <View style={styles.privacyTextBlock}>
-              <Text style={styles.privacyText}>{privacy ? 'Private' : 'Public'}</Text>
+              <Text style={styles.privacyText}>{route.params.profile.is_private ? 'Private' : 'Public'}</Text>
               <Go />
             </View>
           </View>
@@ -166,24 +149,23 @@ export function SettingsScreen({ navigation, route }) {
             <View style={styles.bottomContentFieldAvatar}>
               <View>
                 <Text style={styles.bottomContentBlockTextHeader}>Name</Text>
-                <Text style={styles.bottomContentBlockText}>{aboutProfile?.name} ({aboutProfile?.user_name})</Text>
+                <Text style={styles.bottomContentBlockText}>{route.params.profile.name} ({route.params.profile.user_name})</Text>
               </View>
-              <Image source={{uri: `${BASE_URL}${aboutProfile?.avatar_url}`}} style={styles.avatar}/>
+              <Image source={{uri: `${BASE_URL}${route.params.profile.avatar_url}`}} style={styles.avatar}/>
             </View>
             <View style={styles.bottomContentField}>
               <Text style={styles.bottomContentBlockTextHeader}>Joined</Text>
               <Text style={styles.timestamp}>
-                {new Date(aboutProfile?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
+                {new Date(route.params.profile.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
               </Text>
             </View>
             <View style={styles.bottomContentField}>
               <Text style={styles.bottomContentBlockTextHeader}>Based in</Text>
-              <Text style={styles.bottomContentBlockText}>{aboutProfile?.based_in}</Text>
+              <Text style={styles.bottomContentBlockText}>{route.params.profile.based_in}</Text>
             </View>
           </View>
         </BottomSheetView>
       </BottomSheetModal>
-
     </View>
   );
 }

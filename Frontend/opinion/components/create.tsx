@@ -173,7 +173,7 @@ export function Create({ visible, onClose }) {
       showSub.remove();
       hideSub.remove();
     };
-  }, []);
+  }, [visible]);
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>

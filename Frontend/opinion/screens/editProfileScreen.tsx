@@ -7,8 +7,8 @@ import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import * as ImagePicker from 'expo-image-picker';
 
-export function EditProfileScreen({ navigation }) {
-  const [info, setInfo] = useState(null);
+export function EditProfileScreen({ navigation, route }) {
+  const [info, setInfo] = useState(route.params.profile);
   const [selectedImage, setSelectedImage] = useState<string | undefined>(undefined);
   const [isOn, setIsOn] = useState(null);
   const [isVisibleName, setIsVisibleName] = useState(false);
@@ -74,20 +74,20 @@ export function EditProfileScreen({ navigation }) {
 
   const toggleSwitch = () => setIsOn(previousState => !previousState);
 
-  const fetchUserInfo = async () => {
-    try {
-      const accessToken = await SecureStore.getItemAsync('access_token');
-      const userInfoResponse = await fetch(`${BASE_URL}/users/user_info`, {
-        headers: { 'Authorization': `Bearer ${accessToken}`}
-      });
-      if (userInfoResponse.ok) { 
-        const userInfoData = await userInfoResponse.json(); 
-        setInfo(userInfoData); 
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
+  // const fetchUserInfo = async () => {
+  //   try {
+  //     const accessToken = await SecureStore.getItemAsync('access_token');
+  //     const userInfoResponse = await fetch(`${BASE_URL}/users/user_info`, {
+  //       headers: { 'Authorization': `Bearer ${accessToken}`}
+  //     });
+  //     if (userInfoResponse.ok) { 
+  //       const userInfoData = await userInfoResponse.json(); 
+  //       setInfo(userInfoData); 
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
 
   const updateUserInfo = async () => {
     try {
@@ -140,9 +140,9 @@ export function EditProfileScreen({ navigation }) {
     }
   };
 
-  useEffect(() => {
-    fetchUserInfo();
-  }, []);
+  // useEffect(() => {
+  //   fetchUserInfo();
+  // }, []);
 
   useEffect(() => {
     if (info) {
