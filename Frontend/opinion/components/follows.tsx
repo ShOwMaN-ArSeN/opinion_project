@@ -1,16 +1,18 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { Colors } from '../shared/tokens';
-import { UserInfo } from './userInfo';
+import { User } from './user';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
 import { Dimensions } from 'react-native';
 const screenHeight = Dimensions.get('window').height;
 
-export function Follows({ profile }) {
+export function Follows() {
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
+  const [followingCount, setFollowingCount] = useState(null);
+  const [followersCount, setFollowersCount] = useState(null);
 
   const fetchFollowers = async () => {
     try {
@@ -20,7 +22,8 @@ export function Follows({ profile }) {
       });
       if (followersResponse.ok) { 
         const followersData = await followersResponse.json(); 
-        setFollowers(followersData); 
+        setFollowers(followersData?.list);
+        setFollowersCount(followersData?.followers_count);
       }
     } catch (error) {
       console.error(error);
@@ -35,7 +38,8 @@ export function Follows({ profile }) {
       });
       if (followingResponse.ok) { 
         const followingData = await followingResponse.json(); 
-        setFollowing(followingData); 
+        setFollowing(followingData?.list);
+        setFollowingCount(followingData?.following_count);
       }
     } catch (error) {
       console.error(error);
@@ -62,10 +66,10 @@ export function Follows({ profile }) {
             inactiveColor={Colors.gray}
             getLabelText={(name) => {
               if (name === 'Followers') {
-                return `Followers  ${profile?.followers_count}`;
+                return `Followers  ${followersCount}`;
               }
               if (name === 'Following') {
-                return `Following  ${profile?.following_count}`;
+                return `Following  ${followingCount}`;
               }
               return name;
             }}
@@ -79,7 +83,7 @@ export function Follows({ profile }) {
             style={styles.followsFlatList}
             data={followers}
             keyExtractor={(item) => item.follow_id.toString()}
-            renderItem={({ item }) => <UserInfo user={item.users_follows_follower_idTousers} />}
+            renderItem={({ item }) => <User user={item.users_follows_follower_idTousers} />}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
@@ -95,7 +99,7 @@ export function Follows({ profile }) {
             style={styles.followsFlatList}
             data={following}
             keyExtractor={(item) => item.follow_id.toString()}
-            renderItem={({ item }) => <UserInfo user={item.users_follows_following_idTousers} />}
+            renderItem={({ item }) => <User user={item.users_follows_following_idTousers} />}
             ItemSeparatorComponent={() => (<View style={styles.line}/>)}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={

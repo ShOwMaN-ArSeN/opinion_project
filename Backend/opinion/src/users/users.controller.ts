@@ -153,6 +153,12 @@ export class UsersController {
     return this.usersService.saved(req.user.sub);
   }
 
+  @UseGuards(AuthGuard)
+  @Post('follow/:following_id')
+  follow(@Request() req, @Param('following_id') following_id: number) {
+    return this.usersService.follow(req.user.sub, following_id);
+  }
+
 
 
 
