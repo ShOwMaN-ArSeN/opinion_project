@@ -1,9 +1,8 @@
 import { useState, useCallback, useMemo, useRef } from 'react';
 import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl, Modal, Button } from 'react-native';
 import { Colors } from '../shared/tokens';
-import Pencile from '../assets/images/pencile'
-import { SearchField } from '../components/searchField'
-import { Chat } from '../components/chat'
+import Pencile from '../assets/images/pencile';
+import { Chat } from '../components/chat';
 import { Padding } from '../components/padding';
 
 export function ChatsScreen({ navigation }) {
@@ -34,7 +33,6 @@ export function ChatsScreen({ navigation }) {
         }
       >
         <View style={styles.content}>
-          <SearchField />
           <Chat navigation={navigation}/>
         </View>
       </ScrollView>
@@ -59,7 +57,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   messagesText: {
-    fontSize: 33,
+    fontSize: 27,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },

@@ -568,23 +568,94 @@ export class UsersService {
 
   async suggestions(user_id: number) {
     const suggestions = await this.prisma.users.findMany({
-      where: {
-        user_id: {
-          not: user_id
-        }
-      },
+      where: { user_id: { not: user_id } },
       select: {
         user_id: true,
         name: true,
         user_name: true,
         avatar_url: true,
-      }
+      },
+      take: 10,
     });
     if (!suggestions) {
       throw new NotFoundException('Suggestions not found');
     }
-    return suggestions;
+    return suggestions.sort(() => Math.random() - 0.5).slice(0, 10);
   }
+
+  async usersSearch(user_id: number, query: string) {
+    const users_search = await this.prisma.users.findMany({
+      where: {
+        user_id: { not: user_id },
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { user_name: { contains: query, mode: 'insensitive' } },
+        ],
+      },
+      take: 10,
+      select: {
+        user_id: true,
+        name: true,
+        user_name: true,
+        avatar_url: true,
+      },
+    });
+    
+    if (!users_search) {
+      throw new NotFoundException('Users not found');
+    }
+    return users_search
+  }
+
+  async postsSearch(user_id: number, query: string) {
+    const posts_search = await this.prisma.posts.findMany({
+      where: {
+        author_id: { not: user_id },
+        parent_id: null, 
+        root_id: null,
+        content: { contains: query, mode: 'insensitive' },
+      },
+      take: 10,
+      include: {
+        media: true,
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true
+          }
+        }
+      },
+      orderBy: { created_at: 'desc' },
+    });
+    
+    if (!posts_search) {
+      throw new NotFoundException('Posts not found');
+    }
+    
+    return posts_search.map(post => {
+      return {
+        ...post,
+        post_id: post.post_id,
+        is_repost: post.reposts.length > 0,
+        reposts: undefined,
+        is_like: post.likes.length > 0,
+        likes: undefined,
+        is_saved: post.saved.length > 0,
+        saved: undefined
+      };
+    });
+  }
+
+
 
 
 

@@ -11,6 +11,7 @@ import { SignInScreen } from './screens/signInScreen';
 import { SignUpScreen } from './screens/signUpScreen';
 import { FeedsScreen } from './screens/feedsScreen';
 import { UserProfileScreen } from './screens/userProfileScreen';
+import { VisitedProfileScreen } from './screens/visitedProfileScreen';
 import { CreateScreen } from './screens/createScreen';
 import { ChatsScreen } from './screens/chatsScreen';
 import { LikedScreen } from './screens/likedScreen';
@@ -24,7 +25,6 @@ import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
 import { NotificationsScreen } from './screens/notificationsScreem'
 import { FollowSuggestion } from './screens/followSuggestion';
-import { FollowingOpineScreen } from './screens/followingOpineScreens';
 import { Create } from './components/create';
 import * as Haptics from 'expo-haptics';
 import Feeds from './assets/images/feeds';
@@ -194,8 +194,7 @@ export default function App() {
             <Stack.Screen name="saved" component={SavedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="following" component={FollowingScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="followSuggestion" component={FollowSuggestion} options={{animation: 'slide_from_right', animationDuration: 700}} />
-            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
-            <Stack.Screen name="followingOpine" component={FollowingOpineScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
+            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
           </Stack.Navigator>
         </BottomSheetModalProvider>
       </NavigationContainer>

@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   messagesText: {
-    fontSize: 33,
+    fontSize: 27,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },
