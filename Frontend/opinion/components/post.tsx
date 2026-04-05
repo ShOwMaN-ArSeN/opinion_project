@@ -293,7 +293,7 @@ export function Post({ post }) {
             </TouchableOpacity>
           </View>
           <View style={styles.bottomPost}>
-            <Text style={styles.bottomPostText}>Edit</Text>
+            <Text style={styles.bottomPostTextRed}>Report</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
               <Report width={24} height={24}/>
             </TouchableOpacity>
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   bottomPostRow: {
     padding: 10,
   },
-  bottomPostDelete: {
+  bottomPostTextRed: {
     fontSize: 15,
     fontFamily: 'openSansMedium',
     color: 'red',

@@ -1,15 +1,31 @@
-import { useState, useEffect, useCallback } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, TextInput, FlatList, RefreshControl } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
-import { SearchField } from '../components/searchField';
 import Back from '../assets/images/back';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import { SuggestionsUser } from '../components/suggestionsUser';
 
+const SearchHeader = ({ searchText, setSearchText, inputRef }) => (
+  <View style={styles.topRow}>
+    <TextInput
+      keyboardAppearance="light"
+      value={searchText}
+      onChangeText={setSearchText}
+      style={styles.search}
+      placeholder="Search"
+      maxLength={20}
+      ref={inputRef}
+      placeholderTextColor={Colors.gray}
+    />
+  </View>
+);
+
 export function FollowSuggestion({ navigation }) {
+  const inputRef = useRef(null);
   const [users, setUsers] = useState([]);
+  const [searchText, setSearchText] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const refresh = useCallback(() => {
@@ -35,9 +51,33 @@ export function FollowSuggestion({ navigation }) {
     }
   };
 
+  const fetchSearch = async (text) => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const searchResponse = await fetch(`${BASE_URL}/users/users_search?search=${text}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (searchResponse.ok) {
+        const searchData = await searchResponse.json();
+        setUsers(searchData);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     fetchSuggestion();
   },[])
+
+  useEffect(() => {
+    if (!searchText) return; 
+    const delay = setTimeout(() => {
+      fetchSearch(searchText);
+    }, 300); 
+
+    return () => clearTimeout(delay);
+  }, [searchText]);
 
   return (
     <View style={styles.container}>
@@ -46,12 +86,18 @@ export function FollowSuggestion({ navigation }) {
       <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
         <Back />
       </TouchableOpacity>
-      <Text style={styles.headerText}>Follow suggestion</Text>
+      <Text style={styles.headerText}>Suggestion</Text>
     </View>
-      <View style={styles.topRow}>
-        <SearchField />
-      </View>
       <FlatList
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <SearchHeader 
+            searchText={searchText} 
+            setSearchText={setSearchText} 
+            inputRef={inputRef} 
+          />
+        }
         contentContainerStyle={{ flexGrow: 1 }}
         style={styles.usersFlatList}
         data={users}
@@ -68,8 +114,7 @@ export function FollowSuggestion({ navigation }) {
 
 const styles = StyleSheet.create({
   topRow: {
-    paddingTop: 12,
-    paddingHorizontal: 12,
+    padding: 12,
   },
   container: {
     flex: 1,
@@ -99,6 +144,18 @@ const styles = StyleSheet.create({
     fontSize: 18,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
+  },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.liteGray,
+    borderRadius: 14,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    height: 42,
+    fontSize: 15,
+    fontFamily: 'openSansSemiBold',
+    letterSpacing: 0.5,
   },
 });
 

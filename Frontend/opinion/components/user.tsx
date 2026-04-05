@@ -27,8 +27,8 @@ export function User({ user }) {
       <TouchableOpacity style={styles.userClick} onPress={() => {}} activeOpacity={1}>
         <Image source={{uri: `${BASE_URL}${user?.avatar_url}`}} style={styles.avatar}/>
         <View>
-          <Text style={styles.nameText}>{user?.name}</Text>
           <Text style={styles.userNameText}>{user?.user_name}</Text>
+          <Text style={styles.nameText}>{user?.name}</Text>
         </View>
       </TouchableOpacity>
       {isFollowing ? (
@@ -64,12 +64,12 @@ const styles = StyleSheet.create({
   nameText: {
     fontSize: 15,
     fontFamily: 'openSansMedium',
-    color: Colors.black,
+    color: Colors.gray,
   },
   userNameText: {
     fontSize: 15,
     fontFamily: 'openSansMedium',
-    color: Colors.gray,
+    color: Colors.black,
   },
   buttonUserFollow: {
     backgroundColor: Colors.black,

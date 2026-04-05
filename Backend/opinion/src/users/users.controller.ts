@@ -159,6 +159,18 @@ export class UsersController {
     return this.usersService.suggestions(req.user.sub);
   }
 
+  @UseGuards(AuthGuard)
+  @Get('users_search')
+  usersSearch(@Request() req, @Query('search') search: string) {
+    return this.usersService.usersSearch(req.user.sub, search);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('posts_search')
+  postsSearch(@Request() req, @Query('search') search: string) {
+    return this.usersService.postsSearch(req.user.sub, search);
+  }
+
 
 
 

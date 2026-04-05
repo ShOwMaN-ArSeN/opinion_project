@@ -8,8 +8,8 @@ export function SuggestionsUser({ user }) {
       <TouchableOpacity style={styles.userClick} onPress={() => {}} activeOpacity={1}>
         <Image source={{uri: `${BASE_URL}${user?.avatar_url}`}} style={styles.avatar}/>
         <View>
-          <Text style={styles.nameText}>{user?.name}</Text>
           <Text style={styles.userNameText}>{user?.user_name}</Text>
+          <Text style={styles.nameText}>{user?.name}</Text>
         </View>
       </TouchableOpacity>
     </View>
@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
+    marginBottom: 10,
   },
   userClick: {
     flexDirection: 'row',
@@ -34,13 +34,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   nameText: {
-    fontSize: 13,
-    fontFamily: 'openSansMedium',
-    color: Colors.black,
-  },
-  userNameText: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'openSansMedium',
     color: Colors.gray,
+  },
+  userNameText: {
+    fontSize: 14,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
   },
 });
