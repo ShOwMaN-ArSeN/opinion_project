@@ -14,8 +14,8 @@ import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
 
 export function SettingsScreen({ navigation, route }) {
-  const snapPointsFeeds = useMemo(() => ['38%'], []);
-  const bottomSheetFeedsRef = useRef<BottomSheetModal>(null);
+  const snapPointsAbout = useMemo(() => ['38%'], []);
+  const bottomSheetAboutRef = useRef<BottomSheetModal>(null);
   const { profile } = route.params;
 
   const renderBackdrop = useCallback((props) => (
@@ -84,7 +84,7 @@ export function SettingsScreen({ navigation, route }) {
   };
 
   const aboutProfileClick = async () => {
-    bottomSheetFeedsRef.current.present();
+    bottomSheetAboutRef.current.present();
   }
 
   return (
@@ -136,8 +136,8 @@ export function SettingsScreen({ navigation, route }) {
       </View>
 
       <BottomSheetModal
-        ref={bottomSheetFeedsRef}
-        snapPoints={snapPointsFeeds}
+        ref={bottomSheetAboutRef}
+        snapPoints={snapPointsAbout}
         enableDynamicSizing={false}
         enablePanDownToClose={true}
         backdropComponent={renderBackdrop}

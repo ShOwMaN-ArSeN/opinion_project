@@ -60,7 +60,7 @@ export function SearchPostsScreen({ navigation }) {
         style={styles.usersFlatList}
         data={posts}
         keyExtractor={(item) => item.post_id.toString()}
-        renderItem={({ item }) => (<Post post={item}/>)}
+        renderItem={({ item }) => (<Post post={item} navigation={navigation}/>)}
         showsVerticalScrollIndicator={false}
        />
     </View>

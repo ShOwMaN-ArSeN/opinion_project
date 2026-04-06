@@ -10,6 +10,7 @@ import { Colors } from './shared/tokens';
 import { SignInScreen } from './screens/signInScreen';
 import { SignUpScreen } from './screens/signUpScreen';
 import { FeedsScreen } from './screens/feedsScreen';
+import { VisitedFollowsScreen } from './screens/visitedFollowsScreen';
 import { UserProfileScreen } from './screens/userProfileScreen';
 import { VisitedProfileScreen } from './screens/visitedProfileScreen';
 import { CreateScreen } from './screens/createScreen';
@@ -20,11 +21,11 @@ import { FollowingScreen } from './screens/followingScreen';
 import { PrivateChatScreen } from './screens/privateChatScreen';
 import { SettingsScreen } from './screens/settingsScreen';
 import { EditProfileScreen } from './screens/editProfileScreen';
-import { AnalyticsScreen } from './screens/analyticsScreen';
 import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
 import { NotificationsScreen } from './screens/notificationsScreem'
 import { SearchUserScreen } from './screens/searchUserScreen';
+import { FollowsScreen } from './screens/followsScreen';
 import { SearchPostsScreen } from './screens/searchPostsScreen';
 import { Create } from './components/create';
 import * as Haptics from 'expo-haptics';
@@ -182,21 +183,21 @@ export default function App() {
           <Stack.Navigator id="mainStack" initialRouteName={userToken ? "bottom" : "signIn"} screenOptions={{headerShown: false}}>
             <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-
             <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
-
             <Stack.Screen name="create"component={CreateScreen} options={{animation: 'slide_from_bottom', gestureEnabled: false, animationDuration: 450}}/>
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
-            <Stack.Screen name="analytics" component={AnalyticsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="saved" component={SavedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="following" component={FollowingScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="searchUser" component={SearchUserScreen} options={{animation: 'none'}} />
             <Stack.Screen name="searchPosts" component={SearchPostsScreen} options={{animation: 'none'}} />
-            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
+            <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="visitedProfile" component={VisitedProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="follows" component={FollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="visitedFollows" component={VisitedFollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
           </Stack.Navigator>
         </BottomSheetModalProvider>
       </NavigationContainer>

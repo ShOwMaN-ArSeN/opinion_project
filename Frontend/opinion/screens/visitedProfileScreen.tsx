@@ -1,36 +1,353 @@
-import { useState, useCallback, useMemo, useRef, useEffect  } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking, Alert } from 'react-native';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { StyleSheet, Text, Image, View, TouchableOpacity, Linking } from 'react-native';
+import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { Colors } from '../shared/tokens';
-import SideMenu from '../assets/images/sideMenu';
-import Search from '../assets/images/search';
 import { ProfileButton } from '../components/profileButton';
-import { Edit } from '../components/edit';
 import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import { BASE_URL } from '../shared/tokens';
-import { UserPost } from '../components/userPost';
 import { Post } from '../components/post';
-import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
+import Back from '../assets/images/back';
+import UserBox from '../assets/images/userBox';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Follows } from '../components/follows';
 
-export function VisitedProfileScreen({ navigation }) {
+export function VisitedProfileScreen({ navigation, route }) {
+  const snapPointsAbout = useMemo(() => ['38%'], []);
+  const bottomSheetAdoutRef = useRef<BottomSheetModal>(null);
+  const [profile, setProfile] = useState(null);
+  const [posts, setPosts] = useState([]);
+  const [replies, setReplies] = useState([]);
+  const [reposts, setReposts] = useState([]);
+  const [isFollowing, setIsFollowing] = useState(null);
+  const user_id = route.params.user_id;
+
+  const renderBackdrop = useCallback((props) => (
+    <BottomSheetBackdrop 
+      {...props}        
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={0.5} 
+      pressBehavior="close" 
+    />
+  ), []);
+
+  const openLink = async () => {
+    if (!profile?.link) return;
+    await Linking.openURL(profile?.link);
+  };
+
+  const fetchPosts = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const userPostsResponse = await fetch(`${BASE_URL}/users/visited_user_posts/${user_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (userPostsResponse.ok) { 
+        const userPostsData = await userPostsResponse.json(); 
+        setPosts(userPostsData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchReposts = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const userRepostsResponse = await fetch(`${BASE_URL}/users/visited_user_reposts/${user_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (userRepostsResponse.ok) { 
+        const userRepostsData = await userRepostsResponse.json();
+        setReposts(userRepostsData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }; 
+
+  const fetchUserProfile = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const visitedProfileResponse = await fetch(`${BASE_URL}/users/visited_profile/${user_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (visitedProfileResponse.ok) { 
+        const visitedProfileData = await visitedProfileResponse.json(); 
+        setProfile(visitedProfileData); 
+        setIsFollowing(visitedProfileData?.is_following)
+      }
+    } catch (error) {
+      console.error(error);
+    } 
+  };
+
+  const follow = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const followingResponse = await fetch(`${BASE_URL}/users/follow/${user_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (followingResponse.ok) { 
+        setIsFollowing(!isFollowing);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchUserProfile();
+    fetchPosts();
+    fetchReposts();
+  }, []);
+
+  const header = () => { 
+    return(
+      <View>
+        {profile && (
+          <View>
+            <View style={styles.header}>
+              <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+                <Back />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {bottomSheetAdoutRef.current.present();}} activeOpacity={1}>
+                <UserBox />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.profileInfoHeader}>
+              <Image source={{uri: `${BASE_URL}${profile?.avatar_url}`}} style={styles.userPhoto}/>
+              <View style={styles.profileText}>
+                <Text style={styles.fullName}>{profile?.name}</Text>
+                <Text style={styles.userName}>{profile?.user_name}</Text>
+              </View>
+            </View>
+            <Text style={styles.biography}>{profile?.biography}</Text>
+            <View style={styles.profileLinks}>
+              <TouchableOpacity onPress={() => {navigation.navigate('visitedFollows', {user_id: user_id})}} activeOpacity={1}>
+                <Text style={styles.profileLinksText}>{profile?.followers_count} followers</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => openLink()} activeOpacity={1}>
+                <Text style={styles.profileLinksText}>{profile?.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.profileButton}>
+              {isFollowing ? (
+                <TouchableOpacity style={styles.confirmButton} activeOpacity={1} onPress={() => follow()}>
+                  <Text style={styles.confirmButtonText}>Unfollow</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity style={styles.confirmButtonFollow} activeOpacity={1} onPress={() => follow()}>
+                  <Text style={styles.confirmButtonTextFollow}>Follow</Text>
+                </TouchableOpacity>
+              )}
+              <ProfileButton title={'Share profile'} onPress={() => {}}/>
+            </View>
+          </View>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <Padding />
-      
+            <Tabs.Container 
+        renderHeader={header} 
+        allowHeaderOverscroll={true}
+        headerContainerStyle={{shadowColor: 'transparent'}}
+        renderTabBar={(props) => (
+          <MaterialTabBar 
+            {...props}
+            TabItemComponent={(itemProps) => (
+              <MaterialTabItem {...itemProps} pressColor="transparent" pressOpacity={1} />
+            )}
+            indicatorStyle={{backgroundColor: Colors.black}} 
+            activeColor={Colors.black} 
+            inactiveColor={Colors.gray}
+            getLabelText={(name) => name}
+            labelStyle={{fontSize: 14, letterSpacing: 0.5, fontFamily: 'openSansSemiBold'}}
+          />
+        )}
+      >
+        <Tabs.Tab name="Posts">
+          <Tabs.FlatList
+            contentContainerStyle={{ flexGrow: 1 }}
+            style={styles.profileFlatList}
+            data={posts}
+            keyExtractor={(item) => item.post_id.toString()}
+            renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
+            ItemSeparatorComponent={() => <View style={styles.line}/>}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>You haven't any posts yet</Text>
+              </View>
+            }
+          />
+        </Tabs.Tab>
+
+        <Tabs.Tab name="Replies"> 
+          <Tabs.FlatList 
+            contentContainerStyle={{ flexGrow: 1 }}
+            style={styles.profileFlatList}
+            data={replies}
+            keyExtractor={(item) => item.post_id.toString()}
+            renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
+            ItemSeparatorComponent={() => <View style={styles.line}/>}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>You haven't any replies yet</Text>
+              </View>
+            }
+          /> 
+        </Tabs.Tab > 
+
+        <Tabs.Tab name="Reposts"> 
+          <Tabs.FlatList 
+            contentContainerStyle={{ flexGrow: 1 }}
+            style={styles.profileFlatList}
+            data={reposts}
+            keyExtractor={(item) => item.repost_id.toString()}
+            renderItem={({item}) => <Post post={item} navigation={navigation}/>}
+            ItemSeparatorComponent={() => <View style={styles.line}/>}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>You haven't any reposts yet</Text>
+              </View>
+            }
+          /> 
+        </Tabs.Tab> 
+      </Tabs.Container> 
+
+      <BottomSheetModal
+        ref={bottomSheetAdoutRef}
+        snapPoints={snapPointsAbout}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={styles.sheetBackground}
+      >
+        <BottomSheetView style={styles.bottomContent}>
+          <Text style={styles.bottomContentText}>About profile</Text>
+          <View style={styles.bottomContentBlock}>
+            <View style={styles.bottomContentFieldAvatar}>
+              <View>
+                <Text style={styles.bottomContentBlockTextHeader}>Name</Text>
+                <Text style={styles.bottomContentBlockText}>{profile?.name} ({profile?.user_name})</Text>
+              </View>
+              <Image source={{uri: `${BASE_URL}${profile?.avatar_url}`}} style={styles.avatar}/>
+            </View>
+            <View style={styles.bottomContentField}>
+              <Text style={styles.bottomContentBlockTextHeader}>Joined</Text>
+              <Text style={styles.timestamp}>
+                {new Date(profile?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
+              </Text>
+            </View>
+            <View style={styles.bottomContentField}>
+              <Text style={styles.bottomContentBlockTextHeader}>Based in</Text>
+              <Text style={styles.bottomContentBlockText}>{profile?.based_in}</Text>
+            </View>
+          </View>
+        </BottomSheetView>
+      </BottomSheetModal>
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  timestamp: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+  },
+  bottomContentField: {
+    borderColor: Colors.liteGray,
+    borderTopWidth: 1,
+    marginTop: 10,
+    paddingTop: 10,
+  },
+  bottomContentFieldAvatar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  bottomContentBlockTextHeader: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+    marginBottom: 5,
+  },
+  avatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 50,
+    marginLeft: 14,
+  },
+  bottomContentBlockText: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+  },
+  bottomContentBlock: {
+    padding: 14,
+    borderRadius: 12,
+    borderColor: Colors.liteGray,
+    borderWidth: 1,
+    backgroundColor: Colors.liteWhite,
+  },
   sheetBackground: {
     backgroundColor: Colors.white,
   },
+    bottomContentText: {
+    textAlign: 'center',
+    fontSize: 18,
+    letterSpacing: 0.5,
+    fontFamily: 'openSansBold',
+    marginBottom: 15,
+  },
   bottomContent: {
+    paddingHorizontal: 20,
     paddingTop: 5,
-    flex: 1,
+  },
+  confirmButtonFollow: {
+    backgroundColor: Colors.black,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 32, 
+    width: 175,
+  },
+  confirmButtonTextFollow: {
+    fontSize: 14,
+    letterSpacing: 0.5,
+    color: Colors.white,
+    fontFamily: 'openSansSemiBold',
+  },
+  confirmButton: {
+    backgroundColor: Colors.liteGray,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 32, 
+    width: 175,
+  },
+  confirmButtonText: {
+    fontSize: 14,
+    letterSpacing: 0.5,
+    color: Colors.black,
+    fontFamily: 'openSansSemiBold',
+  },
+  headerIconBack: {
+    paddingRight: 14,
+    paddingLeft: 3,
+    paddingVertical: 7,
+    borderRadius: 12,
   },
   empty: {
     flex: 1, 

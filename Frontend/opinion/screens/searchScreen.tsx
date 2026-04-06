@@ -60,7 +60,7 @@ export function SearchScreen({ navigation }) {
       style={styles.usersFlatList}
       data={users}
       keyExtractor={(item) => item.user_id.toString()}
-      renderItem={({ item }) => (<User user={item}/>)}
+      renderItem={({ item }) => (<User user={item} navigation={navigation}/>)}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
