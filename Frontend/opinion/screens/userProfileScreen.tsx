@@ -239,7 +239,7 @@ export function UserProfileScreen({ navigation }) {
         {profile && (
           <View>
             <View style={styles.header}>
-              <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('followSuggestion')}} activeOpacity={1}>
+              <TouchableOpacity style={styles.analitycsIcon} onPress={() => {navigation.navigate('searchUser')}} activeOpacity={1}>
                 <Search />
               </TouchableOpacity>
               <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {navigation.navigate('settings', {profile})}} activeOpacity={1}>

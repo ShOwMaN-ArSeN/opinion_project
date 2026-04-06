@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, TextInput, FlatList, RefreshControl } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, TextInput, FlatList } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back';
@@ -7,49 +7,9 @@ import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import { SuggestionsUser } from '../components/suggestionsUser';
 
-const SearchHeader = ({ searchText, setSearchText, inputRef }) => (
-  <View style={styles.topRow}>
-    <TextInput
-      keyboardAppearance="light"
-      value={searchText}
-      onChangeText={setSearchText}
-      style={styles.search}
-      placeholder="Search"
-      maxLength={20}
-      ref={inputRef}
-      placeholderTextColor={Colors.gray}
-    />
-  </View>
-);
-
-export function FollowSuggestion({ navigation }) {
-  const inputRef = useRef(null);
+export function SearchUserScreen({ navigation }) {
   const [users, setUsers] = useState([]);
   const [searchText, setSearchText] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
-
-  const refresh = useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 1000);
-    fetchSuggestion();
-  }, []);
-
-  const fetchSuggestion = async () => {
-    try {
-      const accessToken = await SecureStore.getItemAsync('access_token');
-      const usersResponse = await fetch(`${BASE_URL}/users/suggestions`, {
-        headers: { 'Authorization': `Bearer ${accessToken}`}
-      });
-      if (usersResponse.ok) { 
-        const usersData = await usersResponse.json(); 
-        setUsers(usersData); 
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const fetchSearch = async (text) => {
     try {
@@ -67,10 +27,6 @@ export function FollowSuggestion({ navigation }) {
   };
 
   useEffect(() => {
-    fetchSuggestion();
-  },[])
-
-  useEffect(() => {
     if (!searchText) return; 
     const delay = setTimeout(() => {
       fetchSearch(searchText);
@@ -86,36 +42,32 @@ export function FollowSuggestion({ navigation }) {
       <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
         <Back />
       </TouchableOpacity>
-      <Text style={styles.headerText}>Suggestion</Text>
+      <TextInput
+        autoFocus={true}
+        keyboardAppearance="light"
+        value={searchText}
+        onChangeText={setSearchText}
+        style={styles.search}
+        placeholder="Search"
+        maxLength={30}
+        placeholderTextColor={Colors.gray}
+      />
     </View>
       <FlatList
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          <SearchHeader 
-            searchText={searchText} 
-            setSearchText={setSearchText} 
-            inputRef={inputRef} 
-          />
-        }
         contentContainerStyle={{ flexGrow: 1 }}
         style={styles.usersFlatList}
         data={users}
         keyExtractor={(item) => item.user_id.toString()}
         renderItem={({ item }) => (<SuggestionsUser user={item}/>)}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-        }
        />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: {
-    padding: 12,
-  },
   container: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -127,16 +79,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 2,
-    paddingTop: 4,
-    paddingBottom: 9,
+    paddingRight: 12,
+    marginBottom: 10,
   },
   headerIconBack: {
-    position: 'absolute',
-    left: 2,
     top:-2,
-    paddingRight: 14,
+    paddingRight: 3,
     paddingLeft: 3,
-    paddingVertical: 7,
+    paddingVertical: 5,
     borderRadius: 12,
   },
   headerText: {
@@ -146,6 +96,7 @@ const styles = StyleSheet.create({
     fontFamily: 'openSansBold',
   },
   search: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.liteGray,

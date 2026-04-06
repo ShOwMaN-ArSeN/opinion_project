@@ -105,7 +105,10 @@ export class UsersService {
           }
         }
       },
-      orderBy: { created_at: 'desc' }
+      orderBy: [
+        { created_at: 'desc' },
+        { post_id: 'desc' }
+      ]
     });
 
     return posts.map(post => {
@@ -445,7 +448,10 @@ export class UsersService {
           }
         }
       },
-      orderBy: { created_at: 'desc' }
+      orderBy: [
+        { created_at: 'desc' },
+        { post_id: 'desc' }
+      ]
     });
 
     return posts.map(post => {
@@ -518,6 +524,53 @@ export class UsersService {
     });
   }
 
+  async following(user_id: number) {
+    const posts = await this.prisma.posts.findMany({
+      where: {
+        users: {
+          follows_follows_following_idTousers: {
+            some: {
+              follower_id: user_id
+            }
+          }
+        }
+      },
+      include: {
+        media: true,
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true
+          }
+        },
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        saved: {
+          where: { saved_user_id: user_id }
+        }
+      },
+      orderBy: { created_at: 'desc' },
+    });
+
+    return posts.map(post => {
+      return {
+        ...post,
+        post_id: post.post_id,
+        author_id: post.author_id,
+        is_like: post.likes.length > 0,
+        is_repost: post.reposts.length > 0,
+        is_saved: post.saved.length > 0,
+        likes: undefined,
+        reposts: undefined,
+        saved: undefined
+      };
+    });
+  }
+
   async follow(follower_id: number, following_id: number) {
     return await this.prisma.$transaction(async (tx) => {
       const existing = await tx.follows.findUnique({
@@ -568,19 +621,41 @@ export class UsersService {
 
   async suggestions(user_id: number) {
     const suggestions = await this.prisma.users.findMany({
-      where: { user_id: { not: user_id } },
+      where: {
+        AND: [
+          { user_id: { not: user_id } },
+          {
+            follows_follows_following_idTousers: {
+              none: {
+                follower_id: user_id
+              }
+            }
+          }
+        ]
+      },
       select: {
         user_id: true,
         name: true,
         user_name: true,
         avatar_url: true,
       },
-      take: 10,
+      take: 10, 
     });
-    if (!suggestions) {
+
+    if (!suggestions || suggestions.length === 0) {
       throw new NotFoundException('Suggestions not found');
     }
-    return suggestions.sort(() => Math.random() - 0.5).slice(0, 10);
+
+    return suggestions
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 5)
+      .map(user => ({
+        user_id: user.user_id,
+        name: user.name,
+        user_name: user.user_name,
+        avatar_url: user.avatar_url,
+        is_following: false
+      }));;
   }
 
   async usersSearch(user_id: number, query: string) {
