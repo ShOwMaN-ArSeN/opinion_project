@@ -4,7 +4,7 @@ import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 
-export function User({ user }) {
+export function User({ navigation, user }) {
   const [isFollowing, setIsFollowing] = useState(user?.is_following);
 
   const follow = async () => {
@@ -24,7 +24,7 @@ export function User({ user }) {
 
   return(
     <View style={styles.user}>
-      <TouchableOpacity style={styles.userClick} onPress={() => {}} activeOpacity={1}>
+      <TouchableOpacity style={styles.userClick} onPress={() => {navigation.navigate('visitedProfile', { user_id: user?.user_id })}} activeOpacity={1}>
         <Image source={{uri: `${BASE_URL}${user?.avatar_url}`}} style={styles.avatar}/>
         <View>
           <Text style={styles.userNameText}>{user?.user_name}</Text>
@@ -54,6 +54,7 @@ const styles = StyleSheet.create({
   userClick: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
   },
   avatar: {
     width: 50,

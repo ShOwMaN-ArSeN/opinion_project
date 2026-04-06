@@ -28,7 +28,7 @@ export class UsersService {
     return { status: 'active' };
   }
 
-  async getProfile(user_id: number) {
+  async profile(user_id: number) {
     const user = await this.prisma.users.findUnique({
       where: { user_id },
       select: {
@@ -449,8 +449,7 @@ export class UsersService {
         }
       },
       orderBy: [
-        { created_at: 'desc' },
-        { post_id: 'desc' }
+        { created_at: 'desc' }
       ]
     });
 
@@ -725,6 +724,190 @@ export class UsersService {
         is_like: post.likes.length > 0,
         likes: undefined,
         is_saved: post.saved.length > 0,
+        saved: undefined
+      };
+    });
+  }
+
+  async visitedProfile(user_id: number, visited_user_id: number) {
+    const visited_user = await this.prisma.users.findUnique({
+      where: { user_id: visited_user_id },
+      select: {
+        user_id: true,
+        name: true,
+        user_name: true,
+        biography: true,
+        link: true,
+        avatar_url: true,
+        is_private: true,
+        followers_count: true,
+        based_in: true,
+        created_at: true,
+        follows_follows_following_idTousers: {
+          where: { follower_id: user_id },
+          select: { follow_id: true },
+        }
+      }
+    });
+    if (!visited_user) {
+      throw new NotFoundException('User not found');
+    }
+    const { follows_follows_following_idTousers, ...userData } = visited_user;
+
+    return {
+      ...userData,
+      is_following: (follows_follows_following_idTousers as any[]).length > 0
+    };
+  }
+
+  async visitedUserFollowers(visited_user_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      const followers = await tx.follows.findMany({
+        where: { 
+          following_id: visited_user_id,
+          status: 'accepted'
+        },
+        select: {
+          follow_id: true, 
+          users_follows_follower_idTousers: {
+            select: {
+              user_id: true,
+              name: true,
+              user_name: true,
+              avatar_url: true
+            }
+          }
+        },
+        orderBy: { created_at: 'desc' }
+      });
+      const followers_count = await tx.users.findUnique({
+        where: { user_id: visited_user_id },
+        select: { followers_count: true }
+      });
+      return {
+        followers_count: followers_count?.followers_count,
+        list: followers.map(item => ({
+          ...item
+        }))
+      }
+    });
+  }
+
+  async visitedUserFollowing(visited_user_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      const followings = await tx.follows.findMany({
+        where: { 
+          follower_id: visited_user_id,
+          status: 'accepted'
+        },
+        select: {
+          follow_id: true,
+          users_follows_following_idTousers: {
+            select: {
+              user_id: true,
+              name: true,
+              user_name: true,
+              avatar_url: true,
+            }
+          }
+        },
+        orderBy: { created_at: 'desc' }
+      });
+      const following_count = await tx.users.findUnique({
+        where: { user_id: visited_user_id },
+        select: { following_count: true }
+      });
+      return {
+        following_count: following_count?.following_count,
+        list: followings.map(item => ({
+          ...item
+        }))
+      }
+    });
+  }
+
+  async visitedUserPosts(user_id: number, visited_user_id: number) {
+    const posts = await this.prisma.posts.findMany({
+      where: {
+        AND: [
+          { parent_id: null },
+          { root_id: null },
+          { author_id: visited_user_id } 
+      ]},
+      include: {
+        media: true,
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' },
+        { post_id: 'desc' }
+      ]
+    });
+
+    return posts.map(post => {
+      return {
+        ...post,
+        post_id: post.post_id,
+        is_repost: post.reposts.length > 0,
+        reposts: undefined,
+        is_like: post.likes.length > 0,
+        likes: undefined,
+        is_saved: post.saved.length > 0,
+        saved: undefined
+      };
+    });
+  }
+
+  async visitedUserReposts(user_id: number, visited_user_id: number) {
+    const posts =  await this.prisma.reposts.findMany({
+      where: { repost_user_id: visited_user_id },
+      include: {
+        posts: {
+          include: {
+            media: true,
+            saved: {
+              where: { saved_user_id: user_id }
+            },
+            likes: {
+              where: { like_user_id: user_id }
+            },
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' }
+      ]
+    });
+
+    return posts.map(post => {
+      return {
+        ...post.posts,
+        repost_id: post.repost_id,
+        author_id: post.posts.author_id,
+        is_repost: true,
+        is_like: post.posts.likes.length > 0,
+        likes: undefined,
+        is_saved: post.posts.saved.length > 0,
         saved: undefined
       };
     });

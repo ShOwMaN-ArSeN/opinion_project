@@ -2,10 +2,10 @@ import { View, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 
-export function SuggestionsUser({ user }) {
+export function SuggestionsUser({ navigation, user }) {
   return(
     <View style={styles.user}>
-      <TouchableOpacity style={styles.userClick} onPress={() => {}} activeOpacity={1}>
+      <TouchableOpacity style={styles.userClick} onPress={() => {navigation.navigate('visitedProfile', { user_id: user?.user_id })}} activeOpacity={1}>
         <Image source={{uri: `${BASE_URL}${user?.avatar_url}`}} style={styles.avatar}/>
         <View>
           <Text style={styles.userNameText}>{user?.user_name}</Text>
@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   userClick: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },

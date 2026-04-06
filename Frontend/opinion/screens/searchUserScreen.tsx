@@ -60,7 +60,7 @@ export function SearchUserScreen({ navigation }) {
         style={styles.usersFlatList}
         data={users}
         keyExtractor={(item) => item.user_id.toString()}
-        renderItem={({ item }) => (<SuggestionsUser user={item}/>)}
+        renderItem={({ item }) => (<SuggestionsUser navigation={navigation} user={item}/>)}
         showsVerticalScrollIndicator={false}
        />
     </View>

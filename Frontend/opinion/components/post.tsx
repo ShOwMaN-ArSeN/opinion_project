@@ -69,7 +69,7 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
   );
 };
 
-export function Post({ post }) {
+export function Post({ navigation, post }) {
   const [visible, setVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [isSave, setIsSave] = useState(post?.is_saved);
@@ -206,7 +206,9 @@ export function Post({ post }) {
       <View style={styles.flexOne}>
         <View style={styles.header}>
           <View style={styles.headerText}>
-            <Text style={styles.headerTextUsername}>{post?.users?.user_name}</Text>
+            <TouchableOpacity activeOpacity={1} onPress={() => {navigation.navigate('visitedProfile', { user_id: post?.author_id })}}>
+              <Text style={styles.headerTextUsername}>{post?.users?.user_name}</Text>
+            </TouchableOpacity>
             <Text style={styles.timestamp}>
               {new Date(post?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
             </Text>

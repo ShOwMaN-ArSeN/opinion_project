@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef, useEffect  } from 'react';
+import { useState, useEffect  } from 'react';
 import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking, Alert } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
@@ -11,74 +11,18 @@ import { BASE_URL } from '../shared/tokens';
 import { UserPost } from '../components/userPost';
 import { Post } from '../components/post';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
-import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Follows } from '../components/follows';
 
 export function UserProfileScreen({ navigation }) {
-  const snapPointsFollows = useMemo(() => ['94%'], []);
-  const bottomSheetFollowsRef = useRef<BottomSheetModal>(null);
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
-  const [followers, setFollowers] = useState([]);
-  const [following, setFollowing] = useState([]);
-  const [followingCount, setFollowingCount] = useState(null);
-  const [followersCount, setFollowersCount] = useState(null);
 
   const openLink = async () => {
     if (!profile?.link) return;
     await Linking.openURL(profile?.link);
-  };
-
-  const renderBackdrop = useCallback((props) => (
-    <BottomSheetBackdrop 
-      {...props}        
-      appearsOnIndex={0}
-      disappearsOnIndex={-1}
-      opacity={0.5} 
-      pressBehavior="close" 
-    />
-  ), []);
-
-  const fetchFollowers = async () => {
-    try {
-      const accessToken = await SecureStore.getItemAsync('access_token');
-      const followersResponse = await fetch(`${BASE_URL}/users/user_followers`, {
-        headers: { 'Authorization': `Bearer ${accessToken}`}
-      });
-      if (followersResponse.ok) { 
-        const followersData = await followersResponse.json(); 
-        setFollowers(followersData?.list);
-        setFollowersCount(followersData?.followers_count);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const fetchFollowing = async () => {
-    try {
-      const accessToken = await SecureStore.getItemAsync('access_token');
-      const followingResponse = await fetch(`${BASE_URL}/users/user_following`, {
-        headers: { 'Authorization': `Bearer ${accessToken}`}
-      });
-      if (followingResponse.ok) { 
-        const followingData = await followingResponse.json(); 
-        setFollowing(followingData?.list);
-        setFollowingCount(followingData?.following_count);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const openFollows = () => {
-    fetchFollowers();
-    fetchFollowing();
-    bottomSheetFollowsRef.current?.present();
   };
 
   const fetchUserProfile = async () => {
@@ -255,7 +199,7 @@ export function UserProfileScreen({ navigation }) {
             </View>
             <Text style={styles.biography}>{profile?.biography}</Text>
             <View style={styles.profileLinks}>
-              <TouchableOpacity onPress={() => openFollows()} activeOpacity={1}>
+              <TouchableOpacity onPress={() => {navigation.navigate('follows')}} activeOpacity={1}>
                 <Text style={styles.profileLinksText}>{profile?.followers_count} followers</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => openLink()} activeOpacity={1}>
@@ -338,7 +282,7 @@ export function UserProfileScreen({ navigation }) {
               return isMyPost ? (
                 <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
               ) : (
-                <Post post={item} />
+                <Post post={item} navigation={navigation}/>
               );
             }}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
@@ -351,24 +295,6 @@ export function UserProfileScreen({ navigation }) {
           /> 
         </Tabs.Tab> 
       </Tabs.Container> 
-
-      <BottomSheetModal
-        ref={bottomSheetFollowsRef}
-        snapPoints={snapPointsFollows}
-        enableDynamicSizing={false}
-        enablePanDownToClose={true}
-        backdropComponent={renderBackdrop}
-        backgroundStyle={styles.sheetBackground}
-      >
-        <BottomSheetView style={styles.bottomContent}>
-          <Follows 
-            followers={followers} 
-            following={following}
-            followingCount={followingCount}
-            followersCount={followersCount} 
-          />
-        </BottomSheetView>
-      </BottomSheetModal>
       
       <Edit visible={editVisible} post={selectedPost} onClose={() => setEditVisible(false)}/>
     </View>
@@ -376,13 +302,6 @@ export function UserProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  sheetBackground: {
-    backgroundColor: Colors.white,
-  },
-  bottomContent: {
-    paddingTop: 5,
-    flex: 1,
-  },
   empty: {
     flex: 1, 
     alignItems: 'center', 

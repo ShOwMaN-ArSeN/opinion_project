@@ -44,7 +44,7 @@ export function LikedScreen({ navigation }) {
           style={styles.likedFlatList}
           data={posts}
           keyExtractor={(item) => item.like_id.toString()}
-          renderItem={({ item }) => (<Post post={item}/>)}
+          renderItem={({ item }) => (<Post post={item} navigation={navigation}/>)}
           ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
           showsVerticalScrollIndicator={false}
         />

@@ -19,8 +19,8 @@ export class UsersController {
 
   @UseGuards(AuthGuard)
   @Get('profile')
-  async getProfile(@Request() req) {
-    return this.usersService.getProfile(req.user.sub);
+  async profile(@Request() req) {
+    return this.usersService.profile(req.user.sub);
   }
 
   @UseGuards(AuthGuard)
@@ -175,6 +175,36 @@ export class UsersController {
   @Get('posts_search')
   postsSearch(@Request() req, @Query('search') search: string) {
     return this.usersService.postsSearch(req.user.sub, search);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('visited_profile/:visited_user_id')
+  async visitedProfile(@Request() req, @Param('visited_user_id') visited_user_id: number) {
+    return this.usersService.visitedProfile(req.user.sub, visited_user_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('visited_user_followers/:visited_user_id')
+  async visitedUserFollowers(@Param('visited_user_id') visited_user_id: number) {
+    return this.usersService.visitedUserFollowers(visited_user_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('visited_user_following/:visited_user_id')
+  async visitedUserFollowing(@Param('visited_user_id') visited_user_id: number) {
+    return this.usersService.visitedUserFollowing(visited_user_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('visited_user_posts/:visited_user_id')
+  async visitedUserPosts(@Request() req, @Param('visited_user_id') visited_user_id: number) {
+    return this.usersService.visitedUserPosts(req.user.sub, visited_user_id);
+  }
+
+    @UseGuards(AuthGuard)
+  @Get('visited_user_reposts/:visited_user_id')
+  async visitedUserReposts(@Request() req, @Param('visited_user_id') visited_user_id: number) {
+    return this.usersService.visitedUserReposts(req.user.sub, visited_user_id);
   }
 
 

@@ -44,7 +44,7 @@ export function FollowingScreen({ navigation }) {
         style={styles.savedFlatList}
         data={posts}
         keyExtractor={(item) => item.post_id.toString()}
-        renderItem={({ item }) => (<Post post={item}/>)}
+        renderItem={({ item }) => (<Post post={item} navigation={navigation}/>)}
         ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
         showsVerticalScrollIndicator={false}
        />
