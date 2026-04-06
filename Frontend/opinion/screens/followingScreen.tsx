@@ -1,40 +1,53 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { StyleSheet, Text, FlatList, View, TouchableOpacity } from 'react-native';
+import { Post } from '../components/post';
+import { BASE_URL } from '../shared/tokens';
+import * as SecureStore from 'expo-secure-store';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back'
 
 export function FollowingScreen({ navigation }) {
+  const [posts, setPosts] = useState([]);
 
-  const messages = Array.from({ length: 10 }, (_, i) => ({
-    id: i.toString(),
-    text: `Likes${i}`,
-  }));
+  const fetchFollowing = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const savedResponse = await fetch(`${BASE_URL}/users/following`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (savedResponse.ok) { 
+        const savedData = await savedResponse.json(); 
+        setPosts(savedData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchFollowing();
+  },[])
 
   return (
     <View style={styles.container}>
-     <Padding />
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
-          <Back />
-        </TouchableOpacity>
-        <Text style={styles.headerText}>Following</Text>
-      </View>
-      <View style={styles.line}/>
-      <View style={styles.content}>
-        <FlatList
-          contentContainerStyle={{ flexGrow: 1 }}
-          style={styles.flexOne}
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.content}>
-              <Text>{item.text}</Text>
-            </View>
-          )}
-          showsVerticalScrollIndicator={false}
-        />
-      </View>
+    <Padding />
+    <View style={styles.header}>
+      <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+        <Back />
+      </TouchableOpacity>
+      <Text style={styles.headerText}>Following</Text>
+    </View>
+    <View style={styles.line}/>
+      <FlatList
+        contentContainerStyle={{ flexGrow: 1 }}
+        style={styles.savedFlatList}
+        data={posts}
+        keyExtractor={(item) => item.post_id.toString()}
+        renderItem={({ item }) => (<Post post={item}/>)}
+        ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
+        showsVerticalScrollIndicator={false}
+       />
     </View>
   );
 }
@@ -44,7 +57,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  flexOne: {
+  savedFlatList: {
     flex: 1,
   },
   header: {
@@ -65,17 +78,19 @@ const styles = StyleSheet.create({
   },
   headerText: {
     margin: 'auto',
-    fontSize: 21,
+    fontSize: 18,
     letterSpacing: 0.5,
     fontFamily: 'openSansBold',
   },
-  content: {
-    paddingHorizontal: 12,
-  },
   line: {
     marginTop: 10,
-    marginBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.liteGray,
+  },
+  lineSeparator: {
+    marginTop: 13,
     borderBottomWidth: 1,
     borderBottomColor: Colors.liteGray,
   },
 });
+

@@ -33,6 +33,7 @@ export function Follows({ followers = [] as any[],  following = [] as any[], fol
         )}
       >
         <Tabs.Tab name="Followers">
+          <View style={styles.list} />
           <Tabs.FlatList
             contentContainerStyle={{ flexGrow: 1 }}
             style={styles.followsFlatList}
@@ -49,6 +50,7 @@ export function Follows({ followers = [] as any[],  following = [] as any[], fol
         </Tabs.Tab>
 
         <Tabs.Tab name="Following">
+          <View style={styles.list} />
           <Tabs.FlatList
             contentContainerStyle={{ flexGrow: 1 }}
             style={styles.followsFlatList}
@@ -76,6 +78,10 @@ const styles = StyleSheet.create({
   },
   followsFlatList: {
     flex: 1,
+    marginBottom: 30,
+  },
+  list: {
+    paddingTop: 10,
   },
   empty: {
     flex: 1, 

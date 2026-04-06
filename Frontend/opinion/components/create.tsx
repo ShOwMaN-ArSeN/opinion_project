@@ -144,6 +144,25 @@ export function Create({ visible, onClose }) {
     }
   };
 
+  const takePhotoAsync = async () => {
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images', 'videos'],
+      allowsEditing: false,
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      const asset = result.assets[0];
+      const newMedia = {
+        uri: asset.uri,
+        type: asset.type,
+        width: asset.width,
+        height: asset.height,
+      };
+      setSelectedImages(prev => [...prev, newMedia]);
+    }
+  };
+
   const clean = () => {
     Alert.alert('Clean post?', '', [
       {
@@ -220,7 +239,7 @@ export function Create({ visible, onClose }) {
           <TouchableOpacity style={styles.icon} onPress={() => pickImagesAsync()} activeOpacity={1}>
             <Galery />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.icon} onPress={() => {}} activeOpacity={1}>
+          <TouchableOpacity style={styles.icon} onPress={() => takePhotoAsync()} activeOpacity={1}>
             <Camera />
           </TouchableOpacity>
         </View>

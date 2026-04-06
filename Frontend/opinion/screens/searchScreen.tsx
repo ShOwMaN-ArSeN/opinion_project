@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { StyleSheet, Text, View, RefreshControl, FlatList, TextInput, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
@@ -6,64 +6,37 @@ import { Post } from '../components/post';
 import Back from '../assets/images/back'
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
-
-const SearchHeader = ({ searchText, setSearchText, inputRef }) => (
-  <View style={styles.topRow}>
-    <TextInput
-      keyboardAppearance="light"
-      value={searchText}
-      onChangeText={setSearchText}
-      style={styles.search}
-      placeholder="Search"
-      maxLength={20}
-      ref={inputRef}
-      placeholderTextColor={Colors.gray}
-    />
-  </View>
-);
+import { User } from '../components/user';
 
 export function SearchScreen({ navigation }) {
-  const inputRef = useRef(null);
-  const [posts, setPosts] = useState([]);
-  const [searchText, setSearchText] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [users, setUsers] = useState([]);
 
-  const fetchSearch = async (text) => {
+  const fetchSuggestion = async () => {
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
-      const searchResponse = await fetch(`${BASE_URL}/users/posts_search?search=${text}`, {
+      const usersResponse = await fetch(`${BASE_URL}/users/suggestions`, {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
-      if (searchResponse.ok) {
-        const searchData = await searchResponse.json();
-        setPosts(searchData);
+      if (usersResponse.ok) { 
+        const usersData = await usersResponse.json(); 
+        setUsers(usersData); 
       }
     } catch (error) {
       console.error(error);
     }
   };
 
+  useEffect(() => {
+    fetchSuggestion();
+  }, []);
+
   const refresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
     }, 1000);
-     fetchSearch(searchText);
-  }, [searchText]);
-
-  useEffect(() => {
-    if (!searchText) return; 
-    const delay = setTimeout(() => {
-      fetchSearch(searchText);
-    }, 300); 
-    return () => clearTimeout(delay);
-  }, [searchText]);
-
-  useEffect(() => {
-    const delay = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 450); 
-    return () => clearTimeout(delay);
+    fetchSuggestion();
   }, []);
 
   return (
@@ -75,31 +48,35 @@ export function SearchScreen({ navigation }) {
       </TouchableOpacity>
       <Text style={styles.headerText}>Search</Text>
     </View>
-      <FlatList
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          <SearchHeader 
-            searchText={searchText} 
-            setSearchText={setSearchText} 
-            inputRef={inputRef} 
-          />
-        }
-        contentContainerStyle={{ flexGrow: 1 }}
-        style={styles.usersFlatList}
-        data={posts}
-        keyExtractor={(item) => item.post_id.toString()}
-        renderItem={({ item }) => (<Post post={item}/>)}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
-        }
-       />
+    <View style={styles.topRow}>
+      <TouchableOpacity style={styles.search} onPress={() => {navigation.navigate('searchPosts')}} activeOpacity={1}>
+        <Text style={styles.searchText}>Search</Text>
+      </TouchableOpacity>
+    </View>
+    <FlatList
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ flexGrow: 1 }}
+      style={styles.usersFlatList}
+      data={users}
+      keyExtractor={(item) => item.user_id.toString()}
+      renderItem={({ item }) => (<User user={item}/>)}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+      }
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  searchText: {
+    color: Colors.gray,
+    fontSize: 15,
+    fontFamily: 'openSansSemiBold',
+    letterSpacing: 0.5,
+  },
    topRow: {
     padding: 12,
   },
