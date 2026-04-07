@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()
@@ -200,6 +200,68 @@ export class UsersService {
           }
         }))
       }
+    });
+  }
+
+  async userPending(user_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      const pendings = await tx.follows.findMany({
+        where: { 
+          following_id: user_id,
+          status: 'pending'
+        },
+        select: {
+          follow_id: true,
+          users_follows_follower_idTousers: { 
+            select: {
+              user_id: true,
+              name: true,
+              user_name: true,
+              avatar_url: true,
+            }
+          }
+        },
+        orderBy: { created_at: 'desc' }
+      });
+      const pending_count = await tx.users.findUnique({
+        where: { user_id: user_id },
+        select: { pending_count: true }
+      });
+      return {
+        pending_count: pending_count?.pending_count,
+        list: pendings.map(item => ({
+          ...item
+        }))
+      }
+    });
+  }
+
+  async accept(user_id: number, follower_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      await tx.follows.update({
+        where: {
+          follower_id_following_id: { 
+            follower_id: follower_id, 
+            following_id: user_id 
+          }
+        },
+        data: { status: 'accepted' }
+      });
+      await tx.users.update({
+        where: { user_id: user_id },
+        data: {
+          pending_count: { decrement: 1 },
+          followers_count: { increment: 1 }
+        }
+      });
+      await tx.users.update({
+        where: { user_id: follower_id },
+        data: {
+          following_count: { increment: 1 }
+        }
+      });
+
+      return { 'accept': true };
     });
   }
 
@@ -581,22 +643,27 @@ export class UsersService {
         await tx.follows.delete({
           where: { follower_id_following_id: { follower_id, following_id } }
         });
-        await tx.users.update({
-          where: { user_id: follower_id },
-          data: { following_count: { decrement: 1 } },
-        });
-        await tx.users.update({
-          where: { user_id: following_id },
-          data: { followers_count: { decrement: 1 } },
-        });
+        if (existing.status === 'accepted') {
+          await tx.users.update({
+            where: { user_id: follower_id },
+            data: { following_count: { decrement: 1 } },
+          });
+          await tx.users.update({
+            where: { user_id: following_id },
+            data: { followers_count: { decrement: 1 } },
+          });
+        } else {
+          await tx.users.update({
+            where: { user_id: following_id },
+            data: { pending_count: { decrement: 1 } },
+          });
+        }
         return { status: 'unfollowed' };
       }
       else {
         const chek_private = await tx.users.findUnique({
           where: { user_id: following_id },
-          select: {
-            is_private: true
-          }
+          select: { is_private: true }
         });
         if (!chek_private) {
           throw new NotFoundException('User not found');
@@ -605,14 +672,22 @@ export class UsersService {
         await tx.follows.create({
           data: { follower_id, following_id, status: status },
         });
-        await tx.users.update({
-          where: { user_id: follower_id },
-          data: { following_count: { increment: 1 } },
-        });
-        await tx.users.update({
-          where: { user_id: following_id },
-          data: { followers_count: { increment: 1 } },
-        });
+        if (chek_private.is_private) {
+          await tx.users.update({
+            where: { user_id: following_id },
+            data: { pending_count: { increment: 1 } },
+          });
+          return { status: 'pending' };
+        } else {
+          await tx.users.update({
+            where: { user_id: follower_id },
+            data: { following_count: { increment: 1 } },
+          });
+          await tx.users.update({
+            where: { user_id: following_id },
+            data: { followers_count: { increment: 1 } },
+          });
+        }
         return { status: 'followed' };
       }
     });
@@ -623,6 +698,7 @@ export class UsersService {
       where: {
         AND: [
           { user_id: { not: user_id } },
+          { is_private: false },
           {
             follows_follows_following_idTousers: {
               none: {
@@ -745,18 +821,22 @@ export class UsersService {
         created_at: true,
         follows_follows_following_idTousers: {
           where: { follower_id: user_id },
-          select: { follow_id: true },
+          select: { 
+            follow_id: true,
+            status: true,
+          },
         }
       }
     });
     if (!visited_user) {
       throw new NotFoundException('User not found');
     }
+    const follows = visited_user.follows_follows_following_idTousers;
     const { follows_follows_following_idTousers, ...userData } = visited_user;
-
     return {
       ...userData,
-      is_following: (follows_follows_following_idTousers as any[]).length > 0
+      follow_status: follows.length > 0 && follows[0].status,
+      is_following: (follows_follows_following_idTousers as any[]).length > 0,
     };
   }
 
@@ -885,6 +965,7 @@ export class UsersService {
             likes: {
               where: { like_user_id: user_id }
             },
+            reposts: { where: { repost_user_id: user_id } },
             users: {
               select: {
                 user_name: true,
@@ -904,7 +985,8 @@ export class UsersService {
         ...post.posts,
         repost_id: post.repost_id,
         author_id: post.posts.author_id,
-        is_repost: true,
+        is_repost: post.posts.reposts.length > 0,
+        reposts: undefined,
         is_like: post.posts.likes.length > 0,
         likes: undefined,
         is_saved: post.posts.saved.length > 0,

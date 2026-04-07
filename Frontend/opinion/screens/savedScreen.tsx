@@ -40,14 +40,14 @@ export function SavedScreen({ navigation }) {
     </View>
     <View style={styles.line}/>
       <FlatList
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
         style={styles.savedFlatList}
         data={posts}
         keyExtractor={(item) => item.saved_id.toString()}
         renderItem={({ item }) => (<Post post={item} navigation={navigation}/>)}
         ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
         showsVerticalScrollIndicator={false}
-       />
+      />
     </View>
   );
 }
