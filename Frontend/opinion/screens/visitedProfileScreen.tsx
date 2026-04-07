@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, Linking } from 'react-native';
+import { StyleSheet, Text, Image, View, TouchableOpacity, Linking, DeviceEventEmitter} from 'react-native';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { Colors } from '../shared/tokens';
 import { ProfileButton } from '../components/profileButton';
@@ -18,8 +18,9 @@ export function VisitedProfileScreen({ navigation, route }) {
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
-  const [isFollowing, setIsFollowing] = useState(null);
+  const [followStatus, setFollowStatus] = useState(null);
   const user_id = route.params.user_id;
+  const canSeeContent = !profile?.is_private || followStatus === 'accepted';
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -75,7 +76,7 @@ export function VisitedProfileScreen({ navigation, route }) {
       if (visitedProfileResponse.ok) { 
         const visitedProfileData = await visitedProfileResponse.json(); 
         setProfile(visitedProfileData); 
-        setIsFollowing(visitedProfileData?.is_following)
+        setFollowStatus(visitedProfileData?.follow_status);
       }
     } catch (error) {
       console.error(error);
@@ -90,7 +91,8 @@ export function VisitedProfileScreen({ navigation, route }) {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (followingResponse.ok) { 
-        setIsFollowing(!isFollowing);
+        const followingResponseData = await followingResponse.json(); 
+        setFollowStatus(followingResponseData.status === 'unfollowed' ? 'none' : followingResponseData.status);
       }
     } catch (error) {
       console.error(error);
@@ -101,7 +103,89 @@ export function VisitedProfileScreen({ navigation, route }) {
     fetchUserProfile();
     fetchPosts();
     fetchReposts();
-  }, []);
+
+    const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_like: data.is_like,
+              likes_count: data.likes_count
+            };
+          }
+          return post;
+        })
+      );
+      setReposts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_like: data.is_like,
+              likes_count: data.likes_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_repost: data.is_repost,
+              reposts_count: data.reposts_count
+            };
+          }
+          return post;
+        })
+      );
+      setReposts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_repost: data.is_repost,
+              reposts_count: data.reposts_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_saved: data.is_saved
+            };
+          }
+          return post;
+        })
+      );
+      setReposts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_saved: data.is_saved
+            };
+          }
+          return post;
+        })
+      );
+    });
+    return () => {
+      updatePostLikesSubscription.remove();
+      updatePostRepostSubscription.remove();
+      updatePostSaveSubscription.remove();
+    };
+  }, [user_id]);
 
   const header = () => { 
     return(
@@ -126,7 +210,7 @@ export function VisitedProfileScreen({ navigation, route }) {
             </View>
             <Text style={styles.biography}>{profile?.biography}</Text>
             <View style={styles.profileLinks}>
-              <TouchableOpacity onPress={() => {navigation.navigate('visitedFollows', {user_id: user_id})}} activeOpacity={1}>
+              <TouchableOpacity onPress={() => {canSeeContent && navigation.navigate('visitedFollows', {user_id: user_id})}} activeOpacity={1}>
                 <Text style={styles.profileLinksText}>{profile?.followers_count} followers</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => openLink()} activeOpacity={1}>
@@ -134,16 +218,20 @@ export function VisitedProfileScreen({ navigation, route }) {
               </TouchableOpacity>
             </View>
             <View style={styles.profileButton}>
-              {isFollowing ? (
-                <TouchableOpacity style={styles.confirmButton} activeOpacity={1} onPress={() => follow()}>
+              {followStatus === 'accepted' ? (
+                <TouchableOpacity style={styles.confirmButton} onPress={() => follow()} activeOpacity={1}>
                   <Text style={styles.confirmButtonText}>Unfollow</Text>
                 </TouchableOpacity>
+              ) : followStatus === 'pending' ? (
+                <TouchableOpacity style={styles.confirmButtonRequested} onPress={() => follow()} activeOpacity={1}>
+                  <Text style={styles.confirmButtonTextFollow}>Requested</Text>
+                </TouchableOpacity>
               ) : (
-                <TouchableOpacity style={styles.confirmButtonFollow} activeOpacity={1} onPress={() => follow()}>
+                <TouchableOpacity style={styles.confirmButtonFollow} onPress={() => follow()} activeOpacity={1}>
                   <Text style={styles.confirmButtonTextFollow}>Follow</Text>
                 </TouchableOpacity>
               )}
-              <ProfileButton title={'Share profile'} onPress={() => {}}/>
+              <ProfileButton title={'Message'} onPress={() => {}}/>
             </View>
           </View>
         )}
@@ -154,7 +242,7 @@ export function VisitedProfileScreen({ navigation, route }) {
   return (
     <View style={styles.container}>
       <Padding />
-            <Tabs.Container 
+      <Tabs.Container 
         renderHeader={header} 
         allowHeaderOverscroll={true}
         headerContainerStyle={{shadowColor: 'transparent'}}
@@ -174,16 +262,18 @@ export function VisitedProfileScreen({ navigation, route }) {
       >
         <Tabs.Tab name="Posts">
           <Tabs.FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
             style={styles.profileFlatList}
-            data={posts}
+            data={canSeeContent ? posts : []}
             keyExtractor={(item) => item.post_id.toString()}
             renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any posts yet</Text>
+                <Text style={styles.emptyText}>
+                  {!canSeeContent ? "This account is private, follow to see posts" : "Author hasn't any posts yet"}
+                </Text>
               </View>
             }
           />
@@ -191,37 +281,41 @@ export function VisitedProfileScreen({ navigation, route }) {
 
         <Tabs.Tab name="Replies"> 
           <Tabs.FlatList 
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
             style={styles.profileFlatList}
-            data={replies}
+            data={canSeeContent ? replies : []}
             keyExtractor={(item) => item.post_id.toString()}
             renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any replies yet</Text>
+                <Text style={styles.emptyText}>
+                  {!canSeeContent ? "This account is private, follow to see replies" : "Author hasn't any replies yet"}
+                </Text>
               </View>
             }
-          /> 
+          />
         </Tabs.Tab > 
 
         <Tabs.Tab name="Reposts"> 
           <Tabs.FlatList 
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
             style={styles.profileFlatList}
-            data={reposts}
+            data={canSeeContent ? reposts : []}
             keyExtractor={(item) => item.repost_id.toString()}
             renderItem={({item}) => <Post post={item} navigation={navigation}/>}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any reposts yet</Text>
+                <Text style={styles.emptyText}>
+                  {!canSeeContent ? "This account is private, follow to see reposts" : "Author hasn't any reposts yet"}
+                </Text>
               </View>
             }
-          /> 
-        </Tabs.Tab> 
+          />
+        </Tabs.Tab>
       </Tabs.Container> 
 
       <BottomSheetModal
@@ -255,7 +349,6 @@ export function VisitedProfileScreen({ navigation, route }) {
           </View>
         </BottomSheetView>
       </BottomSheetModal>
-
     </View>
   );
 }
@@ -331,6 +424,14 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     backgroundColor: Colors.liteGray,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 32, 
+    width: 175,
+  },
+  confirmButtonRequested: {
+    backgroundColor: Colors.liteBlack,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',

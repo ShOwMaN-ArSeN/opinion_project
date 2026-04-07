@@ -5,14 +5,17 @@ import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back';
 import { User } from '../components/user';
+import { PendingUser } from '../components/pendingUser';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 
 export function FollowsScreen({ navigation }) {
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
+  const [pending, setPending] = useState([]);
   const [followingCount, setFollowingCount] = useState(null);
   const [followersCount, setFollowersCount] = useState(null);
+  const [pendingCount, setPendingCount] = useState(null);
 
   const fetchFollowers = async () => {
     try {
@@ -46,9 +49,26 @@ export function FollowsScreen({ navigation }) {
     }
   };
 
+  const fetchPending = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const pendingResponse = await fetch(`${BASE_URL}/users/user_pending`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (pendingResponse.ok) { 
+        const peningData = await pendingResponse.json(); 
+        setPending(peningData?.list);
+        setPendingCount(peningData?.pending_count);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     fetchFollowers();
     fetchFollowing();
+    fetchPending();
   }, []);
 
   return (
@@ -78,6 +98,9 @@ export function FollowsScreen({ navigation }) {
               if (name === 'Following') {
                 return `Following  ${followingCount || 0}`;
               }
+              if (name === 'Pending') {
+                return `Pending  ${pendingCount || 0}`;
+              }
               return name;
             }}
             labelStyle={{fontSize: 14, letterSpacing: 0.5, fontFamily: 'openSansSemiBold'}}
@@ -87,7 +110,7 @@ export function FollowsScreen({ navigation }) {
         <Tabs.Tab name="Followers">
           <View style={styles.list} />
           <Tabs.FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
             style={styles.followsFlatList}
             data={followers}
             keyExtractor={(item) => item.follow_id.toString()}
@@ -104,7 +127,7 @@ export function FollowsScreen({ navigation }) {
         <Tabs.Tab name="Following">
           <View style={styles.list} />
           <Tabs.FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
             style={styles.followsFlatList}
             data={following}
             keyExtractor={(item) => item.follow_id.toString()}
@@ -113,6 +136,23 @@ export function FollowsScreen({ navigation }) {
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>You haven't any following</Text>
+              </View>
+            }
+          />
+        </Tabs.Tab>
+
+        <Tabs.Tab name="Pending">
+          <View style={styles.list} />
+          <Tabs.FlatList
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+            style={styles.followsFlatList}
+            data={pending}
+            keyExtractor={(item) => item.follow_id.toString()}
+            renderItem={({ item }) => <PendingUser user={item.users_follows_follower_idTousers} navigation={navigation}/>}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>You haven't any pending</Text>
               </View>
             }
           />
@@ -140,9 +180,9 @@ const styles = StyleSheet.create({
   },
     followsFlatList: {
     flex: 1,
-    marginBottom: 30,
+    paddingHorizontal: 6,
   },
-list: {
+  list: {
     paddingTop: 10,
   },
   header: {

@@ -99,6 +99,9 @@ export function UserProfileScreen({ navigation }) {
     const newPostRepostSubscription = DeviceEventEmitter.addListener('new_post_repost', () => {
       fetchReposts();
     });
+    const newFollowersSubscription = DeviceEventEmitter.addListener('new_followers', () => {
+      fetchUserProfile();
+    });
     const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
       setPosts(prev => 
         prev.map(post => {
@@ -169,6 +172,7 @@ export function UserProfileScreen({ navigation }) {
       deletePostSubscription.remove();
       newPostSubscription.remove();
       newPostRepostSubscription.remove();
+      newFollowersSubscription.remove();
       editProfileAvatarSubscription.remove();
       editProfileSubscription.remove();
       updatePostLikesSubscription.remove();

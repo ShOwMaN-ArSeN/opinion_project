@@ -40,7 +40,7 @@ export function LikedScreen({ navigation }) {
       </View>
       <View style={styles.line}/>
         <FlatList
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
           style={styles.likedFlatList}
           data={posts}
           keyExtractor={(item) => item.like_id.toString()}

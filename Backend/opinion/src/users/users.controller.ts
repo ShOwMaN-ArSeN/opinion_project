@@ -66,6 +66,18 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('user_pending')
+  async userPending(@Request() req) {
+    return this.usersService.userPending(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('accept/:follower_id')
+  accept(@Request() req, @Param('follower_id') follower_id: number) {
+    return this.usersService.accept(req.user.sub, follower_id);
+  }
+
+  @UseGuards(AuthGuard)
   @Post('new_post')
   @UseInterceptors(FilesInterceptor('media', 10, {
     storage: diskStorage({

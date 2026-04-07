@@ -88,7 +88,7 @@ export function VisitedFollowsScreen({ navigation, route }) {
         <Tabs.Tab name="Followers">
           <View style={styles.list} />
           <Tabs.FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
             style={styles.followsFlatList}
             data={followers}
             keyExtractor={(item) => item.follow_id.toString()}
@@ -105,7 +105,7 @@ export function VisitedFollowsScreen({ navigation, route }) {
         <Tabs.Tab name="Following">
           <View style={styles.list} />
           <Tabs.FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
             style={styles.followsFlatList}
             data={following}
             keyExtractor={(item) => item.follow_id.toString()}
@@ -139,11 +139,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-    followsFlatList: {
+  followsFlatList: {
     flex: 1,
-    marginBottom: 30,
+    paddingHorizontal: 6,
   },
-list: {
+  list: {
     paddingTop: 10,
   },
   header: {
