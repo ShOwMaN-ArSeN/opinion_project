@@ -351,7 +351,8 @@ export class UsersService {
         AND: [
           {parent_id: null},
           {root_id: null},
-          { NOT: { author_id: user_id } }
+          {NOT: { author_id: user_id } },
+          {users: { is_private: false } }
       ]},
       take: 3,
       ...(cursor && {
@@ -379,7 +380,8 @@ export class UsersService {
         }
       },
       orderBy: [
-        { created_at: 'desc' }
+        { created_at: 'desc' },
+        { post_id: 'desc' }
       ]
     });
 
@@ -388,7 +390,7 @@ export class UsersService {
       is_like: post.likes.length > 0,
       likes: undefined,
       is_repost: post.reposts.length > 0,
-      repost: undefined,
+      reposts: undefined,
       is_saved: post.saved.length > 0,
       saved: undefined
     }));
@@ -633,6 +635,9 @@ export class UsersService {
   }
 
   async follow(follower_id: number, following_id: number) {
+    if (Number(follower_id) === Number(following_id)) {
+      throw new BadRequestException('You cannot follow yourself');
+    }
     return await this.prisma.$transaction(async (tx) => {
       const existing = await tx.follows.findUnique({
         where: {
@@ -688,7 +693,7 @@ export class UsersService {
             data: { followers_count: { increment: 1 } },
           });
         }
-        return { status: 'followed' };
+        return { status: 'accepted' };
       }
     });
   }
@@ -764,8 +769,9 @@ export class UsersService {
         parent_id: null, 
         root_id: null,
         content: { contains: query, mode: 'insensitive' },
+        users: { is_private: false }
       },
-      take: 10,
+      take: 10, 
       include: {
         media: true,
         saved: {
@@ -993,6 +999,83 @@ export class UsersService {
         saved: undefined
       };
     });
+  }
+
+  async replysRecent(user_id: number, post_id: number) {
+    const posts = await this.prisma.posts.findMany({
+      where: { parent_id: post_id },
+      include: {
+        media: true,
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true,
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' }
+      ]
+    });
+
+    return posts.map(post => ({
+      ...post,
+      is_like: post.likes.length > 0,
+      likes: undefined,
+      is_repost: post.reposts.length > 0,
+      reposts: undefined,
+      is_saved: post.saved.length > 0,
+      saved: undefined
+    }));
+  }
+
+  async replysTop(user_id: number, post_id: number) {
+    const posts = await this.prisma.posts.findMany({
+      where: { parent_id: post_id },
+      include: {
+        media: true,
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true,
+          }
+        },
+        _count: {
+          select: { likes: true }
+        }
+      },
+      orderBy: [
+        { likes: { _count: 'desc' } }
+      ]
+    });
+
+    return posts.map(post => ({
+      ...post,
+      is_like: post.likes.length > 0,
+      likes: undefined,
+      is_repost: post.reposts.length > 0,
+      reposts: undefined,
+      is_saved: post.saved.length > 0,
+      saved: undefined
+    }));
   }
 
 

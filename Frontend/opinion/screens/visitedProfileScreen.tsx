@@ -19,6 +19,7 @@ export function VisitedProfileScreen({ navigation, route }) {
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
   const [followStatus, setFollowStatus] = useState(null);
+  const [followersCount, setFollowersCount] = useState(null);
   const user_id = route.params.user_id;
   const canSeeContent = !profile?.is_private || followStatus === 'accepted';
 
@@ -77,6 +78,7 @@ export function VisitedProfileScreen({ navigation, route }) {
         const visitedProfileData = await visitedProfileResponse.json(); 
         setProfile(visitedProfileData); 
         setFollowStatus(visitedProfileData?.follow_status);
+        setFollowersCount(visitedProfileData?.followers_count);
       }
     } catch (error) {
       console.error(error);
@@ -91,8 +93,15 @@ export function VisitedProfileScreen({ navigation, route }) {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (followingResponse.ok) { 
-        const followingResponseData = await followingResponse.json(); 
+        const followingResponseData = await followingResponse.json();
         setFollowStatus(followingResponseData.status === 'unfollowed' ? 'none' : followingResponseData.status);
+        if (followingResponseData.status === 'unfollowed') {
+          if (followStatus === 'accepted') {
+            setFollowersCount(prev => prev - 1);
+          }
+        } else if (followingResponseData.status === 'accepted') {
+          setFollowersCount(prev => prev + 1);
+        } 
       }
     } catch (error) {
       console.error(error);
@@ -211,7 +220,7 @@ export function VisitedProfileScreen({ navigation, route }) {
             <Text style={styles.biography}>{profile?.biography}</Text>
             <View style={styles.profileLinks}>
               <TouchableOpacity onPress={() => {canSeeContent && navigation.navigate('visitedFollows', {user_id: user_id})}} activeOpacity={1}>
-                <Text style={styles.profileLinksText}>{profile?.followers_count} followers</Text>
+                <Text style={styles.profileLinksText}>{followersCount} followers</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => openLink()} activeOpacity={1}>
                 <Text style={styles.profileLinksText}>{profile?.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>

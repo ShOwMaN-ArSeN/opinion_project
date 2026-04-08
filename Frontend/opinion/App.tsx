@@ -13,10 +13,10 @@ import { FeedsScreen } from './screens/feedsScreen';
 import { VisitedFollowsScreen } from './screens/visitedFollowsScreen';
 import { UserProfileScreen } from './screens/userProfileScreen';
 import { VisitedProfileScreen } from './screens/visitedProfileScreen';
-import { CreateScreen } from './screens/createScreen';
 import { ChatsScreen } from './screens/chatsScreen';
 import { LikedScreen } from './screens/likedScreen';
 import { SavedScreen } from './screens/savedScreen';
+import { ReplyScreen } from './screens/replyScreen';
 import { FollowingScreen } from './screens/followingScreen';
 import { PrivateChatScreen } from './screens/privateChatScreen';
 import { SettingsScreen } from './screens/settingsScreen';
@@ -184,7 +184,6 @@ export default function App() {
             <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
-            <Stack.Screen name="create"component={CreateScreen} options={{animation: 'slide_from_bottom', gestureEnabled: false, animationDuration: 450}}/>
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
@@ -198,6 +197,7 @@ export default function App() {
             <Stack.Screen name="visitedProfile" component={VisitedProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="follows" component={FollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="visitedFollows" component={VisitedFollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="reply" component={ReplyScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
           </Stack.Navigator>
         </BottomSheetModalProvider>
       </NavigationContainer>
