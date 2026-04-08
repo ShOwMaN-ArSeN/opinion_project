@@ -61,6 +61,7 @@ export function Edit({ visible, onClose, post }) {
   const [text, setText] = useState('');
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [selectedImages, setSelectedImages] = useState([]);
+  const scrollRef = useRef(null);
   const isPostDisabled = !text.trim() && selectedImages.length === 0;
 
   const removeImage = (indexToRemove) => {
@@ -206,30 +207,39 @@ export function Edit({ visible, onClose, post }) {
           <Image source={{uri: `${BASE_URL}${post?.users?.avatar_url}`}} style={styles.userPhoto}/>
           <View style={styles.center}>
             <Text style={styles.username}>{post?.users?.user_name}</Text>
-            <TextInput 
-              keyboardAppearance="light"
-              placeholder="What's new?"
-              style={styles.fieldText} 
-              placeholderTextColor={Colors.gray} 
-              value={text} 
-              maxLength={250}
-              onChangeText={(text) => {setText(text)}}
-              multiline
-              autoFocus={true}
-            />
+            <View style={styles.scrollContainer}>
+              <ScrollView 
+                showsVerticalScrollIndicator={true} 
+                ref={scrollRef}
+              >
+                <ScrollView 
+                  horizontal 
+                  showsHorizontalScrollIndicator={false} 
+                  keyboardShouldPersistTaps="handled"
+                  style={styles.scrollMediaImage}
+                  contentContainerStyle={styles.scrollContent}
+                >
+                  {selectedImages.map((item, index) => (
+                    <MediaItem key={index} item={item} onRemove={() => removeImage(index)}/>
+                  ))}
+                </ScrollView>
+                <TextInput 
+                  keyboardAppearance="light"
+                  placeholder="What's new?"
+                  style={styles.fieldText} 
+                  placeholderTextColor={Colors.gray} 
+                  value={text} 
+                  maxLength={250}
+                  onChangeText={(text) => {setText(text)}}
+                  multiline
+                  autoFocus={true}
+                   scrollEnabled={false}
+                  onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+                />
+              </ScrollView>
+            </View>
           </View>
         </View>
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false} 
-          keyboardShouldPersistTaps="handled"
-          style={styles.scrollMediaImage}
-          contentContainerStyle={styles.scrollContent}
-        >
-          {selectedImages.map((item, index) => (
-            <MediaItem key={index} item={item} onRemove={() => removeImage(index)}/>
-          ))}
-        </ScrollView>
         <View style={styles.icons}>
           <TouchableOpacity style={styles.icon} onPress={() => pickImagesAsync()} activeOpacity={1}>
             <Galery />
@@ -251,6 +261,9 @@ export function Edit({ visible, onClose, post }) {
 }
 
 const styles = StyleSheet.create({
+  scrollContainer: {
+    maxHeight: 290,
+  },
   mediaContainer: {
     marginRight: 8,
     position: 'relative',
@@ -266,10 +279,9 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
   scrollMediaImage: {
-    marginBottom: 5,
+    marginTop: 5,
   },
   scrollContent: {
-    paddingLeft: 68,
   },
   absoluteBottomRow: {
     position: 'absolute',
@@ -278,7 +290,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 12,
-    marginBottom: 7,
+    paddingBottom: 6,
+    backgroundColor: Colors.white,
   },
   bottomRowText: {
     width: '73%',
@@ -363,7 +376,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'openSansMedium',
     color: Colors.gray,
-    maxHeight: 100,
   },
   formModal: {
     marginTop: 20,

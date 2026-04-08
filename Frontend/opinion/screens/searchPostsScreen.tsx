@@ -56,7 +56,7 @@ export function SearchPostsScreen({ navigation }) {
       <FlatList
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
         style={styles.usersFlatList}
         data={posts}
         keyExtractor={(item) => item.post_id.toString()}

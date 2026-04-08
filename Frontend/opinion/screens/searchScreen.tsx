@@ -56,7 +56,7 @@ export function SearchScreen({ navigation }) {
     <FlatList
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
       style={styles.usersFlatList}
       data={users}
       keyExtractor={(item) => item.user_id.toString()}

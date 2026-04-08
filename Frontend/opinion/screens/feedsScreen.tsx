@@ -1,5 +1,5 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { StyleSheet, Text, FlatList, View, DeviceEventEmitter, TouchableOpacity, RefreshControl } from 'react-native';
+import { useState, useCallback, useEffect } from 'react';
+import { StyleSheet, FlatList, View, DeviceEventEmitter, TouchableOpacity, RefreshControl } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { Colors } from '../shared/tokens';
 import Search from '../assets/images/search';
@@ -9,7 +9,6 @@ import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
 
 export function FeedsScreen({ navigation }) {
-  const flatListRef = useRef(null);
   const [refreshing, setRefreshing] = useState(false);
   const [posts, setPosts] = useState([]);
   const [lastId, setLastId] = useState<number | null>(null);
@@ -117,8 +116,7 @@ export function FeedsScreen({ navigation }) {
     <View style={styles.container}>
       <Padding />
       <FlatList
-        contentContainerStyle={{ flexGrow: 1 }}
-        ref={flatListRef}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20  }}
         style={styles.feedsFlatList}
         data={posts}
         keyExtractor={(item) => item.post_id.toString()}

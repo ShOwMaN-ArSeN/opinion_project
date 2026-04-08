@@ -1,4 +1,4 @@
-import { View, TouchableOpacity, Text, StyleSheet, Image, DeviceEventEmitter, Platform, Vibration } from 'react-native';
+import { View, TouchableOpacity, Text, StyleSheet, Image, DeviceEventEmitter, Platform, Vibration, StatusBar } from 'react-native';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
@@ -16,7 +16,6 @@ import * as SecureStore from 'expo-secure-store';
 import * as Haptics from 'expo-haptics';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { StatusBar } from 'react-native';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
@@ -75,9 +74,8 @@ export function Post({ navigation, post }) {
   const [isSave, setIsSave] = useState(post?.is_saved);
   const [isLike, setIsLike] = useState(post?.is_like);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
-  const [repostsCount, setRepostsCount] = useState(post?.repost_count);
+  const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
-  const [isProcessing, setIsProcessing] = useState(false);
   const snapPointsPost = useMemo(() => ['21%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
@@ -147,8 +145,6 @@ export function Post({ navigation, post }) {
   };
 
   const repost = async () => {
-    if (isProcessing) return;
-    setIsProcessing(true);
     const newRepostState = !isRepost;
     const newRepostsCount = newRepostState ? repostsCount + 1 : repostsCount - 1;
     if (Platform.OS === 'ios') {
@@ -171,7 +167,6 @@ export function Post({ navigation, post }) {
           reposts_count: newRepostsCount 
         });
         DeviceEventEmitter.emit('new_post_repost');
-        setIsProcessing(false);
       }
     } catch (error) {
       console.error(error);
@@ -198,6 +193,15 @@ export function Post({ navigation, post }) {
 
   const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
+  }
+
+  const reply = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    navigation.push('reply', { post: post })
   }
 
   return(
@@ -241,13 +245,13 @@ export function Post({ navigation, post }) {
         <View style={styles.activity}>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => like()}>
             {isLike ? (
-              <HeartRed width={21} height={21} />
+            <HeartRed width={21} height={21} />
             ) : (
               <Heart width={21} height={21} />
             )}
             <Text style={styles.bottomIconText}>{likesCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => reply()}>
             <Replies width={20} height={20}/>
             <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
           </TouchableOpacity>

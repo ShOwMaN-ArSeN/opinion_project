@@ -76,7 +76,7 @@ export function UserPost({ post, onEdit }) {
   const [isSave, setIsSave] = useState(post?.is_saved);
   const [isLike, setIsLike] = useState(post?.is_like);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
-  const [repostsCount, setRepostsCount] = useState(post?.repost_count);
+  const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
   const snapPointsPost = useMemo(() => ['29%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
