@@ -70,11 +70,12 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
   );
 };
 
-export function UserPost({ post, onEdit }) {
+export function UserPost({ navigation, post, onEdit }) {
   const [visible, setVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [isSave, setIsSave] = useState(post?.is_saved);
   const [isLike, setIsLike] = useState(post?.is_like);
+  const [replyesCount, setReplyesCount] = useState(post?.replies_count);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
   const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
@@ -188,8 +189,13 @@ export function UserPost({ post, onEdit }) {
         method: 'DELETE',
         headers: {'Authorization': `Bearer ${accessToken}`}
       });
-      if (deletePostResponse.ok) { 
-        DeviceEventEmitter.emit('delete_post');
+      if (deletePostResponse.ok) {
+        const deletePostResponseData = await deletePostResponse.json(); 
+        if (deletePostResponseData.parent_id) {
+          DeviceEventEmitter.emit('delete_reply', { 
+            post_id: deletePostResponseData.parent_id
+          });
+        }
       }
     } catch (error) {
       console.error(error);
@@ -227,12 +233,23 @@ export function UserPost({ post, onEdit }) {
     setIsLike(post.is_like);
     setLikesCount(post.likes_count);
 
+    setReplyesCount(post.replies_count);
+
     setIsRepost(post.is_repost);
     setRepostsCount(post.reposts_count);
-  }, [post.is_saved, post.is_like, post.likes_count, post.is_repost, post.reposts_count]); 
+  }, [post.is_saved, post.is_like, post.likes_count, post.replies_count, post.is_repost, post.reposts_count]); 
 
   const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
+  }
+
+  const reply = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    navigation.push('reply', { post: post })
   }
 
   return(
@@ -280,9 +297,9 @@ export function UserPost({ post, onEdit }) {
             )}
             <Text style={styles.bottomIconText}>{likesCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => reply()}>
             <Replies width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
+            <Text style={styles.bottomIconText}>{replyesCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => repost()}>
             {isRepost ? (
@@ -433,7 +450,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   scrollContent: {
-    paddingLeft: 55,
+    paddingLeft: 60,
     paddingRight: 12,
   },
   mediaImage: {

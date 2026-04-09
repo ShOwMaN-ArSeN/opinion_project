@@ -7,7 +7,10 @@ import { Ionicons } from '@expo/vector-icons';
 import Report from '../assets/images/report';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Colors } from '../shared/tokens';
+import { UserPost } from '../components/userPost';
 import { Post } from '../components/post';
+import { Reply } from '../components/reply';
+import { Edit } from '../components/edit';
 import Save from '../assets/images/save';
 import Send from '../assets/images/send';
 import Replies from '../assets/images/replies';
@@ -73,16 +76,21 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
 
 export function ReplyScreen({ navigation, route }) {
   const { post } = route.params;
+  const { currentUserId } = route.params;
   const [replys, setReplys] = useState([]);
   const [filter, setFilter] = useState('Recent');
   const [refreshing, setRefreshing] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [replyVisible, setReplyVisible] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [isLike, setIsLike] = useState(post?.is_like);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
   const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
   const [isSave, setIsSave] = useState(post?.is_saved);
+  const [repliesCount, setRepliesCount] = useState(post?.replies_count);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [editVisible, setEditVisible] = useState(false);
   const snapPointsPost = useMemo(() => ['21%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
@@ -97,6 +105,15 @@ export function ReplyScreen({ navigation, route }) {
       pressBehavior="close" 
     />
   ), []);
+
+  const reply = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    } else {
+      Vibration.vibrate(50);
+    }
+    setReplyVisible(true);
+  }
 
   const fetchReplysRecent = async () => {
     try {
@@ -274,9 +291,9 @@ export function ReplyScreen({ navigation, route }) {
             )}
             <Text style={styles.bottomIconText}>{likesCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => reply()}>
             <Replies width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
+            <Text style={styles.bottomIconText}>{repliesCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => repost()}>
             {isRepost ? (
@@ -310,7 +327,7 @@ export function ReplyScreen({ navigation, route }) {
         />
       </View>
     );
-  }, [post, visible, imageIndex, isSave, isLike, isRepost, filter]);
+  }, [post, visible, imageIndex, isSave, isLike, isRepost, filter, repliesCount, likesCount, repostsCount]);
 
   const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
@@ -326,7 +343,81 @@ export function ReplyScreen({ navigation, route }) {
 
   useEffect(() => {
     fetchReplysRecent();
-  }, [])
+
+    const editPostSubscription = DeviceEventEmitter.addListener('edit_post', () => {
+      if(filter === 'Recent'){
+        fetchReplysRecent();
+      } else if(filter === 'Top'){
+        fetchReplysTop();
+      }
+    });
+    const newReplySubscription = DeviceEventEmitter.addListener('new_reply', () => {
+      setRepliesCount(prevCount => prevCount + 1);
+      if(filter === 'Recent'){
+        fetchReplysRecent();
+      } else if(filter === 'Top'){
+        fetchReplysTop();
+      }
+    });
+    const deleteReplySubscription = DeviceEventEmitter.addListener('delete_reply', () => {
+      setRepliesCount(prevCount => prevCount - 1);
+      if(filter === 'Recent'){
+        fetchReplysRecent();
+      } else if(filter === 'Top'){
+        fetchReplysTop();
+      }
+    });
+    const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
+      setReplys(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_like: data.is_like,
+              likes_count: data.likes_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
+      setReplys(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_repost: data.is_repost,
+              reposts_count: data.reposts_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
+      setReplys(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              is_saved: data.is_saved
+            };
+          }
+          return post;
+        })
+      );
+    });
+
+    return () => {
+      editPostSubscription.remove();
+      newReplySubscription.remove();
+      deleteReplySubscription.remove();
+      updatePostLikesSubscription.remove();
+      updatePostRepostSubscription.remove();
+      updatePostSaveSubscription.remove();
+    };
+  }, [filter])
 
   return (
     <View style={styles.container}>
@@ -342,18 +433,40 @@ export function ReplyScreen({ navigation, route }) {
       </View>
 
       <FlatList
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20  }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 80 }}
         style={styles.replyFlatList}
         data={replys}
         keyExtractor={(item) => item.post_id.toString()}
-        renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
+         renderItem={({item}) => {
+          const isMyPost = item.author_id === currentUserId;
+          return isMyPost ? (
+            <UserPost navigation={navigation} post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
+          ) : (
+            <Post post={item} navigation={navigation}/>
+          );
+        }}
+        // renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
         ItemSeparatorComponent={() => <View style={styles.line}/>}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Text style={styles.emptyText}>No reply yet</Text>
+          </View>
+        }
       />
+      
+      <View style={styles.absoluteBottom}>
+        <TouchableOpacity style={styles.absoluteBottomRow} onPress={() => reply()} activeOpacity={1}>
+          <Text style={styles.bottomRowText}>Add your reply...</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Reply visible={replyVisible} onClose={() => setReplyVisible(false)} post={post}/>
+      <Edit visible={editVisible} post={selectedPost} onClose={() => setEditVisible(false)}/>
 
       <BottomSheetModal
         ref={bottomSheetPostRef}
@@ -387,6 +500,45 @@ export function ReplyScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  absoluteBottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingBottom: 20,
+    paddingTop: 5,
+    backgroundColor: Colors.white,
+    overflow: 'visible', 
+  },
+  absoluteBottomRow: {
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    height: 42,
+    fontSize: 15,
+    backgroundColor: Colors.liteGray,
+    borderRadius: 30,
+    marginHorizontal: 12,
+    alignItems: 'center',
+    flexDirection: 'row',
+     marginTop: -25, 
+  },
+  bottomRowText: {
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.gray,
+    letterSpacing: 0.5,
+  },
+  empty: {
+    flex: 1, 
+    alignItems: 'center', 
+    marginTop: 50,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
+  },
   sort: {
     paddingVertical: 6,
   },

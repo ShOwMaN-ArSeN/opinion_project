@@ -47,12 +47,28 @@ export function LikedScreen({ navigation }) {
           renderItem={({ item }) => (<Post post={item} navigation={navigation}/>)}
           ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
           showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>No liked yet</Text>
+            </View>
+          }
         />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  empty: {
+    flex: 1, 
+    alignItems: 'center', 
+    marginTop: 50,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.white,

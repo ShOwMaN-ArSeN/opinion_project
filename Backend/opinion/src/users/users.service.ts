@@ -25,7 +25,7 @@ export class UsersService {
     if (!activeSession) {
       throw new UnauthorizedException('No active sessions found');
     }
-    return { status: 'active' };
+    return { status: 'active', user_id: user_id };
   }
 
   async profile(user_id: number) {
@@ -84,7 +84,7 @@ export class UsersService {
       where: {
         AND: [
           { parent_id: null },
-          { root_id: null },
+          // { root_id: null },
           { author_id: user_id } 
       ]},
       include: {
@@ -270,7 +270,7 @@ export class UsersService {
       data: {
         author_id: user_id,
         parent_id: null,
-        root_id: null,
+        // root_id: null,
         content: content,
       }
     });
@@ -336,21 +336,39 @@ export class UsersService {
   }
 
   async deletePost(post_id: number) {
-    const post = await this.prisma.posts.delete({
+    const postToDelete = await this.prisma.posts.findUnique({
       where: { post_id },
+      select: { parent_id: true }
     });
-    if (!post) {
+    if (!postToDelete) {
       throw new NotFoundException('Post not found');
     }
-    return { status: 'deleted' };
+    await this.prisma.posts.delete({
+      where: { post_id },
+    });
+    if (postToDelete.parent_id) {
+      await this.prisma.posts.update({
+        where: { post_id: postToDelete.parent_id },
+        data: {
+          replies_count: {
+            decrement: 1
+          }
+        }
+      });
+    }
+    return { 
+      status: 'deleted', 
+      parent_id: postToDelete.parent_id
+    };
   }
+
 
   async feeds(user_id: number, cursor?: number) {
     const posts = await this.prisma.posts.findMany({
       where: {
         AND: [
           {parent_id: null},
-          {root_id: null},
+          // {root_id: null},
           {NOT: { author_id: user_id } },
           {users: { is_private: false } }
       ]},
@@ -767,7 +785,7 @@ export class UsersService {
       where: {
         author_id: { not: user_id },
         parent_id: null, 
-        root_id: null,
+        // root_id: null,
         content: { contains: query, mode: 'insensitive' },
         users: { is_private: false }
       },
@@ -917,7 +935,7 @@ export class UsersService {
       where: {
         AND: [
           { parent_id: null },
-          { root_id: null },
+          // { root_id: null },
           { author_id: visited_user_id } 
       ]},
       include: {
@@ -1076,6 +1094,44 @@ export class UsersService {
       is_saved: post.saved.length > 0,
       saved: undefined
     }));
+  }
+
+  async newReply(user_id: number, post_id: number, content: string, sizes: any[], files?: Express.Multer.File[]) {
+    return await this.prisma.$transaction(async (tx) => {
+
+      const post = await tx.posts.create({
+        data: {
+          author_id: user_id,
+          parent_id: post_id,
+          // root_id: null,
+          content: content,
+        }
+      });
+      if (!post) {
+        throw new NotFoundException('Post not created');
+      }
+      await tx.posts.update({
+        where: { post_id: post_id },
+        data: { replies_count: { increment: 1 } },
+      });
+      if (files) {
+        const mediaData = files.map((file, index) => {
+          const width = sizes[index]?.w;
+          const height = sizes[index]?.h;
+          return {
+            media_post_id: post.post_id,
+            media_url: `/photo/${file.filename}`,
+            media_type: this.getMediaType(file.mimetype),
+            width: width,
+            height: height,
+          };
+        });
+        await tx.media.createMany({
+          data: mediaData,
+        });
+      }
+      return post;
+    });
   }
 
 

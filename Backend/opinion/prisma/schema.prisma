@@ -88,7 +88,6 @@ model posts {
   post_id                            BigInt     @id @default(autoincrement())
   author_id                          BigInt
   parent_id                          BigInt?
-  root_id                            BigInt?
   content                            String?
   likes_count                        Int?       @default(0)
   replies_count                      Int?       @default(0)
@@ -102,8 +101,6 @@ model posts {
   users                              users      @relation(fields: [author_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_author")
   posts_posts_parent_idToposts       posts?     @relation("posts_parent_idToposts", fields: [parent_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_parent")
   other_posts_posts_parent_idToposts posts[]    @relation("posts_parent_idToposts")
-  posts_posts_root_idToposts         posts?     @relation("posts_root_idToposts", fields: [root_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_root")
-  other_posts_posts_root_idToposts   posts[]    @relation("posts_root_idToposts")
   reposts                            reposts[]
   saved                              saved[]
 }

@@ -71,12 +71,6 @@ export function SearchScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  searchText: {
-    color: Colors.gray,
-    fontSize: 15,
-    fontFamily: 'openSansSemiBold',
-    letterSpacing: 0.5,
-  },
    topRow: {
     padding: 12,
   },
@@ -115,6 +109,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 9,
     height: 42,
+    fontSize: 15,
+    fontFamily: 'openSansSemiBold',
+    letterSpacing: 0.5,
+  },
+  searchText: {
+    color: Colors.gray,
     fontSize: 15,
     fontFamily: 'openSansSemiBold',
     letterSpacing: 0.5,

@@ -231,6 +231,23 @@ export class UsersController {
     return this.usersService.replysTop(req.user.sub, post_id);
   }
 
+  @UseGuards(AuthGuard)
+  @Post('new_reply/:post_id')
+  @UseInterceptors(FilesInterceptor('media', 10, {
+    storage: diskStorage({
+      destination: '../photo',
+      filename: (req, file, callback) => {
+        const uniqueSuffix = Date.now() + '_' + Math.round(Math.random() * 1e7);
+        const ext = extname(file.originalname);
+        callback(null, `media_${uniqueSuffix}${ext}`);
+      },
+    }),
+  }))
+  async newReply(@Request() req, @Param('post_id') post_id: number, @Body('content') content: string, @Body('sizes') sizesStr: string, @UploadedFiles() files: Express.Multer.File[]) {
+    const sizes = JSON.parse(sizesStr || '[]');
+    return this.usersService.newReply(req.user.sub, post_id, content, sizes, files);
+  }
+
 
 
 
