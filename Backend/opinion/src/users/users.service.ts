@@ -362,7 +362,6 @@ export class UsersService {
     };
   }
 
-
   async feeds(user_id: number, cursor?: number) {
     const posts = await this.prisma.posts.findMany({
       where: {

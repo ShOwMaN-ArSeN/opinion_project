@@ -445,7 +445,6 @@ export function ReplyScreen({ navigation, route }) {
             <Post post={item} navigation={navigation}/>
           );
         }}
-        // renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
         ItemSeparatorComponent={() => <View style={styles.line}/>}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
@@ -454,7 +453,7 @@ export function ReplyScreen({ navigation, route }) {
         }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>No reply yet</Text>
+            <Text style={styles.emptyText}>No replys yet</Text>
           </View>
         }
       />

@@ -308,7 +308,7 @@ export function UserProfileScreen({ navigation }) {
           />
         </Tabs.Tab>
 
-        <Tabs.Tab name="Replies"> 
+        <Tabs.Tab name="Replys"> 
           <Tabs.FlatList 
             contentContainerStyle={{ flexGrow: 1 }}
             style={styles.profileFlatList}
@@ -319,11 +319,11 @@ export function UserProfileScreen({ navigation }) {
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any replies yet</Text>
+                <Text style={styles.emptyText}>You haven't any replys yet</Text>
               </View>
             }
           /> 
-        </Tabs.Tab > 
+        </Tabs.Tab>
 
         <Tabs.Tab name="Reposts"> 
           <Tabs.FlatList 
