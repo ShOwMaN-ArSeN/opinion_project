@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, TextInput, FlatList } from 'react-native';
+import { StyleSheet, DeviceEventEmitter, View, TouchableOpacity, TextInput, FlatList } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back';
@@ -30,10 +30,44 @@ export function SearchPostsScreen({ navigation }) {
     if (!searchText) return; 
     const delay = setTimeout(() => {
       fetchSearch(searchText);
-    }, 300); 
+    }, 300);
 
     return () => clearTimeout(delay);
   }, [searchText]);
+
+  useEffect(() => {
+    const updatePostReplySubscription = DeviceEventEmitter.addListener('new_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: data.replies_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostDeleteReplySubscription = DeviceEventEmitter.addListener('delete_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: post.replies_count - 1
+            };
+          }
+          return post;
+        })
+      );
+    });
+
+    return () => {
+      updatePostReplySubscription.remove();
+      updatePostDeleteReplySubscription.remove();
+    };
+  }, [])
 
   return (
     <View style={styles.container}>

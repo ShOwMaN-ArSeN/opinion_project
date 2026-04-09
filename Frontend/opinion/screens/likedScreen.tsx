@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, DeviceEventEmitter, FlatList, View, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
@@ -27,6 +27,38 @@ export function LikedScreen({ navigation }) {
 
   useEffect(() => {
     fetchLiked();
+
+    const updatePostReplySubscription = DeviceEventEmitter.addListener('new_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: data.replies_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostDeleteReplySubscription = DeviceEventEmitter.addListener('delete_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: post.replies_count - 1
+            };
+          }
+          return post;
+        })
+      );
+    });
+
+    return () => {
+      updatePostReplySubscription.remove();
+      updatePostDeleteReplySubscription.remove();
+    };
   }, [])
 
   return (
