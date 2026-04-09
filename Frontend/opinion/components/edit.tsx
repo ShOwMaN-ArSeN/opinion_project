@@ -189,7 +189,7 @@ export function Edit({ visible, onClose, post }) {
       showSub.remove();
       hideSub.remove();
     };
-  }, [post]);
+  }, [visible, post]);
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -197,7 +197,7 @@ export function Edit({ visible, onClose, post }) {
         <TouchableOpacity onPress={onClose} activeOpacity={1}>
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTextModal}>Edit post</Text>
+        <Text style={styles.headerTextModal}>Edit</Text>
         <TouchableOpacity onPress={() => clean()} activeOpacity={1}>
           <Text style={styles.saveText}>Clean</Text>
         </TouchableOpacity>
@@ -319,6 +319,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'openSansSemiBold',
     color: Colors.white,
+    letterSpacing: 0.5,
   },
   icons: {
     flexDirection: 'row',
@@ -341,12 +342,12 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     paddingBottom: 12,
-    paddingHorizontal: 12,
     marginTop: 15,
     gap: 12,
     alignItems: 'center',
   },
   userPhoto: {
+    marginLeft: 12,
     width: 50,
     height: 50,
     borderRadius: 50,

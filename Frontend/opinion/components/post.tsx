@@ -74,6 +74,7 @@ export function Post({ navigation, post }) {
   const [isSave, setIsSave] = useState(post?.is_saved);
   const [isLike, setIsLike] = useState(post?.is_like);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
+  const [replyesCount, setReplyesCount] = useState(post?.replies_count);
   const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
   const snapPointsPost = useMemo(() => ['21%'], []);
@@ -187,9 +188,11 @@ export function Post({ navigation, post }) {
     setIsLike(post.is_like);
     setLikesCount(post.likes_count);
 
+    setReplyesCount(post.replies_count);
+
     setIsRepost(post.is_repost);
     setRepostsCount(post.reposts_count);
-  }, [post.is_saved, post.is_like, post.likes_count, post.is_repost, post.reposts_count]); 
+  }, [post.is_saved, post.is_like, post.likes_count, post.replies_count, post.is_repost, post.reposts_count]); 
 
   const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
@@ -253,7 +256,7 @@ export function Post({ navigation, post }) {
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => reply()}>
             <Replies width={20} height={20}/>
-            <Text style={styles.bottomIconText}>{post?.replies_count}</Text>
+            <Text style={styles.bottomIconText}>{replyesCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => repost()}>
             {isRepost ? (
@@ -387,7 +390,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'openSansMedium',
     letterSpacing: 0.5,
-    marginBottom: 8,
+    marginBottom: 4,
     marginRight: 6,
   },
   mediaWrapper: {

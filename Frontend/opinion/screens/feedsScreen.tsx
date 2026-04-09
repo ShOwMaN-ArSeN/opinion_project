@@ -51,6 +51,32 @@ export function FeedsScreen({ navigation }) {
         })
       );
     });
+    const updatePostReplySubscription = DeviceEventEmitter.addListener('new_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: data.replies_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostDeleteReplySubscription = DeviceEventEmitter.addListener('delete_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: post.replies_count - 1
+            };
+          }
+          return post;
+        })
+      );
+    });
     const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
       setPosts(prev => 
         prev.map(post => {
@@ -81,6 +107,8 @@ export function FeedsScreen({ navigation }) {
 
     return () => {
       updatePostLikesSubscription.remove();
+      updatePostReplySubscription.remove();
+      updatePostDeleteReplySubscription.remove();
       updatePostRepostSubscription.remove();
       updatePostSaveSubscription.remove();
     };

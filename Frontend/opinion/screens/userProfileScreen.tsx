@@ -93,6 +93,54 @@ export function UserProfileScreen({ navigation }) {
       fetchPosts();
       fetchReposts();
     });
+    const updatePostReplySubscription = DeviceEventEmitter.addListener('new_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: data.replies_count
+            };
+          }
+          return post;
+        })
+      );
+      setReposts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: data.replies_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostDeleteReplySubscription = DeviceEventEmitter.addListener('delete_reply', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: post.replies_count - 1
+            };
+          }
+          return post;
+        })
+      );
+      setReposts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: post.replies_count - 1
+            };
+          }
+          return post;
+        })
+      );
+    });
     const newPostSubscription = DeviceEventEmitter.addListener('post_created', () => {
       fetchPosts();
     });
@@ -171,6 +219,8 @@ export function UserProfileScreen({ navigation }) {
       editPostSubscription.remove();
       deletePostSubscription.remove();
       newPostSubscription.remove();
+      updatePostReplySubscription.remove();
+      updatePostDeleteReplySubscription.remove();
       newPostRepostSubscription.remove();
       newFollowersSubscription.remove();
       editProfileAvatarSubscription.remove();
@@ -247,7 +297,7 @@ export function UserProfileScreen({ navigation }) {
             style={styles.profileFlatList}
             data={posts}
             keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
+            renderItem={({ item }) => <UserPost navigation={navigation} post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
@@ -264,7 +314,7 @@ export function UserProfileScreen({ navigation }) {
             style={styles.profileFlatList}
             data={replies}
             keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
+            renderItem={({ item }) => <UserPost navigation={navigation}  post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
@@ -284,7 +334,7 @@ export function UserProfileScreen({ navigation }) {
             renderItem={({item}) => {
               const isMyPost = item.author_id === profile.user_id;
               return isMyPost ? (
-                <UserPost post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
+                <UserPost post={item} navigation={navigation} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
               ) : (
                 <Post post={item} navigation={navigation}/>
               );

@@ -324,6 +324,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'openSansSemiBold',
     color: Colors.white,
+    letterSpacing: 0.5,
   },
   icons: {
     flexDirection: 'row',
@@ -346,7 +347,6 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     paddingBottom: 12,
-    paddingHorizontal: 12,
     marginTop: 15,
     gap: 12,
     alignItems: 'center',
@@ -355,6 +355,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 50,
+    marginLeft: 12,
     alignSelf: 'flex-start'
   },
   username: {

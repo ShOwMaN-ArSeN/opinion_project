@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, createContext, useCallback, useEffect } from 'react';
 import { StyleSheet, View, TouchableOpacity, Platform, Vibration } from 'react-native';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -115,7 +115,8 @@ function BottomStack() {
 
 export default function App() {
   const [userToken, setUserToken] = useState(null);
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(true);
+  const [userId, setUserId] = useState(null);
   const [fontsLoaded] = useFonts({
     'openSansBold': require('./assets/fronts/OpenSans-Bold.ttf'),
     'openSansSemiBold': require('./assets/fronts/OpenSans-SemiBold.ttf'),
@@ -142,7 +143,9 @@ export default function App() {
           });
 
           if (verifyUser.ok) {
+            const dataVerifyUser = await verifyUser.json();
             setUserToken(accessToken);
+            setUserId(dataVerifyUser.user_id);
           } else {
             const response = await fetch(`${BASE_URL}/auth/refresh`, {
               method: 'POST',
@@ -197,7 +200,7 @@ export default function App() {
             <Stack.Screen name="visitedProfile" component={VisitedProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="follows" component={FollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="visitedFollows" component={VisitedFollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
-            <Stack.Screen name="reply" component={ReplyScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="reply" initialParams={{ currentUserId: userId }} component={ReplyScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
           </Stack.Navigator>
         </BottomSheetModalProvider>
       </NavigationContainer>
