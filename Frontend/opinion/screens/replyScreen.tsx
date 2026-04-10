@@ -437,7 +437,7 @@ export function ReplyScreen({ navigation, route }) {
         style={styles.replyFlatList}
         data={replys}
         keyExtractor={(item) => item.post_id.toString()}
-         renderItem={({item}) => {
+        renderItem={({item}) => {
           const isMyPost = item.author_id === currentUserId;
           return isMyPost ? (
             <UserPost navigation={navigation} post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
@@ -453,7 +453,7 @@ export function ReplyScreen({ navigation, route }) {
         }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>No replys yet</Text>
+            <Text style={styles.emptyText}>No replies yet</Text>
           </View>
         }
       />

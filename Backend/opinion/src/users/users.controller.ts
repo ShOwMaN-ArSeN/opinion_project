@@ -214,6 +214,12 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('visited_user_replies/:visited_user_id')
+  async visitedUserReplies(@Request() req, @Param('visited_user_id') visited_user_id: number) {
+    return this.usersService.visitedUserReplies(req.user.sub, visited_user_id);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('visited_user_reposts/:visited_user_id')
   async visitedUserReposts(@Request() req, @Param('visited_user_id') visited_user_id: number) {
     return this.usersService.visitedUserReposts(req.user.sub, visited_user_id);
@@ -221,14 +227,14 @@ export class UsersController {
 
   @UseGuards(AuthGuard)
   @Get('replys_recent/:post_id')
-  async replysRecent(@Request() req, @Param('post_id') post_id: number) {
-    return this.usersService.replysRecent(req.user.sub, post_id);
+  async repliesRecent(@Request() req, @Param('post_id') post_id: number) {
+    return this.usersService.repliesRecent(req.user.sub, post_id);
   }
 
   @UseGuards(AuthGuard)
   @Get('replys_top/:post_id')
-  async replysTop(@Request() req, @Param('post_id') post_id: number) {
-    return this.usersService.replysTop(req.user.sub, post_id);
+  async repliesTop(@Request() req, @Param('post_id') post_id: number) {
+    return this.usersService.repliesTop(req.user.sub, post_id);
   }
 
   @UseGuards(AuthGuard)
@@ -246,6 +252,12 @@ export class UsersController {
   async newReply(@Request() req, @Param('post_id') post_id: number, @Body('content') content: string, @Body('sizes') sizesStr: string, @UploadedFiles() files: Express.Multer.File[]) {
     const sizes = JSON.parse(sizesStr || '[]');
     return this.usersService.newReply(req.user.sub, post_id, content, sizes, files);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('user_replies')
+  userReplies(@Request() req) {
+    return this.usersService.userReplies(req.user.sub);
   }
 
 

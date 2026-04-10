@@ -121,6 +121,7 @@ export function Reply({ visible, onClose, post }) {
           post_id: post.post_id,
           replies_count: post.replies_count + 1 
         });
+        DeviceEventEmitter.emit('new_post_reply');
         onClose();
       }
     } catch (error) {

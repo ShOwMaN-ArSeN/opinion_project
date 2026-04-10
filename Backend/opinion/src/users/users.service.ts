@@ -613,7 +613,8 @@ export class UsersService {
               follower_id: user_id
             }
           }
-        }
+        },
+        parent_id: null
       },
       include: {
         media: true,
@@ -975,6 +976,82 @@ export class UsersService {
     });
   }
 
+  async visitedUserReplies(user_id: number, visited_user_id: number) {
+    const posts = await this.prisma.posts.findMany({
+      where: {
+        AND: [
+          { parent_id: { not: null } },
+          // { root_id: null },
+          { author_id: visited_user_id } 
+      ]},
+      include: {
+        posts_posts_parent_idToposts: {
+          include: {
+            media: true,
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            },
+            likes: {
+              where: { like_user_id: user_id }
+            },
+            reposts: {
+              where: { repost_user_id: user_id }
+            },
+            saved: {
+              where: { saved_user_id: user_id }
+            },
+          }
+        },
+        media: true,
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true
+          }
+        }
+      },
+      orderBy: [
+        { created_at: 'desc' },
+        { post_id: 'desc' }
+      ]
+    });
+
+     return posts.map(post => {
+      const rootPost = post.posts_posts_parent_idToposts;
+      const mappedRoot = rootPost ? {
+        ...rootPost,
+        is_like: rootPost.likes.length > 0,
+        is_repost: rootPost.reposts.length > 0,
+        is_saved: rootPost.saved.length > 0,
+        likes: undefined,
+        reposts: undefined,
+        saved: undefined
+      } : null;
+      return {
+        ...post,
+        is_like: post.likes.length > 0,
+        is_repost: post.reposts.length > 0,
+        is_saved: post.saved.length > 0,
+        posts_posts_parent_idToposts: mappedRoot,
+        likes: undefined,
+        reposts: undefined,
+        saved: undefined
+      };
+    });
+  }
+
   async visitedUserReposts(user_id: number, visited_user_id: number) {
     const posts =  await this.prisma.reposts.findMany({
       where: { repost_user_id: visited_user_id },
@@ -1018,10 +1095,30 @@ export class UsersService {
     });
   }
 
-  async replysRecent(user_id: number, post_id: number) {
+  async repliesRecent(user_id: number, post_id: number) {
     const posts = await this.prisma.posts.findMany({
       where: { parent_id: post_id },
       include: {
+        posts_posts_parent_idToposts: {
+          include: {
+            media: true,
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            },
+            likes: {
+              where: { like_user_id: user_id }
+            },
+            reposts: {
+              where: { repost_user_id: user_id }
+            },
+            saved: {
+              where: { saved_user_id: user_id }
+            },
+          }
+        },
         media: true,
         likes: {
           where: { like_user_id: user_id }
@@ -1043,19 +1140,31 @@ export class UsersService {
         { created_at: 'desc' }
       ]
     });
-
-    return posts.map(post => ({
-      ...post,
-      is_like: post.likes.length > 0,
-      likes: undefined,
-      is_repost: post.reposts.length > 0,
-      reposts: undefined,
-      is_saved: post.saved.length > 0,
-      saved: undefined
-    }));
+    return posts.map(post => {
+      const rootPost = post.posts_posts_parent_idToposts;
+      const mappedRoot = rootPost ? {
+        ...rootPost,
+        is_like: rootPost.likes.length > 0,
+        is_repost: rootPost.reposts.length > 0,
+        is_saved: rootPost.saved.length > 0,
+        likes: undefined,
+        reposts: undefined,
+        saved: undefined
+      } : null;
+      return {
+        ...post,
+        is_like: post.likes.length > 0,
+        is_repost: post.reposts.length > 0,
+        is_saved: post.saved.length > 0,
+        posts_posts_parent_idToposts: mappedRoot,
+        likes: undefined,
+        reposts: undefined,
+        saved: undefined
+      };
+    });
   }
 
-  async replysTop(user_id: number, post_id: number) {
+  async repliesTop(user_id: number, post_id: number) {
     const posts = await this.prisma.posts.findMany({
       where: { parent_id: post_id },
       include: {
@@ -1133,6 +1242,77 @@ export class UsersService {
     });
   }
 
+  async userReplies(user_id: number) {
+    const userReplies = await this.prisma.posts.findMany({
+      where: {
+        author_id: user_id,
+        parent_id: { not: null },
+      },
+      include: {
+        posts_posts_parent_idToposts: {
+          include: {
+            media: true,
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true
+              }
+            },
+            likes: {
+              where: { like_user_id: user_id }
+            },
+            reposts: {
+              where: { repost_user_id: user_id }
+            },
+            saved: {
+              where: { saved_user_id: user_id }
+            },
+          }
+        },
+        media: true,
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true
+          }
+        }, 
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+      },
+      orderBy: {
+        created_at: 'desc',
+      },
+    });
+    return userReplies.map(post => {
+      const rootPost = post.posts_posts_parent_idToposts;
+      const mappedRoot = rootPost ? {
+        ...rootPost,
+        is_like: rootPost.likes.length > 0,
+        is_repost: rootPost.reposts.length > 0,
+        is_saved: rootPost.saved.length > 0,
+        likes: undefined,
+        reposts: undefined,
+        saved: undefined
+      } : null;
+      return {
+        ...post,
+        is_like: post.likes.length > 0,
+        is_repost: post.reposts.length > 0,
+        is_saved: post.saved.length > 0,
+        posts_posts_parent_idToposts: mappedRoot,
+        likes: undefined,
+        reposts: undefined,
+        saved: undefined
+      };
+    });
+  }
 
 
 
