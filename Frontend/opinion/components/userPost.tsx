@@ -190,7 +190,8 @@ export function UserPost({ navigation, post, onEdit }) {
         headers: {'Authorization': `Bearer ${accessToken}`}
       });
       if (deletePostResponse.ok) {
-        const deletePostResponseData = await deletePostResponse.json(); 
+        const deletePostResponseData = await deletePostResponse.json();
+        DeviceEventEmitter.emit('delete_post');
         if (deletePostResponseData.parent_id) {
           DeviceEventEmitter.emit('delete_reply', { 
             post_id: deletePostResponseData.parent_id

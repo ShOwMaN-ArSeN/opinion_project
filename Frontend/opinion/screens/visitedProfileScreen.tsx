@@ -9,6 +9,7 @@ import { BASE_URL } from '../shared/tokens';
 import { Post } from '../components/post';
 import Back from '../assets/images/back';
 import UserBox from '../assets/images/userBox';
+import { VisitedUserReply } from '../components/visitedUserReply';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export function VisitedProfileScreen({ navigation, route }) {
@@ -47,6 +48,21 @@ export function VisitedProfileScreen({ navigation, route }) {
       if (userPostsResponse.ok) { 
         const userPostsData = await userPostsResponse.json(); 
         setPosts(userPostsData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchReplies = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const userRepliesResponse = await fetch(`${BASE_URL}/users/visited_user_replies/${user_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (userRepliesResponse.ok) { 
+        const userRepliesData = await userRepliesResponse.json(); 
+        setReplies(userRepliesData); 
       }
     } catch (error) {
       console.error(error);
@@ -111,42 +127,92 @@ export function VisitedProfileScreen({ navigation, route }) {
   useEffect(() => {
     fetchUserProfile();
     fetchPosts();
+    fetchReplies();
     fetchReposts();
 
     const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
-      setPosts(prev => 
-        prev.map(post => {
-          if (post.post_id === data.post_id) {
-            return { 
-              ...post, 
+      const updateItem = (item) => {
+        if (item.post_id === data.post_id) {
+          return { ...item, is_like: data.is_like, likes_count: data.likes_count };
+        }
+        if (item.posts_posts_parent_idToposts && item.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...item,
+            posts_posts_parent_idToposts: {
+              ...item.posts_posts_parent_idToposts,
               is_like: data.is_like,
               likes_count: data.likes_count
-            };
-          }
-          return post;
-        })
-      );
-      setReposts(prev => 
-        prev.map(post => {
-          if (post.post_id === data.post_id) {
-            return { 
-              ...post, 
-              is_like: data.is_like,
-              likes_count: data.likes_count
-            };
-          }
-          return post;
-        })
-      );
+            }
+          };
+        }
+        return item;
+      };
+      setPosts(prev => prev.map(updateItem));
+      setReplies(prev => prev.map(updateItem));
+      setReposts(prev => prev.map(updateItem));
     });
     const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
+      const updateItem = (item) => {
+        if (item.post_id === data.post_id) {
+          return { 
+            ...item, 
+            is_repost: data.is_repost, 
+            reposts_count: data.reposts_count 
+          };
+        }
+        if (item.posts_posts_parent_idToposts && item.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...item,
+            posts_posts_parent_idToposts: {
+              ...item.posts_posts_parent_idToposts,
+              is_repost: data.is_repost,
+              reposts_count: data.reposts_count
+            }
+          };
+        }
+        return item;
+      };
+      setPosts(prev => prev.map(updateItem));
+      setReplies(prev => prev.map(updateItem));
+    });
+    const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
+      const updateItem = (item) => {
+        if (item.post_id === data.post_id) {
+          return { ...item, is_saved: data.is_saved };
+        }
+        if (item.posts_posts_parent_idToposts && item.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...item,
+            posts_posts_parent_idToposts: {
+              ...item.posts_posts_parent_idToposts,
+              is_saved: data.is_saved
+            }
+          };
+        }
+        return item;
+      };
+      setPosts(prev => prev.map(updateItem));
+      setReplies(prev => prev.map(updateItem));
+      setReposts(prev => prev.map(updateItem));
+    });
+    const updatePostReplySubscription = DeviceEventEmitter.addListener('new_reply', (data) => {
       setPosts(prev => 
         prev.map(post => {
           if (post.post_id === data.post_id) {
             return { 
               ...post, 
-              is_repost: data.is_repost,
-              reposts_count: data.reposts_count
+              replies_count: data.replies_count
+            };
+          }
+          return post;
+        })
+      );
+      setReplies(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: data.replies_count
             };
           }
           return post;
@@ -157,21 +223,31 @@ export function VisitedProfileScreen({ navigation, route }) {
           if (post.post_id === data.post_id) {
             return { 
               ...post, 
-              is_repost: data.is_repost,
-              reposts_count: data.reposts_count
+              replies_count: data.replies_count
             };
           }
           return post;
         })
       );
     });
-    const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
+    const updatePostDeleteReplySubscription = DeviceEventEmitter.addListener('delete_reply', (data) => {
       setPosts(prev => 
         prev.map(post => {
           if (post.post_id === data.post_id) {
             return { 
               ...post, 
-              is_saved: data.is_saved
+              replies_count: post.replies_count - 1
+            };
+          }
+          return post;
+        })
+      );
+      setReplies(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: post.replies_count - 1
             };
           }
           return post;
@@ -182,7 +258,7 @@ export function VisitedProfileScreen({ navigation, route }) {
           if (post.post_id === data.post_id) {
             return { 
               ...post, 
-              is_saved: data.is_saved
+              replies_count: post.replies_count - 1
             };
           }
           return post;
@@ -193,6 +269,8 @@ export function VisitedProfileScreen({ navigation, route }) {
       updatePostLikesSubscription.remove();
       updatePostRepostSubscription.remove();
       updatePostSaveSubscription.remove();
+      updatePostReplySubscription.remove();
+      updatePostDeleteReplySubscription.remove();
     };
   }, [user_id]);
 
@@ -294,7 +372,7 @@ export function VisitedProfileScreen({ navigation, route }) {
             style={styles.profileFlatList}
             data={canSeeContent ? replies : []}
             keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
+            renderItem={({ item }) => <VisitedUserReply post={item} navigation={navigation}/>}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={

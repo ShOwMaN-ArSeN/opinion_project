@@ -10,6 +10,7 @@ import { Padding } from '../components/padding';
 import { BASE_URL } from '../shared/tokens';
 import { UserPost } from '../components/userPost';
 import { Post } from '../components/post';
+import { UserReply } from '../components/userReply';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 
 export function UserProfileScreen({ navigation }) {
@@ -55,6 +56,21 @@ export function UserProfileScreen({ navigation }) {
     }
   };
 
+  const fetchReplies = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const userRepliesResponse = await fetch(`${BASE_URL}/users/user_replies`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (userRepliesResponse.ok) { 
+        const userRepliesData = await userRepliesResponse.json(); 
+        setReplies(userRepliesData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const fetchReposts = async () => {
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
@@ -73,28 +89,44 @@ export function UserProfileScreen({ navigation }) {
   useEffect(() => {
     fetchUserProfile();
     fetchPosts();
+    fetchReplies();
     fetchReposts();
 
     const editPostSubscription = DeviceEventEmitter.addListener('edit_post', () => {
       fetchPosts();
+      fetchReplies();
       fetchReposts();
     });
     const deletePostSubscription = DeviceEventEmitter.addListener('delete_post', () => {
       fetchPosts();
+      fetchReplies();
       fetchReposts();
     });
     const editProfileSubscription = DeviceEventEmitter.addListener('edit_profile', () => {
       fetchUserProfile();
       fetchPosts();
+      fetchReplies();
       fetchReposts();
     });
     const editProfileAvatarSubscription = DeviceEventEmitter.addListener('edit_profile_avatar', () => {
       fetchUserProfile();
       fetchPosts();
+      fetchReplies();
       fetchReposts();
     });
     const updatePostReplySubscription = DeviceEventEmitter.addListener('new_reply', (data) => {
       setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: data.replies_count
+            };
+          }
+          return post;
+        })
+      );
+      setReplies(prev => 
         prev.map(post => {
           if (post.post_id === data.post_id) {
             return { 
@@ -129,6 +161,17 @@ export function UserProfileScreen({ navigation }) {
           return post;
         })
       );
+      setReplies(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              replies_count: post.replies_count - 1
+            };
+          }
+          return post;
+        })
+      );
       setReposts(prev => 
         prev.map(post => {
           if (post.post_id === data.post_id) {
@@ -144,6 +187,9 @@ export function UserProfileScreen({ navigation }) {
     const newPostSubscription = DeviceEventEmitter.addListener('post_created', () => {
       fetchPosts();
     });
+    const newPostReplySubscription = DeviceEventEmitter.addListener('new_post_reply', () => {
+      fetchReplies();
+    });
     const newPostRepostSubscription = DeviceEventEmitter.addListener('new_post_repost', () => {
       fetchReposts();
     });
@@ -151,74 +197,76 @@ export function UserProfileScreen({ navigation }) {
       fetchUserProfile();
     });
     const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
-      setPosts(prev => 
-        prev.map(post => {
-          if (post.post_id === data.post_id) {
-            return { 
-              ...post, 
+      const updateItem = (item) => {
+        if (item.post_id === data.post_id) {
+          return { ...item, is_like: data.is_like, likes_count: data.likes_count };
+        }
+        if (item.posts_posts_parent_idToposts && item.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...item,
+            posts_posts_parent_idToposts: {
+              ...item.posts_posts_parent_idToposts,
               is_like: data.is_like,
               likes_count: data.likes_count
-            };
-          }
-          return post;
-        })
-      );
-      setReposts(prev => 
-        prev.map(post => {
-          if (post.post_id === data.post_id) {
-            return { 
-              ...post, 
-              is_like: data.is_like,
-              likes_count: data.likes_count
-            };
-          }
-          return post;
-        })
-      );
+            }
+          };
+        }
+        return item;
+      };
+      setPosts(prev => prev.map(updateItem));
+      setReplies(prev => prev.map(updateItem));
+      setReposts(prev => prev.map(updateItem));
     });
     const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
-      setPosts(prev => 
-        prev.map(post => {
-          if (post.post_id === data.post_id) {
-            return { 
-              ...post, 
+      const updateItem = (item) => {
+        if (item.post_id === data.post_id) {
+          return { 
+            ...item, 
+            is_repost: data.is_repost, 
+            reposts_count: data.reposts_count 
+          };
+        }
+        if (item.posts_posts_parent_idToposts && item.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...item,
+            posts_posts_parent_idToposts: {
+              ...item.posts_posts_parent_idToposts,
               is_repost: data.is_repost,
               reposts_count: data.reposts_count
-            };
-          }
-          return post;
-        })
-      );
+            }
+          };
+        }
+        return item;
+      };
+      setPosts(prev => prev.map(updateItem));
+      setReplies(prev => prev.map(updateItem));
     });
     const updatePostSaveSubscription = DeviceEventEmitter.addListener('update_post_save', (data) => {
-      setPosts(prev => 
-        prev.map(post => {
-          if (post.post_id === data.post_id) {
-            return { 
-              ...post, 
+      const updateItem = (item) => {
+        if (item.post_id === data.post_id) {
+          return { ...item, is_saved: data.is_saved };
+        }
+        if (item.posts_posts_parent_idToposts && item.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...item,
+            posts_posts_parent_idToposts: {
+              ...item.posts_posts_parent_idToposts,
               is_saved: data.is_saved
-            };
-          }
-          return post;
-        })
-      );
-      setReposts(prev => 
-        prev.map(post => {
-          if (post.post_id === data.post_id) {
-            return { 
-              ...post, 
-              is_saved: data.is_saved
-            };
-          }
-          return post;
-        })
-      );
+            }
+          };
+        }
+        return item;
+      };
+      setPosts(prev => prev.map(updateItem));
+      setReplies(prev => prev.map(updateItem));
+      setReposts(prev => prev.map(updateItem));
     });
 
     return () => {
       editPostSubscription.remove();
       deletePostSubscription.remove();
       newPostSubscription.remove();
+      newPostReplySubscription.remove();
       updatePostReplySubscription.remove();
       updatePostDeleteReplySubscription.remove();
       newPostRepostSubscription.remove();
@@ -308,18 +356,18 @@ export function UserProfileScreen({ navigation }) {
           />
         </Tabs.Tab>
 
-        <Tabs.Tab name="Replys"> 
+        <Tabs.Tab name="Replies"> 
           <Tabs.FlatList 
             contentContainerStyle={{ flexGrow: 1 }}
             style={styles.profileFlatList}
             data={replies}
             keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <UserPost navigation={navigation}  post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
+            renderItem={({ item }) => <UserReply navigation={navigation}  post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
             ItemSeparatorComponent={() => <View style={styles.line}/>}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any replys yet</Text>
+                <Text style={styles.emptyText}>You haven't any replies yet</Text>
               </View>
             }
           /> 
