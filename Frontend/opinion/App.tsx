@@ -53,7 +53,7 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
-SplashScreen.preventAutoHideAsync();
+// SplashScreen.preventAutoHideAsync();
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
