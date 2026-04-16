@@ -8,7 +8,7 @@ import { Padding } from '../components/padding';
 import Back from '../assets/images/back'
 
 export function LikedScreen({ navigation }) {
- const [posts, setPosts] = useState([]);
+  const [posts, setPosts] = useState([]);
 
   const fetchLiked = async () => {
     try {

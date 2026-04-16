@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState, createContext, useCallback, useEffect } from 'react';
 import { StyleSheet, View, TouchableOpacity, Platform, Vibration } from 'react-native';
-import { NavigationContainer, useNavigation } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import * as SplashScreen from 'expo-splash-screen';
@@ -38,6 +38,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from './shared/tokens';
+import { initiateSocketConnection } from './shared/socket';
 
 const originalWarn = console.warn;
 console.warn = (...args) => {
@@ -53,7 +54,7 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
-// SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync();
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
@@ -94,7 +95,8 @@ function CustomTabBar({ state, navigation }) {
   );
 }
 
-function BottomStack() {
+function BottomStack({ route }) {
+  const { currentUserId } = route.params; 
   return (
     <Tab.Navigator
       id="bottomStack"
@@ -107,7 +109,7 @@ function BottomStack() {
     >
       <Tab.Screen name="feeds" component={FeedsScreen} />
       <Tab.Screen name="notifications" component={NotificationsScreen} />
-      <Tab.Screen name="chats" component={ChatsScreen} />
+      <Tab.Screen name="chats" component={ChatsScreen} initialParams={{ currentUserId }}/>
       <Tab.Screen name="profile" component={UserProfileScreen} />
     </Tab.Navigator>
   );
@@ -146,6 +148,7 @@ export default function App() {
             const dataVerifyUser = await verifyUser.json();
             setUserToken(accessToken);
             setUserId(dataVerifyUser.user_id);
+            initiateSocketConnection(accessToken);
           } else {
             const response = await fetch(`${BASE_URL}/auth/refresh`, {
               method: 'POST',
@@ -158,6 +161,7 @@ export default function App() {
               await SecureStore.setItemAsync('access_token', data.access_token);
               await SecureStore.setItemAsync('refresh_token', data.refresh_token);
               setUserToken(data.access_token);
+              initiateSocketConnection(data.access_token);
             } else {
               await SecureStore.deleteItemAsync('access_token');
               await SecureStore.deleteItemAsync('refresh_token');
@@ -186,7 +190,7 @@ export default function App() {
           <Stack.Navigator id="mainStack" initialRouteName={userToken ? "bottom" : "signIn"} screenOptions={{headerShown: false}}>
             <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
+            <Stack.Screen name="bottom" initialParams={{ currentUserId: userId }} component={BottomStack} options={{animation: 'none'}}/>
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>

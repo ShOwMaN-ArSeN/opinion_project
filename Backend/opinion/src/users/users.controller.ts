@@ -260,6 +260,18 @@ export class UsersController {
     return this.usersService.userReplies(req.user.sub);
   }
 
+  @UseGuards(AuthGuard)
+  @Get('user_chats')
+  userChats(@Request() req) {
+    return this.usersService.userChats(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('chat_messages/:chat_id')
+  chatMessages(@Param('chat_id') chat_id: number) {
+    return this.usersService.chatMessages(chat_id);
+  }
+
 
 
 

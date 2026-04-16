@@ -1314,6 +1314,57 @@ export class UsersService {
     });
   }
 
+  async userChats(user_id: number) {
+    const chats = await this.prisma.chats.findMany({
+      where: {
+        chat_participants: {
+          some: { user_id: user_id }
+        }
+      },
+      include: {
+        chat_participants: {
+          include: {
+            users: {
+              select: {
+                name: true,
+                user_name: true,
+                avatar_url: true
+              }
+            }
+          }
+        },
+        messages: {
+          orderBy: { created_at: 'desc' },
+          take: 1,
+        }
+      }
+    });
+    return chats.map(chat => {
+      return {
+        chat_id: chat.chat_id,
+        chat_participants: undefined,
+        user: chat.chat_participants.find(p => p.user_id !== BigInt(user_id))?.users,
+        messages: undefined,
+        lastMessageTime: chat.messages[0].updated_at,
+        lastMessage: chat.messages[0].message_text || 'No messages yet',
+      };
+    });
+  }
+
+  async chatMessages(chat_id: number) {
+    const messages = await this.prisma.messages.findMany({
+      where: { chat_id: chat_id },
+      orderBy: { created_at: 'desc' },
+    });
+    return messages.map(message => ({
+      ...message,
+      message_id: message.message_id.toString(),
+      chat_id: message.chat_id.toString(),
+      sender_id: message.sender_id.toString(),
+    }));
+  }
+
+
 
 
 
