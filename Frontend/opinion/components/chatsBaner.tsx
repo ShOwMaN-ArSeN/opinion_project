@@ -4,7 +4,7 @@ import { Colors } from '../shared/tokens';
 export function ChatsBaner() {
   return(
     <View style={styles.chatsBaner}>
-      <Image source={require('../assets/images/chatsBaner.png')} style={styles.chatsBanerPhoto}/>
+      <Image source={require('../assets/images/notification.png')} style={styles.chatsBanerPhoto}/>
       <View style={styles.chatsBanerText}>
         <Text style={styles.upText}>Never miss a message</Text>
         <Text style={styles.downText}>Turn on notification for your new inbox</Text>
@@ -48,7 +48,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 40, 
+    height: 40,
+    paddingHorizontal: 8, 
     width: '50%',
   },
   turnButtonText: {

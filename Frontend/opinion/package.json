@@ -45,6 +45,7 @@
     "react-native-tab-view": "^4.3.0",
     "react-native-worklets": "0.5.1",
     "rn-stylish": "^1.2.2",
+    "socket.io-client": "^4.8.3",
     "typescript": "~5.9.2",
     "zeego": "^3.0.6"
   },

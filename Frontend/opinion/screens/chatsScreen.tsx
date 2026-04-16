@@ -1,19 +1,50 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
-import { StyleSheet, Text, ScrollView, View, TouchableOpacity, RefreshControl, Modal, Button } from 'react-native';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl, DeviceEventEmitter } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Pencile from '../assets/images/pencile';
+import * as SecureStore from 'expo-secure-store';
+import { BASE_URL } from '../shared/tokens';
 import { Chat } from '../components/chat';
+import { ChatsBaner } from '../components/chatsBaner';
 import { Padding } from '../components/padding';
 
-export function ChatsScreen({ navigation }) {
+export function ChatsScreen({ navigation, route }) {
+  const { currentUserId } = route.params;
   const [refreshing, setRefreshing] = useState(false);
+  const [chats, setChats] = useState([]);
+
+  const fetchChats = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const chatsResponse = await fetch(`${BASE_URL}/users/user_chats`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (chatsResponse.ok) { 
+        const chatsData = await chatsResponse.json(); 
+        setChats(chatsData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const refresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
       setRefreshing(false);
     }, 1000);
+    fetchChats();
   }, []);
+
+  useEffect(() => {
+    fetchChats();
+    const newMessageSubscription = DeviceEventEmitter.addListener('new_message', () => {
+      fetchChats();
+    });
+    return () => {
+      newMessageSubscription.remove();
+    };
+  }, [])
 
   return (
     <View style={styles.container}>
@@ -24,18 +55,23 @@ export function ChatsScreen({ navigation }) {
           <Pencile />
         </TouchableOpacity>
       </View>
-      <ScrollView
-        contentContainerStyle={{flexGrow: 1}}
-        showsVerticalScrollIndicator={false} 
-        decelerationRate="normal"
+
+      <FlatList
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+        style={styles.chatsFlatList}
+        data={chats}
+        keyExtractor={(item) => item.chat_id.toString()}
+        renderItem={({ item }) => (<Chat chat={item} navigation={navigation} user_id={currentUserId}/>)}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <ChatsBaner />
+          </View>
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
-      >
-        <View style={styles.content}>
-          <Chat navigation={navigation}/>
-        </View>
-      </ScrollView>
+      />
     </View>
   );
 }
@@ -45,10 +81,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  content: {
-    paddingHorizontal: 12,
-    paddingTop: 8,
-    backgroundColor: Colors.white,
+  chatsFlatList: {
+    flex: 1,
+  },
+  empty: {
+    flex: 1, 
+    alignItems: 'center', 
+    marginTop: 50,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
   },
   header: {
     flexDirection: 'row',
@@ -62,8 +107,6 @@ const styles = StyleSheet.create({
     fontFamily: 'openSansBold',
   },
   pencilIcon: {
-    paddingLeft: 14,
-    paddingRight: 3,
     paddingVertical: 7,
     borderRadius: 12,
   },

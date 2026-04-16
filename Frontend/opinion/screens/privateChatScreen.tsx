@@ -1,19 +1,59 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { Button, StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { useState, useEffect } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, DeviceEventEmitter, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { Padding } from '../components/padding';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../shared/tokens';
-import More from '../assets/images/more';
-import Back from '../assets/images/back'
-import Clip from '../assets/images/clip'
-import Plain from '../assets/images/plain'
+import Back from '../assets/images/back';
+import * as SecureStore from 'expo-secure-store';
+import Plain from '../assets/images/plain';
+import { BASE_URL } from '../shared/tokens';
+import { getSocket } from '../shared/socket';
 
-export function PrivateChatScreen({ navigation }) {
+export function PrivateChatScreen({ navigation, route }) {
+  const { chat } = route.params;
+  const { currentUserId } = route.params;
   const [enterMassege, setEnterMassege] = useState('');
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [messages, setMessages] = useState([]);
   const headerHeight = useHeaderHeight();
-  const snapPoints = useMemo(() => ['30%'], []); 
-  const bottomSheetRef = useRef(null);
+
+  const fetchMessages = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const messagesResponse = await fetch(`${BASE_URL}/users/chat_messages/${chat.chat_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (messagesResponse.ok) { 
+        const messagesData = await messagesResponse.json(); 
+        setMessages(messagesData); 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const newMessage = () => {
+    if (!enterMassege.trim()) return;
+    const socket = getSocket();
+    socket.emit('sendMessage', {
+      chat_id: chat.chat_id,
+      message_text: enterMassege
+    });
+    setEnterMassege('');
+    DeviceEventEmitter.emit('new_message');
+  };
+
+  useEffect(() => {
+    const socket = getSocket();
+    fetchMessages();
+    socket.emit('joinChat', chat.chat_id);
+    socket.on('newMessage', (newMessage) => {
+      setMessages((prev) => [newMessage, ...prev]);
+    });
+
+    return () => socket.off('newMessage');
+  }, [chat.chat_id]);
 
   useEffect(() => {
     const showPlain = Keyboard.addListener('keyboardWillShow', () => {
@@ -28,11 +68,6 @@ export function PrivateChatScreen({ navigation }) {
     };
   }, []);
 
-  const messages = Array.from({ length: 10 }, (_, i) => ({
-    id: i.toString(),
-    text: `Massege${i}`,
-  }));
-
   return (
     <View style={styles.container}>
       <Padding />
@@ -42,40 +77,45 @@ export function PrivateChatScreen({ navigation }) {
         </TouchableOpacity>
         <TouchableOpacity activeOpacity={1} onPress={() => {}}>
           <View style={styles.profileLink}>
-            <Image source={require('../assets/images/avatar.jpg')} style={styles.profileLinkAvatar}/>
+            <Image source={{uri: `${BASE_URL}${chat?.user?.avatar_url}`}} style={styles.profileLinkAvatar}/>
             <View style={styles.profileLinkInfo}>
               <View>
-                <Text style={styles.userName}>nikitaromanchik</Text>
-                <Text style={styles.name}>Nikita Romanchik</Text>
+                <Text style={styles.userName}>{chat?.user?.user_name}</Text>
+                <Text style={styles.name}>{chat?.user?.name}</Text>
               </View>
             </View>
           </View>
         </TouchableOpacity>
         <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
-          <More width={45} height={45}/>
+          <Ionicons name="ellipsis-horizontal" size={20} color={Colors.black} />
         </TouchableOpacity>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={headerHeight}>
         <View style={styles.flexOne}>
           <FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingTop: 6, paddingBottom: 6 }}
             style={styles.flexOne}
             data={messages}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.content}>
-                <Text>{item.text}</Text>
-              </View>
-            )}
+            keyExtractor={(item) => item.message_id.toString()}
+            renderItem={({ item }) => {
+              const isMyMessage = item.sender_id.toString() === currentUserId?.toString();
+              return (
+                <View style={[styles.messageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}>
+                  <View style={[styles.bubble, isMyMessage ? styles.myBubble : styles.theirBubble]}>
+                    <Text style={isMyMessage ? styles.myText : styles.theirText}>
+                      {item.message_text}
+                    </Text>
+                  </View>
+                </View>
+              );
+            }}
             inverted
             showsVerticalScrollIndicator={false}
           />
-          <View style={[styles.enterMessage, { paddingBottom: isKeyboardVisible ? 7 : 35 } ]}>
-            <TouchableOpacity style={styles.clipIcon} onPress={() => {}} activeOpacity={1}>
-              <Clip />
-            </TouchableOpacity>
+          <View style={[styles.enterMessage, { paddingBottom: isKeyboardVisible ? 5 : 20 } ]}>
             <View style={styles.sendMessage}>
               <TextInput
+                keyboardAppearance="light"
                 value={enterMassege}
                 onChangeText={setEnterMassege}
                 multiline={true}
@@ -84,9 +124,11 @@ export function PrivateChatScreen({ navigation }) {
                 maxLength={100}
                 placeholderTextColor={Colors.gray}
               />
-              {isKeyboardVisible && (
-                <Plain />
-              )}
+              <TouchableOpacity style={styles.plain} onPress={() => newMessage()} activeOpacity={1}>
+                {isKeyboardVisible && (
+                  <Plain />
+                )}
+              </TouchableOpacity>
             </View>
           </View>
         </View>
@@ -96,6 +138,46 @@ export function PrivateChatScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  plain: {
+    paddingHorizontal: 7,
+  },
+  messageContainer: {
+    width: '100%',
+    paddingHorizontal: 12,
+    marginVertical: 4,
+    flexDirection: 'row',
+  },
+  myMessage: { 
+    justifyContent: 'flex-end' 
+  },
+  theirMessage: { 
+    justifyContent: 'flex-start' 
+  },
+  bubble: {
+    padding: 10,
+    borderRadius: 15,
+    maxWidth: '75%',
+  },
+  myBubble: { 
+    backgroundColor: Colors.black, 
+    borderBottomRightRadius: 2 
+  },
+  theirBubble: { 
+    backgroundColor: Colors.liteBlack, 
+    borderBottomLeftRadius: 2 
+  },
+  myText: { 
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.white,
+    letterSpacing: 0.5, 
+  },
+  theirText: { 
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.white,
+    letterSpacing: 0.5, 
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -114,8 +196,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   moreIcon: {
-    paddingLeft: 1,
-    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 12
   },
   profileLink: {
     flexDirection: 'row',
@@ -153,22 +236,12 @@ const styles = StyleSheet.create({
   },
   enterMessage: {
     flexDirection: 'row',
-    gap:5,
-    paddingTop: 5,
     paddingHorizontal: 13,
-    backgroundColor: Colors.white,
-  },
-  clipIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.liteGray,
+    backgroundColor: 'transparent',
   },
   sendMessage: {
     flex: 1,
-    borderRadius: 50,
+    borderRadius: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     backgroundColor: Colors.liteGray,
@@ -177,10 +250,11 @@ const styles = StyleSheet.create({
   },
   enterMessageField: {
     backgroundColor: Colors.liteGray,
-    borderRadius: 50,
+    borderRadius: 20,
     paddingHorizontal: 15,
     paddingVertical: 9,
-    height: 42,
+    minHeight: 42,
+    maxHeight: 70,
     fontSize: 15,
     fontFamily: 'openSansSemiBold',
     letterSpacing: 0.5,

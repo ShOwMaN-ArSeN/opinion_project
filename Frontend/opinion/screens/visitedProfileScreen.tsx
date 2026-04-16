@@ -295,7 +295,9 @@ export function VisitedProfileScreen({ navigation, route }) {
                 <Text style={styles.userName}>{profile?.user_name}</Text>
               </View>
             </View>
-            <Text style={styles.biography}>{profile?.biography}</Text>
+            {profile?.biography ? (
+              <Text style={styles.biography}>{profile.biography}</Text>
+            ) : null}
             <View style={styles.profileLinks}>
               <TouchableOpacity onPress={() => {canSeeContent && navigation.navigate('visitedFollows', {user_id: user_id})}} activeOpacity={1}>
                 <Text style={styles.profileLinksText}>{followersCount} followers</Text>

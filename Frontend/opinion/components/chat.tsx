@@ -1,17 +1,21 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
+import { BASE_URL } from '../shared/tokens';
 
-export function Chat({ navigation }) {
+export function Chat({ navigation, chat, user_id }) {
+  const currentUserId = user_id;
   return(
-    <TouchableOpacity activeOpacity={1} onPress={() => {navigation.push('privateChat')}}>
+    <TouchableOpacity activeOpacity={1} onPress={() => {navigation.push('privateChat', {chat, currentUserId})}}>
       <View style={styles.chat}>
-        <Image source={require('../assets/images/avatar.jpg')} style={styles.chatAvatar}/>
+        <Image source={{uri: `${BASE_URL}${chat?.user?.avatar_url}`}} style={styles.chatAvatar}/>
         <View style={styles.chatInfo}>
           <View>
-            <Text style={styles.userName}>nikitaromanchik</Text>
-            <Text style={styles.lastMessage}>Hello</Text>
+            <Text style={styles.userName}>{chat?.user?.user_name}</Text>
+            <Text style={styles.lastMessage}>{chat?.lastMessage}</Text>
           </View>
-          <Text style={styles.lastMessageTime}>1h</Text>
+          <Text style={styles.lastMessageTime}>
+            {new Date(chat?.lastMessageTime).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit'})}
+          </Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -22,11 +26,12 @@ const styles = StyleSheet.create({
   chat: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 10,
+    paddingHorizontal: 12,
   },
   chatAvatar: {
-    width: 63,
-    height: 63,
+    width: 60,
+    height: 60,
     borderRadius: 50,
     marginRight: 10,
   },
@@ -43,13 +48,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   lastMessage: {
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: 'openSansSemiBold',
     color: Colors.gray,
     letterSpacing: 0.5,
   },
   lastMessageTime: {
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: 'openSansSemiBold',
     color: Colors.gray,
     letterSpacing: 0.5,

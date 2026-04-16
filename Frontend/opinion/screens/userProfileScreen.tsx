@@ -1,5 +1,5 @@
 import { useState, useEffect  } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking, Alert } from 'react-native';
+import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
 import Search from '../assets/images/search';
@@ -299,7 +299,9 @@ export function UserProfileScreen({ navigation }) {
                 <Text style={styles.userName}>{profile?.user_name}</Text>
               </View>
             </View>
-            <Text style={styles.biography}>{profile?.biography}</Text>
+            {profile?.biography ? (
+              <Text style={styles.biography}>{profile.biography}</Text>
+            ) : null}
             <View style={styles.profileLinks}>
               <TouchableOpacity onPress={() => {navigation.navigate('follows')}} activeOpacity={1}>
                 <Text style={styles.profileLinksText}>{profile?.followers_count} followers</Text>

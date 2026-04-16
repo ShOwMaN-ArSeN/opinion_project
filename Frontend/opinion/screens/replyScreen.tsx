@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
     alignItems: 'center',
     flexDirection: 'row',
-     marginTop: -25, 
+    marginTop: -25, 
   },
   bottomRowText: {
     fontSize: 13,
