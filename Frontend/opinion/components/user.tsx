@@ -57,18 +57,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   avatar: {
-    width: 50,
-    height: 50,
+    width: 45,
+    height: 45,
     borderRadius: 50,
     marginHorizontal: 8,
   },
   nameText: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: 'openSansMedium',
     color: Colors.gray,
   },
   userNameText: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: 'openSansMedium',
     color: Colors.black,
   },

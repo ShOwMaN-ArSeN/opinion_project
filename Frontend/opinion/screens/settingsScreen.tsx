@@ -31,7 +31,7 @@ export function SettingsScreen({ navigation, route }) {
   const confirmDeleteAccount = () => {
     Alert.alert('Are you sure?', 'Do you really want to delete account?', [
       {
-        text: 'Cansel',
+        text: 'Cancel',
         style: 'cancel',
       },
       {

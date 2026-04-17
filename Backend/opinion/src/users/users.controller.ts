@@ -184,6 +184,12 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('users_search_new_message')
+  usersSearchNewMessage(@Request() req, @Query('search') search: string) {
+    return this.usersService.usersSearchNewMessage(req.user.sub, search);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('posts_search')
   postsSearch(@Request() req, @Query('search') search: string) {
     return this.usersService.postsSearch(req.user.sub, search);

@@ -38,11 +38,11 @@ export function ChatsScreen({ navigation, route }) {
 
   useEffect(() => {
     fetchChats();
-    const newMessageSubscription = DeviceEventEmitter.addListener('new_message', () => {
+    const updateMessageSubscription = DeviceEventEmitter.addListener('update_message', () => {
       fetchChats();
     });
     return () => {
-      newMessageSubscription.remove();
+      updateMessageSubscription.remove();
     };
   }, [])
 
@@ -51,7 +51,7 @@ export function ChatsScreen({ navigation, route }) {
       <Padding />
       <View style={styles.header}>
         <Text style={styles.messagesText}>Messages</Text>
-        <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('newMessage')}} activeOpacity={1}>
+        <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('newMessage', {currentUserId})}} activeOpacity={1}>
           <Pencile />
         </TouchableOpacity>
       </View>

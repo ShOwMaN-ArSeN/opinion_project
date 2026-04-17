@@ -760,6 +760,32 @@ export class UsersService {
     const users_search = await this.prisma.users.findMany({
       where: {
         user_id: { not: user_id },
+        
+        OR: [
+          { name: { contains: query, mode: 'insensitive' } },
+          { user_name: { contains: query, mode: 'insensitive' } },
+        ],
+      },
+      take: 10,
+      select: {
+        user_id: true,
+        name: true,
+        user_name: true,
+        avatar_url: true,
+      },
+    });
+    
+    if (!users_search) {
+      throw new NotFoundException('Users not found');
+    }
+    return users_search
+  }
+
+  async usersSearchNewMessage(user_id: number, query: string) {
+    const users_search = await this.prisma.users.findMany({
+      where: {
+        user_id: { not: user_id },
+        is_private: false,
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { user_name: { contains: query, mode: 'insensitive' } },
@@ -1326,6 +1352,7 @@ export class UsersService {
           include: {
             users: {
               select: {
+                user_id: true,
                 name: true,
                 user_name: true,
                 avatar_url: true
@@ -1346,7 +1373,7 @@ export class UsersService {
         user: chat.chat_participants.find(p => p.user_id !== BigInt(user_id))?.users,
         messages: undefined,
         lastMessageTime: chat.messages[0].updated_at,
-        lastMessage: chat.messages[0].message_text || 'No messages yet',
+        lastMessage: chat.messages[0].message_text,
       };
     });
   }
@@ -1354,14 +1381,16 @@ export class UsersService {
   async chatMessages(chat_id: number) {
     const messages = await this.prisma.messages.findMany({
       where: { chat_id: chat_id },
+      select: {
+        message_id: true,
+        chat_id: true,
+        sender_id: true,
+        send_post_id: true,
+        message_text: true,
+      },
       orderBy: { created_at: 'desc' },
     });
-    return messages.map(message => ({
-      ...message,
-      message_id: message.message_id.toString(),
-      chat_id: message.chat_id.toString(),
-      sender_id: message.sender_id.toString(),
-    }));
+    return messages
   }
 
 

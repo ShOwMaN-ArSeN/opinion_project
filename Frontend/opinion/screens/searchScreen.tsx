@@ -27,6 +27,14 @@ export function SearchScreen({ navigation }) {
     }
   };
 
+  const header = () => {
+    return(
+    <View style={styles.suggested}>
+      <Text style={styles.suggestedText}>Follow suggestions</Text>
+    </View>
+    );
+  };
+
   useEffect(() => {
     fetchSuggestion();
   }, []);
@@ -62,6 +70,7 @@ export function SearchScreen({ navigation }) {
       keyExtractor={(item) => item.user_id.toString()}
       renderItem={({ item }) => (<User user={item} navigation={navigation}/>)}
       showsVerticalScrollIndicator={false}
+      ListHeaderComponent={header}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
       }
@@ -71,8 +80,19 @@ export function SearchScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-   topRow: {
-    padding: 12,
+  suggested: {
+    marginLeft: 12,
+    marginVertical: 10,
+  },
+  suggestedText: {
+    fontSize: 15,
+    color: Colors.gray,
+    letterSpacing: 0.5,
+    fontFamily: 'openSansSemiBold',
+  },
+  topRow: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
   },
   container: {
     flex: 1,

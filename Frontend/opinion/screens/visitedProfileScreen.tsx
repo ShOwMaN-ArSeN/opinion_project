@@ -22,6 +22,7 @@ export function VisitedProfileScreen({ navigation, route }) {
   const [followStatus, setFollowStatus] = useState(null);
   const [followersCount, setFollowersCount] = useState(null);
   const user_id = route.params.user_id;
+  const fromChat = route.params.fromChat;
   const canSeeContent = !profile?.is_private || followStatus === 'accepted';
 
   const renderBackdrop = useCallback((props) => (
@@ -37,6 +38,14 @@ export function VisitedProfileScreen({ navigation, route }) {
   const openLink = async () => {
     if (!profile?.link) return;
     await Linking.openURL(profile?.link);
+  };
+
+  const newMessage = () => {
+    if (fromChat) {
+      navigation.goBack();
+    } else {
+      // navigation.push('privateChat', { chat, currentUserId });
+    }
   };
 
   const fetchPosts = async () => {
@@ -320,7 +329,7 @@ export function VisitedProfileScreen({ navigation, route }) {
                   <Text style={styles.confirmButtonTextFollow}>Follow</Text>
                 </TouchableOpacity>
               )}
-              <ProfileButton title={'Message'} onPress={() => {}}/>
+              <ProfileButton title={'Message'} onPress={() => newMessage()}/>
             </View>
           </View>
         )}
