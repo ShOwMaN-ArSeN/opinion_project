@@ -194,7 +194,7 @@ export default function App() {
             <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/> 
+            <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'none'}}/> 
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="saved" component={SavedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="following" component={FollowingScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 

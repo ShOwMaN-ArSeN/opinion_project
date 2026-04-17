@@ -1,27 +1,52 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Image, TextInput, FlatList, DeviceEventEmitter, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
+import { StyleSheet, Text, View, Vibration, TouchableOpacity, Pressable, Image, Alert, TextInput, FlatList, DeviceEventEmitter, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { Padding } from '../components/padding';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../shared/tokens';
 import Back from '../assets/images/back';
+import * as Haptics from 'expo-haptics';
 import * as SecureStore from 'expo-secure-store';
 import Plain from '../assets/images/plain';
 import { BASE_URL } from '../shared/tokens';
 import { getSocket } from '../shared/socket';
 
 export function PrivateChatScreen({ navigation, route }) {
-  const { chat } = route.params;
-  const { currentUserId } = route.params;
+  const { chat, recipient, currentUserId } = route.params;
+  const [chatId, setChatId] = useState(chat?.chat_id || null);
   const [enterMassege, setEnterMassege] = useState('');
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [messages, setMessages] = useState([]);
   const headerHeight = useHeaderHeight();
+  const displayUser = chat?.user || recipient;
 
-  const fetchMessages = async () => {
+  const confirmDeleteMessage = (messageId) => {
+    Keyboard.dismiss();
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    Alert.alert('Delete message', 'Are you sure?', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteMessage(messageId);
+        }
+      }
+    ]);
+  };
+
+  const fetchMessages = async (chat_id) => {
+    if (!chat_id) return;
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
-      const messagesResponse = await fetch(`${BASE_URL}/users/chat_messages/${chat.chat_id}`, {
+      const messagesResponse = await fetch(`${BASE_URL}/users/chat_messages/${chat_id}`, {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (messagesResponse.ok) { 
@@ -36,24 +61,51 @@ export function PrivateChatScreen({ navigation, route }) {
   const newMessage = () => {
     if (!enterMassege.trim()) return;
     const socket = getSocket();
-    socket.emit('sendMessage', {
-      chat_id: chat.chat_id,
-      message_text: enterMassege
-    });
+    if (!chatId) {
+      socket.emit('newChat', {
+        recipient_id: recipient.user_id,
+        message_text: enterMassege
+      }, (response) => {
+        if (response?.chat_id) {
+          setChatId(response.chat_id);
+          setMessages([response.message]);
+        }
+      });
+    } else {
+      socket.emit('sendMessage', {
+        chat_id: chat.chat_id,
+        message_text: enterMassege
+      });
+    }
     setEnterMassege('');
-    DeviceEventEmitter.emit('new_message');
+    DeviceEventEmitter.emit('update_message');
+  };
+
+  const deleteMessage = (messageId) => {
+    const socket = getSocket();
+    socket.emit('deleteMessage', { message_id: messageId });
+    DeviceEventEmitter.emit('update_message');
   };
 
   useEffect(() => {
     const socket = getSocket();
-    fetchMessages();
-    socket.emit('joinChat', chat.chat_id);
-    socket.on('newMessage', (newMessage) => {
-      setMessages((prev) => [newMessage, ...prev]);
-    });
-
-    return () => socket.off('newMessage');
-  }, [chat.chat_id]);
+    if (chatId) {
+      fetchMessages(chatId);
+      socket.emit('joinChat', chatId);
+      socket.on('newMessage', (newMessage) => {
+        setMessages((prev) => [newMessage, ...prev]);
+      });
+      socket.on('messageDeleted', (data) => {
+        setMessages((prev) => prev.filter(msg => msg.message_id.toString() !== data.message_id.toString()));
+      });
+      return () => {
+        socket.off('newMessage');
+        socket.off('messageDeleted');
+      };
+    } else {
+      setMessages([]);
+    }
+  }, [chatId]);
 
   useEffect(() => {
     const showPlain = Keyboard.addListener('keyboardWillShow', () => {
@@ -75,19 +127,16 @@ export function PrivateChatScreen({ navigation, route }) {
         <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
           <Back />
         </TouchableOpacity>
-        <TouchableOpacity activeOpacity={1} onPress={() => {}}>
+        <TouchableOpacity style={styles.touchableProfileLink} activeOpacity={1} onPress={() => {navigation.navigate('visitedProfile', { user_id: displayUser.user_id, fromChat: true })}}>
           <View style={styles.profileLink}>
-            <Image source={{uri: `${BASE_URL}${chat?.user?.avatar_url}`}} style={styles.profileLinkAvatar}/>
+            <Image source={{uri: `${BASE_URL}${displayUser?.avatar_url}`}} style={styles.profileLinkAvatar}/>
             <View style={styles.profileLinkInfo}>
               <View>
-                <Text style={styles.userName}>{chat?.user?.user_name}</Text>
-                <Text style={styles.name}>{chat?.user?.name}</Text>
+                <Text style={styles.userName}>{displayUser?.user_name}</Text>
+                <Text style={styles.name}>{displayUser?.name}</Text>
               </View>
             </View>
           </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.moreIcon} onPress={() => {}} activeOpacity={1}>
-          <Ionicons name="ellipsis-horizontal" size={20} color={Colors.black} />
         </TouchableOpacity>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={headerHeight}>
@@ -100,13 +149,21 @@ export function PrivateChatScreen({ navigation, route }) {
             renderItem={({ item }) => {
               const isMyMessage = item.sender_id.toString() === currentUserId?.toString();
               return (
-                <View style={[styles.messageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}>
+                <Pressable 
+                  onLongPress={() => {
+                  if (isMyMessage) {
+                    confirmDeleteMessage(item.message_id);
+                  }
+                }}
+                  delayLongPress={400}
+                  style={() => [styles.messageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}
+                >
                   <View style={[styles.bubble, isMyMessage ? styles.myBubble : styles.theirBubble]}>
                     <Text style={isMyMessage ? styles.myText : styles.theirText}>
                       {item.message_text}
                     </Text>
                   </View>
-                </View>
+                </Pressable>
               );
             }}
             inverted
@@ -182,10 +239,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  touchableProfileLink: {
+    margin: 'auto'
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 2,
     paddingBottom: 5,
   },
