@@ -1364,6 +1364,9 @@ export class UsersService {
           orderBy: { created_at: 'desc' },
           take: 1,
         }
+      },
+      orderBy: {
+        updated_at: 'desc'
       }
     });
     return chats.map(chat => {
@@ -1372,9 +1375,24 @@ export class UsersService {
         chat_participants: undefined,
         user: chat.chat_participants.find(p => p.user_id !== BigInt(user_id))?.users,
         messages: undefined,
-        lastMessageTime: chat.messages[0].updated_at,
+        lastMessageTime: chat.messages[0].created_at,
         lastMessage: chat.messages[0].message_text,
       };
+    });
+  }
+
+  async deleteChat(chat_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      await tx.chat_participants.deleteMany({
+        where: { chat_id: chat_id }
+      });
+      await tx.messages.deleteMany({
+        where: { chat_id: chat_id }
+      });
+      const deletedChat = await tx.chats.delete({
+        where: { chat_id: chat_id }
+      });
+      return deletedChat
     });
   }
 
@@ -1387,11 +1405,81 @@ export class UsersService {
         sender_id: true,
         send_post_id: true,
         message_text: true,
+        posts: {
+          select: {
+            post_id: true,
+            content: true,
+            created_at: true,
+            users: {
+              select: {
+                user_name: true,
+                avatar_url: true,
+              }
+            }
+          }
+        }
       },
       orderBy: { created_at: 'desc' },
     });
     return messages
   }
+
+  async getChatIdByParticipants(user_one: number, user_two: number) {
+    const chat = await this.prisma.chats.findFirst({
+      where: {
+        AND: [
+          { chat_participants: { some: { user_id: user_one } } },
+          { chat_participants: { some: { user_id: user_two } } }
+        ]
+      },
+      include: {
+        chat_participants: {
+          where: {
+            user_id: user_two
+          },
+          include: {
+            users: {
+              select: {
+                user_id: true,
+                name: true,
+                user_name: true,
+                avatar_url: true
+              }
+            }
+          }
+        }
+      }
+    });
+    if (!chat) return null;
+    return {
+      chat_id: chat.chat_id,
+      user: chat.chat_participants[0]?.users
+    };
+  }
+
+  async userFollowingSend(user_id: number) {
+    return await this.prisma.$transaction(async (tx) => {
+      const followings = await tx.follows.findMany({
+        where: { 
+          follower_id: user_id,
+          status: 'accepted'
+        },
+        select: {
+          users_follows_following_idTousers: {
+            select: {
+              user_id: true,
+              name: true,
+              user_name: true,
+              avatar_url: true,
+            }
+          }
+        },
+        orderBy: { created_at: 'desc' }
+      });
+      return followings.map(item => item.users_follows_following_idTousers);
+    });
+  }
+
 
 
 

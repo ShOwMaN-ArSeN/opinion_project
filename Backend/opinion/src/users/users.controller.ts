@@ -273,9 +273,27 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
+  @Get('get_chat_id/:user_two')
+  getChatIdByParticipants(@Request() req, @Param('user_two') user_two: number) {
+    return this.usersService.getChatIdByParticipants(req.user.sub, user_two);
+  }
+
+  @UseGuards(AuthGuard)
+  @Delete('delete_chat/:chat_id')
+  async deleteChat(@Param('chat_id') chat_id: number) {
+    return this.usersService.deleteChat(chat_id);
+  }
+
+  @UseGuards(AuthGuard)
   @Get('chat_messages/:chat_id')
   chatMessages(@Param('chat_id') chat_id: number) {
     return this.usersService.chatMessages(chat_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('user_following_send')
+  async userFollowingSend(@Request() req) {
+    return this.usersService.userFollowingSend(req.user.sub);
   }
 
 

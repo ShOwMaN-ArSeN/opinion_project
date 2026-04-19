@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Vibration, TouchableOpacity, Pressable, Image, Alert, TextInput, FlatList, DeviceEventEmitter, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { Padding } from '../components/padding';
-import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../shared/tokens';
 import Back from '../assets/images/back';
 import * as Haptics from 'expo-haptics';
@@ -73,38 +72,41 @@ export function PrivateChatScreen({ navigation, route }) {
       });
     } else {
       socket.emit('sendMessage', {
-        chat_id: chat.chat_id,
+        chat_id: chatId,
         message_text: enterMassege
       });
     }
     setEnterMassege('');
-    DeviceEventEmitter.emit('update_message');
   };
 
   const deleteMessage = (messageId) => {
     const socket = getSocket();
     socket.emit('deleteMessage', { message_id: messageId });
-    DeviceEventEmitter.emit('update_message');
   };
 
   useEffect(() => {
     const socket = getSocket();
+    const handleNewMessage = (msg) => {
+      setMessages((prev) => {
+        if (prev.some(m => m.message_id === msg.message_id)) return prev;
+        return [msg, ...prev];
+      });
+      DeviceEventEmitter.emit('update_message');
+    };
+    socket.on('newMessage', handleNewMessage);
+    socket.on('messageDeleted', (data) => {
+      setMessages((prev) => prev.filter(msg => msg.message_id.toString() !== data.message_id.toString()));
+      DeviceEventEmitter.emit('update_message');
+      
+    });
     if (chatId) {
       fetchMessages(chatId);
       socket.emit('joinChat', chatId);
-      socket.on('newMessage', (newMessage) => {
-        setMessages((prev) => [newMessage, ...prev]);
-      });
-      socket.on('messageDeleted', (data) => {
-        setMessages((prev) => prev.filter(msg => msg.message_id.toString() !== data.message_id.toString()));
-      });
-      return () => {
-        socket.off('newMessage');
-        socket.off('messageDeleted');
-      };
-    } else {
-      setMessages([]);
     }
+    return () => {
+      socket.off('newMessage', handleNewMessage);
+      socket.off('messageDeleted');
+    };
   }, [chatId]);
 
   useEffect(() => {
@@ -129,26 +131,50 @@ export function PrivateChatScreen({ navigation, route }) {
         </TouchableOpacity>
         <TouchableOpacity style={styles.touchableProfileLink} activeOpacity={1} onPress={() => {navigation.navigate('visitedProfile', { user_id: displayUser.user_id, fromChat: true })}}>
           <View style={styles.profileLink}>
-            <Image source={{uri: `${BASE_URL}${displayUser?.avatar_url}`}} style={styles.profileLinkAvatar}/>
             <View style={styles.profileLinkInfo}>
-              <View>
-                <Text style={styles.userName}>{displayUser?.user_name}</Text>
-                <Text style={styles.name}>{displayUser?.name}</Text>
-              </View>
+              <Text style={styles.userName}>{displayUser?.user_name}</Text>
+              <Text style={styles.name}>{displayUser?.name}</Text>
             </View>
           </View>
         </TouchableOpacity>
+        <Image source={{uri: `${BASE_URL}${displayUser?.avatar_url}`}} style={styles.profileLinkAvatar}/>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={headerHeight}>
         <View style={styles.flexOne}>
           <FlatList
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ flexGrow: 1, paddingTop: 6, paddingBottom: 6 }}
             style={styles.flexOne}
             data={messages}
             keyExtractor={(item) => item.message_id.toString()}
             renderItem={({ item }) => {
               const isMyMessage = item.sender_id.toString() === currentUserId?.toString();
-              return (
+              if (item.send_post_id) {
+                return (
+                  <TouchableOpacity activeOpacity={1} onPress={() => navigation.push('reply', { post: item.posts })} style={[styles.postMessageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}
+                    onLongPress={() => {
+                      if (isMyMessage) {
+                        confirmDeleteMessage(item.message_id);
+                      }
+                    }}
+                    delayLongPress={400}
+                  >
+                    <View style={styles.postCard}>
+                      <View style={styles.postCardHeader}>
+                        <Image source={{ uri: `${BASE_URL}${item.posts?.users?.avatar_url}` }} style={styles.postAuthorAvatar} />
+                        <View>
+                          <Text style={styles.postAuthorName}>{item.posts?.users?.user_name}</Text>
+                          <Text style={styles.postDate}>
+                            {new Date(item.posts?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.postContentPreview} numberOfLines={2}>{item.posts?.content}</Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              }
+              return (    
                 <Pressable 
                   onLongPress={() => {
                   if (isMyMessage) {
@@ -195,6 +221,46 @@ export function PrivateChatScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  postMessageContainer: {
+  width: '100%',
+  paddingHorizontal: 12,
+  marginVertical: 4,
+  flexDirection: 'row',
+  },
+  postCard: {
+    backgroundColor: Colors.post,
+    borderRadius: 15,
+    padding: 10,
+    maxWidth: '75%',
+  },
+  postCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  postAuthorAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: 7,
+  },
+  postAuthorName: {
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
+  },
+  postDate: {
+    fontSize: 11,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.liteBlack,
+  },
+  postContentPreview: {
+    fontSize: 13,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5, 
+  },
   plain: {
     paddingHorizontal: 7,
   },
@@ -216,23 +282,21 @@ const styles = StyleSheet.create({
     maxWidth: '75%',
   },
   myBubble: { 
-    backgroundColor: Colors.black, 
-    borderBottomRightRadius: 2 
+    backgroundColor: Colors.liteBlack,
   },
   theirBubble: { 
-    backgroundColor: Colors.liteBlack, 
-    borderBottomLeftRadius: 2 
+    backgroundColor: Colors.liteGray,
   },
   myText: { 
     fontSize: 13,
     fontFamily: 'openSansSemiBold',
-    color: Colors.white,
+    color: Colors.black,
     letterSpacing: 0.5, 
   },
   theirText: { 
     fontSize: 13,
     fontFamily: 'openSansSemiBold',
-    color: Colors.white,
+    color: Colors.black,
     letterSpacing: 0.5, 
   },
   container: {
@@ -260,7 +324,6 @@ const styles = StyleSheet.create({
     borderRadius: 12
   },
   profileLink: {
-    flexDirection: 'row',
     alignItems: 'center',
   },
   profileLinkAvatar: {
@@ -270,7 +333,6 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   profileLinkInfo: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },

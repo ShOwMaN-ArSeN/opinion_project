@@ -28,12 +28,21 @@ export class ChatGateway implements OnGatewayConnection {
     this.server.to(`chat_${data.chat_id}`).emit('newMessage', message);
   }
 
+  @SubscribeMessage('sharePost')
+  async handleSharePost(@ConnectedSocket() client: Socket, @MessageBody() data: { recipient_ids: number[]; post_id: number }) {
+    const messages = await this.chatService.sharePost(client.data.user.sub, data.recipient_ids, data.post_id);
+    messages.forEach(message => {
+      this.server.to(`chat_${message.chat_id}`).emit('newMessage', message);
+    });
+  }
+
   @SubscribeMessage('newChat')
   async handleStartFirstChat(@ConnectedSocket() client: Socket, @MessageBody() data: { recipient_id: number; message_text: string }) {
-    const createdData  = await this.chatService.createChatAndMessage(client.data.user.sub, data.recipient_id, data.message_text);
-    const chat_id = createdData.chat_id;
-    client.join(`chat_${chat_id}`);
-    this.server.to(`chat_${chat_id}`).emit('newMessage', createdData); 
+    const message = await this.chatService.createChatAndMessage(client.data.user.sub, data.recipient_id, data.message_text);
+    const chatId = message.chat_id;
+    client.join(`chat_${chatId}`);
+    this.server.to(`chat_${chatId}`).emit('newMessage', message);
+    return { chat_id: chatId, message: message };
   }
 
   @SubscribeMessage('deleteMessage')

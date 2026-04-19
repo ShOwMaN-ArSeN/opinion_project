@@ -31,6 +31,7 @@ model chat_participants {
 model chats {
   chat_id           BigInt              @id @default(autoincrement())
   created_at        DateTime?           @default(now()) @db.Timestamp(6)
+  updated_at        DateTime?           @default(now()) @db.Timestamp(6)
   chat_participants chat_participants[]
   messages          messages[]
 }
@@ -68,20 +69,6 @@ model media {
   height        Int?      @default(0)
   created_at    DateTime? @default(now()) @db.Timestamp(6)
   posts         posts     @relation(fields: [media_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_media_post")
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-model messages {
-  message_id   BigInt    @id @default(autoincrement())
-  chat_id      BigInt
-  sender_id    BigInt
-  send_post_id BigInt?
-  message_text String
-  created_at   DateTime? @default(now()) @db.Timestamp(6)
-  updated_at   DateTime? @default(now()) @db.Timestamp(6)
-  chats        chats     @relation(fields: [chat_id], references: [chat_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_chat")
-  users        users     @relation(fields: [sender_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_sender")
-  posts        posts?    @relation(fields: [send_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_send_post_id")
 }
 
 model posts {
@@ -163,4 +150,16 @@ model refresh_tokens {
   expire           DateTime  @db.Timestamp(6)
   created_at       DateTime? @default(now()) @db.Timestamp(6)
   users            users     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_refresh_tokens_user")
+}
+
+model messages {
+  message_id   BigInt    @id @default(autoincrement())
+  chat_id      BigInt
+  sender_id    BigInt
+  send_post_id BigInt?
+  message_text String?
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  chats        chats     @relation(fields: [chat_id], references: [chat_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_chat")
+  users        users     @relation(fields: [sender_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_sender")
+  posts        posts?    @relation(fields: [send_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_send_post_id")
 }

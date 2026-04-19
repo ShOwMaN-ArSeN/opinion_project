@@ -32,7 +32,8 @@ const styles = StyleSheet.create({
     width: 45,
     height: 45,
     borderRadius: 50,
-    marginHorizontal: 8,
+    marginLeft: 12,
+    marginRight: 8,
   },
   nameText: {
     fontSize: 14,

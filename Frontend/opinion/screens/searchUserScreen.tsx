@@ -48,7 +48,7 @@ export function SearchUserScreen({ navigation }) {
         value={searchText}
         onChangeText={setSearchText}
         style={styles.search}
-        placeholder="Search"
+        placeholder="Search profiles"
         maxLength={30}
         placeholderTextColor={Colors.gray}
       />
