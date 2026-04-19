@@ -253,6 +253,15 @@ export function UserPost({ navigation, post, onEdit }) {
     navigation.push('reply', { post: post })
   }
 
+  const send = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    navigation.push('sendPost', { post: post })
+  }
+
   return(
     <View style={styles.container}>
       <Image source={{uri: `${BASE_URL}${post?.users?.avatar_url}`}} style={styles.avatar}/>
@@ -310,7 +319,7 @@ export function UserPost({ navigation, post, onEdit }) {
             )}
             <Text style={styles.bottomIconText}>{repostsCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => send()}>
             <Send width={21} height={21}/>
             <Text style={styles.bottomIconText}>{post?.send_count}</Text>
           </TouchableOpacity>

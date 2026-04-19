@@ -25,6 +25,7 @@ import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
 import { NotificationsScreen } from './screens/notificationsScreem'
 import { SearchUserScreen } from './screens/searchUserScreen';
+import { SendPostScreen } from './screens/sendPostScreen';
 import { FollowsScreen } from './screens/followsScreen';
 import { SearchPostsScreen } from './screens/searchPostsScreen';
 import { Create } from './components/create';
@@ -95,8 +96,7 @@ function CustomTabBar({ state, navigation }) {
   );
 }
 
-function BottomStack({ route }) {
-  const { currentUserId } = route.params; 
+function BottomStack() {
   return (
     <Tab.Navigator
       id="bottomStack"
@@ -109,7 +109,7 @@ function BottomStack({ route }) {
     >
       <Tab.Screen name="feeds" component={FeedsScreen} />
       <Tab.Screen name="notifications" component={NotificationsScreen} />
-      <Tab.Screen name="chats" component={ChatsScreen} initialParams={{ currentUserId }}/>
+      <Tab.Screen name="chats" component={ChatsScreen} />
       <Tab.Screen name="profile" component={UserProfileScreen} />
     </Tab.Navigator>
   );
@@ -190,18 +190,19 @@ export default function App() {
           <Stack.Navigator id="mainStack" initialRouteName={userToken ? "bottom" : "signIn"} screenOptions={{headerShown: false}}>
             <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="bottom" initialParams={{ currentUserId: userId }} component={BottomStack} options={{animation: 'none'}}/>
-            <Stack.Screen name="privateChat" component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
+            <Stack.Screen name="privateChat" initialParams={{ currentUserId: userId }} component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="newMessage" component={NewMessageScreen} options={{animation: 'none'}}/> 
+            <Stack.Screen name="newMessage" initialParams={{ currentUserId: userId }} component={NewMessageScreen} options={{animation: 'none'}}/> 
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="saved" component={SavedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="following" component={FollowingScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 
             <Stack.Screen name="searchUser" component={SearchUserScreen} options={{animation: 'none'}} />
+            <Stack.Screen name="sendPost" component={SendPostScreen} options={{animation: 'none'}} />
             <Stack.Screen name="searchPosts" component={SearchPostsScreen} options={{animation: 'none'}} />
             <Stack.Screen name="search" component={SearchScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
-            <Stack.Screen name="visitedProfile" component={VisitedProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="visitedProfile" initialParams={{ currentUserId: userId }} component={VisitedProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="follows" component={FollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="visitedFollows" component={VisitedFollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="reply" initialParams={{ currentUserId: userId }} component={ReplyScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />

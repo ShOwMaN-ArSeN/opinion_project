@@ -6,14 +6,22 @@ export class ChatService {
   constructor(private readonly prisma: PrismaService) {}
 
   async sendMessage(chat_id: number, sender_id: number, message_text: string) {
-    const message = this.prisma.messages.create({
-      data: {
-        chat_id: chat_id,
-        sender_id: sender_id,
-        message_text: message_text,
-      },
+    return this.prisma.$transaction(async (tx) => {
+      const message = await tx.messages.create({
+        data: {
+          chat_id: chat_id,
+          sender_id: sender_id,
+          message_text: message_text
+        },
+      });
+      await tx.chats.update({
+        where: { chat_id: chat_id },
+        data: { 
+          updated_at: new Date()
+        }
+      });
+      return message;
     });
-    return message;
   }
 
   async deleteMessage(message_id: number, sender_id: number) {
@@ -24,10 +32,20 @@ export class ChatService {
       },
     });
     if (!message) return null;
-    await this.prisma.messages.delete({
-      where: { message_id: message_id },
+    return await this.prisma.$transaction(async (tx) => {
+      if (message.send_post_id) {
+        await tx.posts.update({
+          where: { post_id: message.send_post_id },
+          data: {
+            send_count: { decrement: 1 }
+          }
+        });
+      }
+      await tx.messages.delete({
+        where: { message_id: message_id },
+      });
+      return message;
     });
-    return message;
   }
 
   async createChatAndMessage(sender_id: number, recipient_id: number, message_text: string) {
@@ -48,5 +66,47 @@ export class ChatService {
       });
       return message;
     });
+  }
+
+  async sharePost(sender_id: number, recipient_ids: number[], post_id: number) {
+    const results: any[] = [];
+    await this.prisma.posts.update({
+      where: { post_id: post_id },
+      data: {
+        send_count: {
+          increment: recipient_ids.length
+        }
+      }
+    }); 
+    for (const recipient_id of recipient_ids) {
+      const message = await this.prisma.$transaction(async (tx) => {
+        let chat = await tx.chats.findFirst({
+          where: {
+            AND: [
+              { chat_participants: { some: { user_id: sender_id } } },
+              { chat_participants: { some: { user_id: recipient_id } } },
+            ]
+          }
+        });
+        if (!chat) {
+          chat = await tx.chats.create({ data: {} });
+          await tx.chat_participants.createMany({
+            data: [
+              { chat_id: chat.chat_id, user_id: sender_id },
+              { chat_id: chat.chat_id, user_id: recipient_id },
+            ],
+          });
+        }
+        return await tx.messages.create({
+          data: {
+            chat_id: chat.chat_id,
+            sender_id: sender_id,
+            send_post_id: post_id
+          },
+        });
+      });
+      results.push(message);
+    }
+    return results;
   }
 }

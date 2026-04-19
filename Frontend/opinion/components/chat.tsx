@@ -1,11 +1,55 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image, Vibration, DeviceEventEmitter, Alert, Keyboard, Platform, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
+import * as Haptics from 'expo-haptics';
+import * as SecureStore from 'expo-secure-store';
 
-export function Chat({ navigation, chat, user_id }) {
-  const currentUserId = user_id;
+export function Chat({ navigation, chat }) {
+
+  const deleteChat = async (chat_id) => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const deleteChatResponse = await fetch(`${BASE_URL}/users/delete_chat/${chat_id}`, {
+        method: 'DELETE',
+        headers: {'Authorization': `Bearer ${accessToken}`}
+      });
+      if (deleteChatResponse.ok) {
+        DeviceEventEmitter.emit('update_message');
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const confirmDeleteChat = (chat_id) => {
+    Keyboard.dismiss();
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    Alert.alert('Delete chat', 'Are you sure?', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteChat(chat_id);
+        }
+      }
+    ]);
+  };
+
   return(
-    <TouchableOpacity activeOpacity={1} onPress={() => {navigation.push('privateChat', {chat, currentUserId})}}>
+    <TouchableOpacity 
+      activeOpacity={1} 
+      onPress={() => {navigation.push('privateChat', {chat})}}
+      onLongPress={() => confirmDeleteChat(chat?.chat_id)}
+      delayLongPress={400}
+    >
       <View style={styles.chat}>
         <Image source={{uri: `${BASE_URL}${chat?.user?.avatar_url}`}} style={styles.chatAvatar}/>
         <View style={styles.chatInfo}>

@@ -3,8 +3,9 @@ export const Colors = {
   white: '#ffffff',
   liteWhite: '#fbfbfb',
   liteGray: '#e3e4e6',
-  gray: '#6e6e6e',
-  liteBlack: '#7e7e7e',
+  post: '#a9a6a6',
+  gray: '#838383',
+  liteBlack: '#6d6c6c',
 }
 export const BASE_URL = 'http://192.168.1.69:3000';
 

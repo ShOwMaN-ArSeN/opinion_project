@@ -2,14 +2,12 @@ import { View, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 
+
 export function NewMessageUser({ navigation, user, user_id }) {
   const currentUserId = user_id;
   
   const newMessage = () => {
-    navigation.navigate('privateChat', { 
-      recipient: user,
-      currentUserId: currentUserId 
-    });
+    navigation.navigate('privateChat', { recipient: user, currentUserId: currentUserId });
   };
 
   return(

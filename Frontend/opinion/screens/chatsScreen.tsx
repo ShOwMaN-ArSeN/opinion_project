@@ -8,8 +8,7 @@ import { Chat } from '../components/chat';
 import { ChatsBaner } from '../components/chatsBaner';
 import { Padding } from '../components/padding';
 
-export function ChatsScreen({ navigation, route }) {
-  const { currentUserId } = route.params;
+export function ChatsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [chats, setChats] = useState([]);
 
@@ -51,7 +50,7 @@ export function ChatsScreen({ navigation, route }) {
       <Padding />
       <View style={styles.header}>
         <Text style={styles.messagesText}>Messages</Text>
-        <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('newMessage', {currentUserId})}} activeOpacity={1}>
+        <TouchableOpacity style={styles.pencilIcon} onPress={() => {navigation.navigate('newMessage')}} activeOpacity={1}>
           <Pencile />
         </TouchableOpacity>
       </View>
@@ -61,7 +60,7 @@ export function ChatsScreen({ navigation, route }) {
         style={styles.chatsFlatList}
         data={chats}
         keyExtractor={(item) => item.chat_id.toString()}
-        renderItem={({ item }) => (<Chat chat={item} navigation={navigation} user_id={currentUserId}/>)}
+        renderItem={({ item }) => (<Chat chat={item} navigation={navigation}/>)}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.empty}>

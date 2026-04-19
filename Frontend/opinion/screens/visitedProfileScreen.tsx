@@ -21,6 +21,7 @@ export function VisitedProfileScreen({ navigation, route }) {
   const [reposts, setReposts] = useState([]);
   const [followStatus, setFollowStatus] = useState(null);
   const [followersCount, setFollowersCount] = useState(null);
+  const { currentUserId } = route.params;
   const user_id = route.params.user_id;
   const fromChat = route.params.fromChat;
   const canSeeContent = !profile?.is_private || followStatus === 'accepted';
@@ -40,11 +41,27 @@ export function VisitedProfileScreen({ navigation, route }) {
     await Linking.openURL(profile?.link);
   };
 
-  const newMessage = () => {
+  const newMessage = async () => {
     if (fromChat) {
       navigation.goBack();
-    } else {
-      // navigation.push('privateChat', { chat, currentUserId });
+      return;
+    }
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const chatResponse = await fetch(`${BASE_URL}/users/get_chat_id/${user_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      if (chatResponse.ok) {
+        const responseText = await chatResponse.text();
+        const chatData = responseText ? JSON.parse(responseText) : null;
+        if (chatData?.chat_id) {
+          navigation.navigate('privateChat', { chat: chatData, currentUserId });
+        } else {
+          navigation.navigate('privateChat', { recipient: profile, currentUserId: currentUserId });
+        }
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
