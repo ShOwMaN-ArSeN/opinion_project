@@ -89,6 +89,7 @@ export function ReplyScreen({ navigation, route }) {
   const [isRepost, setIsRepost] = useState(post?.is_repost);
   const [isSave, setIsSave] = useState(post?.is_saved);
   const [repliesCount, setRepliesCount] = useState(post?.replies_count);
+  const [sendCount, setSendCount] = useState(post?.send_count);
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
   const snapPointsPost = useMemo(() => ['21%'], []);
@@ -220,7 +221,26 @@ export function ReplyScreen({ navigation, route }) {
           is_repost: newRepostState,
           reposts_count: newRepostsCount 
         });
-        DeviceEventEmitter.emit('new_post_repost');
+        DeviceEventEmitter.emit('new_post_repost', {
+          is_repost: newRepostState,
+          post: post
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const goToParent = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const parentPostRespons = await fetch(`${BASE_URL}/users/get_post/${post.parent_id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (parentPostRespons.ok) {
+        const parentPostData = await parentPostRespons.json();
+        console.log('qeqwqwe')
+        navigation.push('reply', { post: parentPostData});
       }
     } catch (error) {
       console.error(error);
@@ -239,6 +259,15 @@ export function ReplyScreen({ navigation, route }) {
     }
   }, [filter]);
 
+  const send = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    navigation.push('sendPost', { post: post })
+  }
+
   const header = useMemo(() => {
     return(
       <View>
@@ -255,6 +284,11 @@ export function ReplyScreen({ navigation, route }) {
                     {new Date(post?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
                   </Text>
                 </View>
+                {post?.parent_id && (
+                  <TouchableOpacity style={styles.parentLinkContainer} onPress={() => goToParent()} activeOpacity={1}>
+                    <Text style={styles.parentLinkText}>Go up</Text>
+                  </TouchableOpacity>
+                )} 
               </View>
             </View>
           </View>
@@ -305,9 +339,9 @@ export function ReplyScreen({ navigation, route }) {
             )}
             <Text style={styles.bottomIconText}>{repostsCount}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
+          <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => send()}>
             <Send width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{post?.send_count}</Text>
+            <Text style={styles.bottomIconText}>{sendCount}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.sortLine}>
@@ -329,7 +363,7 @@ export function ReplyScreen({ navigation, route }) {
         />
       </View>
     );
-  }, [post, visible, imageIndex, isSave, isLike, isRepost, filter, repliesCount, likesCount, repostsCount]);
+  }, [post, visible, imageIndex, isSave, isLike, isRepost, filter, repliesCount, likesCount, repostsCount, sendCount]);
 
   const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
@@ -410,8 +444,16 @@ export function ReplyScreen({ navigation, route }) {
         })
       );
     });
+    const updatePostSendSubscription = DeviceEventEmitter.addListener('new_send', () => {
+      setSendCount(prevCount => prevCount + 1);
+    });
+    const updatePostDeleteSendSubscription = DeviceEventEmitter.addListener('delete_send', () => {
+      setSendCount(prevCount => prevCount + 1);
+    });
 
     return () => {
+      updatePostSendSubscription.remove();
+      updatePostDeleteSendSubscription.remove();
       editPostSubscription.remove();
       newReplySubscription.remove();
       deleteReplySubscription.remove();
@@ -501,6 +543,20 @@ export function ReplyScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  parentLinkContainer: {
+    backgroundColor: Colors.black,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 6,
+  },
+  parentLinkText: {
+    color: Colors.white,
+    fontSize: 14,
+    fontFamily: 'openSansSemiBold',
+  },
   absoluteBottom: {
     position: 'absolute',
     left: 0,

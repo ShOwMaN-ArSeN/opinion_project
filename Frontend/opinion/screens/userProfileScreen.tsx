@@ -190,8 +190,18 @@ export function UserProfileScreen({ navigation }) {
     const newPostReplySubscription = DeviceEventEmitter.addListener('new_post_reply', () => {
       fetchReplies();
     });
-    const newPostRepostSubscription = DeviceEventEmitter.addListener('new_post_repost', () => {
-      fetchReposts();
+    const newPostRepostSubscription = DeviceEventEmitter.addListener('new_post_repost', (data) => {
+      if (data.is_repost === true) {
+        fetchReposts();
+      } else {
+        const updateItem = (item) => {
+          if (item.post_id === data.post.post_id) {
+            return { ...item, is_repost: false, reposts_count: item.reposts_count - 1 };
+          }
+          return item;
+        };
+        setReposts(prev => prev.map(updateItem));
+      }
     });
     const newFollowersSubscription = DeviceEventEmitter.addListener('new_followers', () => {
       fetchUserProfile();
