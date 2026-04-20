@@ -286,8 +286,8 @@ export class UsersController {
 
   @UseGuards(AuthGuard)
   @Get('chat_messages/:chat_id')
-  chatMessages(@Param('chat_id') chat_id: number) {
-    return this.usersService.chatMessages(chat_id);
+  chatMessages(@Request() req, @Param('chat_id') chat_id: number) {
+    return this.usersService.chatMessages(req.user.sub, chat_id);
   }
 
   @UseGuards(AuthGuard)

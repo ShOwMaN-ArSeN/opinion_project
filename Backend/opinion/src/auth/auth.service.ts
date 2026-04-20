@@ -65,7 +65,7 @@ export class AuthService {
     throw new NotFoundException('Token not found');
   }
 
-  async refreshTokens(refresh_token: string): Promise<{ access_token: string, refresh_token: string }> {
+  async refreshTokens(refresh_token: string): Promise<{ access_token: string, refresh_token: string, user_id: number }> {
     const tokens = await this.prisma.refresh_tokens.findMany({
       include: {
         users: true
@@ -102,7 +102,7 @@ export class AuthService {
       },
     });
     return {
-      access_token: new_access_token, refresh_token: new_refresh_token
+      access_token: new_access_token, refresh_token: new_refresh_token, user_id: validToken.user_id
     };
   }
 }

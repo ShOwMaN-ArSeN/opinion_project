@@ -3,7 +3,6 @@ export const Colors = {
   white: '#ffffff',
   liteWhite: '#fbfbfb',
   liteGray: '#e3e4e6',
-  post: '#a9a6a6',
   gray: '#838383',
   liteBlack: '#6d6c6c',
 }

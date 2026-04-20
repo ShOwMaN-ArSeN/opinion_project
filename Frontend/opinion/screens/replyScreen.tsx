@@ -260,7 +260,9 @@ export function ReplyScreen({ navigation, route }) {
           </View>
         </View>
         <View style={styles.mainContent}>
-          <Text style={styles.contentText}>{post?.content}</Text>
+          {post?.content && (
+            <Text style={styles.contentText}>{post?.content}</Text>
+          )}
           {post?.media && post?.media?.length > 0 && (
             <View style={styles.mediaWrapper}>
               <ScrollView 
@@ -628,13 +630,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginRight: 12,
     marginTop: 6,
-    marginBottom: 6,
   },
   mediaWrapper: {
     marginLeft: -60,
   },
   scrollMediaImage: {
     marginBottom: 5,
+    marginTop: 5,
   },
   scrollContent: {
     paddingLeft: 55,

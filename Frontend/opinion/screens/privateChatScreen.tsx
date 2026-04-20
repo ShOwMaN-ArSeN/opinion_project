@@ -9,6 +9,60 @@ import * as SecureStore from 'expo-secure-store';
 import Plain from '../assets/images/plain';
 import { BASE_URL } from '../shared/tokens';
 import { getSocket } from '../shared/socket';
+import { useVideoPlayer, VideoView } from 'expo-video';
+
+const PostMediaItem = ({ media, isSingle  }) => {
+  const uri = `${BASE_URL}${media.media_url}`;
+
+  const getMediaSize = () => {
+    if (isSingle) {
+      const aspectRatio = media.width / media.height;
+      return { 
+        width: '100%' as const, 
+        aspectRatio: aspectRatio,
+        maxHeight: 430
+      };
+    }
+    const SCALE = 0.6; 
+    const screenWidth = 240;
+    const maxHeight = 280;
+    const aspectRatio = media.width / media.height;
+
+    let finalWidth = screenWidth;
+    let finalHeight = screenWidth / aspectRatio;
+
+    if (finalHeight > maxHeight) {
+      finalHeight = maxHeight;
+      finalWidth = maxHeight * aspectRatio;
+    }
+    return { width: finalWidth * SCALE, height: finalHeight * SCALE };
+  };
+
+  const size = getMediaSize();
+  
+  const player = useVideoPlayer(uri, (player) => {
+    player.loop = true;
+    player.pause();
+  });
+
+  return (
+    <View style={{ borderRadius: 15, overflow: 'hidden', marginRight: isSingle ? 0 : 8, backgroundColor: '#000', ...size }}>
+      {media.media_type === 'video' ? (
+        <VideoView
+          player={player}
+          style={{ width: '100%', height: '100%' }}
+          nativeControls={false} 
+        />
+      ) : (
+        <Image 
+          source={{ uri }} 
+          style={{ width: '100%', height: '100%' }}
+          resizeMode="cover"
+        />
+      )}
+    </View>
+  );
+};
 
 export function PrivateChatScreen({ navigation, route }) {
   const { chat, recipient, currentUserId } = route.params;
@@ -80,8 +134,12 @@ export function PrivateChatScreen({ navigation, route }) {
   };
 
   const deleteMessage = (messageId) => {
+    const messageToDelete = messages.find(msg => msg.message_id === messageId);
     const socket = getSocket();
     socket.emit('deleteMessage', { message_id: messageId });
+     DeviceEventEmitter.emit('delete_send', { 
+      post_id: messageToDelete.post.post_id
+    });
   };
 
   useEffect(() => {
@@ -142,7 +200,6 @@ export function PrivateChatScreen({ navigation, route }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flexOne} keyboardVerticalOffset={headerHeight}>
         <View style={styles.flexOne}>
           <FlatList
-            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ flexGrow: 1, paddingTop: 6, paddingBottom: 6 }}
             style={styles.flexOne}
             data={messages}
@@ -151,7 +208,7 @@ export function PrivateChatScreen({ navigation, route }) {
               const isMyMessage = item.sender_id.toString() === currentUserId?.toString();
               if (item.send_post_id) {
                 return (
-                  <TouchableOpacity activeOpacity={1} onPress={() => navigation.push('reply', { post: item.posts })} style={[styles.postMessageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}
+                  <TouchableOpacity activeOpacity={1} onPress={() => navigation.push('reply', { post: item.post })} style={[styles.postMessageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}
                     onLongPress={() => {
                       if (isMyMessage) {
                         confirmDeleteMessage(item.message_id);
@@ -161,15 +218,25 @@ export function PrivateChatScreen({ navigation, route }) {
                   >
                     <View style={styles.postCard}>
                       <View style={styles.postCardHeader}>
-                        <Image source={{ uri: `${BASE_URL}${item.posts?.users?.avatar_url}` }} style={styles.postAuthorAvatar} />
+                        <Image source={{ uri: `${BASE_URL}${item.post?.users?.avatar_url}` }} style={styles.postAuthorAvatar} />
                         <View>
-                          <Text style={styles.postAuthorName}>{item.posts?.users?.user_name}</Text>
+                          <Text style={styles.postAuthorName}>{item.post?.users?.user_name}</Text>
                           <Text style={styles.postDate}>
-                            {new Date(item.posts?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
+                            {new Date(item.post?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
                           </Text>
                         </View>
                       </View>
-                      <Text style={styles.postContentPreview} numberOfLines={2}>{item.posts?.content}</Text>
+                      {item.post?.content && (
+                        <Text style={styles.postContentPreview} numberOfLines={2}>
+                          {item.post.content}
+                        </Text>
+                      )}
+                      {item.post?.media?.length > 0 && (
+                          <View style={{ marginTop: 6, width: '100%' }}>
+                            <PostMediaItem media={item.post.media[0]} isSingle={true} />
+                          </View>
+                        )
+                      }
                     </View>
                   </TouchableOpacity>
                 );
@@ -185,9 +252,7 @@ export function PrivateChatScreen({ navigation, route }) {
                   style={() => [styles.messageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}
                 >
                   <View style={[styles.bubble, isMyMessage ? styles.myBubble : styles.theirBubble]}>
-                    <Text style={isMyMessage ? styles.myText : styles.theirText}>
-                      {item.message_text}
-                    </Text>
+                    <Text style={isMyMessage ? styles.myText : styles.theirText}>{item.message_text}</Text>
                   </View>
                 </Pressable>
               );
@@ -222,21 +287,22 @@ export function PrivateChatScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   postMessageContainer: {
-  width: '100%',
-  paddingHorizontal: 12,
-  marginVertical: 4,
-  flexDirection: 'row',
-  },
+    width: '100%',
+    paddingHorizontal: 12,
+    marginVertical: 4,
+    flexDirection: 'row',
+    },
   postCard: {
-    backgroundColor: Colors.post,
+    backgroundColor: Colors.liteWhite,
     borderRadius: 15,
     padding: 10,
-    maxWidth: '75%',
+    maxWidth: '60%',
+    borderColor: Colors.liteGray,
+    borderWidth: 1,
   },
   postCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
   },
   postAuthorAvatar: {
     width: 40,
@@ -259,7 +325,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: 'openSansSemiBold',
     color: Colors.black,
-    letterSpacing: 0.5, 
+    letterSpacing: 0.5,
+    marginTop: 6,
   },
   plain: {
     paddingHorizontal: 7,
@@ -282,10 +349,10 @@ const styles = StyleSheet.create({
     maxWidth: '75%',
   },
   myBubble: { 
-    backgroundColor: Colors.liteBlack,
+    backgroundColor: Colors.liteGray,
   },
   theirBubble: { 
-    backgroundColor: Colors.liteGray,
+    backgroundColor: Colors.liteWhite,
   },
   myText: { 
     fontSize: 13,
