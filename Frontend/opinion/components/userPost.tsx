@@ -161,7 +161,10 @@ export function UserPost({ navigation, post, onEdit }) {
           is_repost: newRepostState,
           reposts_count: newRepostsCount 
         });
-        DeviceEventEmitter.emit('new_post_repost');
+        DeviceEventEmitter.emit('new_post_repost', {
+          is_repost: newRepostState,
+          post: post
+        });
       }
     } catch (error) {
       console.error(error);

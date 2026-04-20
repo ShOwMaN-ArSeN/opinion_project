@@ -367,7 +367,6 @@ export class UsersService {
       where: {
         AND: [
           {parent_id: null},
-          // {root_id: null},
           {NOT: { author_id: user_id } },
           {users: { is_private: false } }
       ]},
@@ -1511,6 +1510,40 @@ export class UsersService {
       });
       return followings.map(item => item.users_follows_following_idTousers);
     });
+  }
+
+  async getPostById(user_id: number, post_id: number) {
+    const post = await this.prisma.posts.findUnique({
+      where: { post_id: post_id },
+      include: {
+        media: true,
+        users: {
+          select: {
+            user_name: true,
+            avatar_url: true,
+          }
+        },
+        likes: {
+          where: { like_user_id: user_id }
+        },
+        reposts: {
+          where: { repost_user_id: user_id }
+        },
+        saved: {
+          where: { saved_user_id: user_id }
+        },
+      }
+    });
+    if (!post) throw new NotFoundException('Post not found');
+    return {
+      ...post,
+      is_like: post.likes.length > 0,
+      is_repost: post.reposts.length > 0,
+      is_saved: post.saved.length > 0,
+      likes: undefined,
+      reposts: undefined,
+      saved: undefined
+    };
   }
 
 

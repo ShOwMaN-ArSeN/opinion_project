@@ -229,7 +229,10 @@ export function UserReply({ navigation, post, onEdit }) {
           is_repost: newRepostState,
           reposts_count: newRepostsCount 
         });
-        DeviceEventEmitter.emit('new_post_repost');
+        DeviceEventEmitter.emit('new_post_repost', {
+          is_repost: newRepostState,
+          post: post
+        });
       }
     } catch (error) {
       console.error(error);
@@ -258,7 +261,10 @@ export function UserReply({ navigation, post, onEdit }) {
           is_repost: newRepostState,
           reposts_count: newRepostsCount 
         });
-        DeviceEventEmitter.emit('new_post_repost');
+        DeviceEventEmitter.emit('new_post_repost', {
+          is_repost: newRepostState,
+          post: post.posts_posts_parent_idToposts
+        });
       }
     } catch (error) {
       console.error(error);

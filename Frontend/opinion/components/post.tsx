@@ -168,7 +168,10 @@ export function Post({ navigation, post }) {
           is_repost: newRepostState,
           reposts_count: newRepostsCount 
         });
-        DeviceEventEmitter.emit('new_post_repost');
+        DeviceEventEmitter.emit('new_post_repost', {
+          is_repost: newRepostState,
+          post: post
+        });
       }
     } catch (error) {
       console.error(error);

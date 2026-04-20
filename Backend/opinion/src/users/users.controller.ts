@@ -296,6 +296,11 @@ export class UsersController {
     return this.usersService.userFollowingSend(req.user.sub);
   }
 
+  @UseGuards(AuthGuard)
+  @Get('get_post/:post_id')
+  async getPostById(@Request() req, @Param('post_id') post_id: number) {
+    return this.usersService.getPostById(req.user.sub, post_id);
+  }
 
 
 
