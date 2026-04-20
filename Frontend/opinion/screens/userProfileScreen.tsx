@@ -261,8 +261,52 @@ export function UserProfileScreen({ navigation }) {
       setReplies(prev => prev.map(updateItem));
       setReposts(prev => prev.map(updateItem));
     });
+    const updatePostSendSubscription = DeviceEventEmitter.addListener('new_send', (data) => {
+      const updateLogic = (post) => {
+        if (post.post_id === data.post_id) {
+          return { ...post, send_count: data.send_count };
+        }
+        if (post.posts_posts_parent_idToposts && post.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...post,
+            posts_posts_parent_idToposts: {
+              ...post.posts_posts_parent_idToposts,
+              send_count: data.send_count
+            }
+          };
+        }
+        return post;
+      };
+
+      setPosts(prev => prev.map(updateLogic));
+      setReplies(prev => prev.map(updateLogic));
+      setReposts(prev => prev.map(updateLogic));
+    });
+    const updatePostDeleteSendSubscription = DeviceEventEmitter.addListener('delete_send', (data) => {
+      const deleteLogic = (post) => {
+        if (post.post_id === data.post_id) {
+          return { ...post, send_count: post.send_count - 1 };
+        }
+        if (post.posts_posts_parent_idToposts && post.posts_posts_parent_idToposts.post_id === data.post_id) {
+          return {
+            ...post,
+            posts_posts_parent_idToposts: {
+              ...post.posts_posts_parent_idToposts,
+              send_count: post.posts_posts_parent_idToposts.send_count - 1
+            }
+          };
+        }
+        return post;
+      };
+
+      setPosts(prev => prev.map(deleteLogic));
+      setReplies(prev => prev.map(deleteLogic));
+      setReposts(prev => prev.map(deleteLogic));
+    });
 
     return () => {
+      updatePostSendSubscription.remove();
+      updatePostDeleteSendSubscription.remove();
       editPostSubscription.remove();
       deletePostSubscription.remove();
       newPostSubscription.remove();

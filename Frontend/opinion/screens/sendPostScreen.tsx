@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, TextInput, FlatList } from 'react-native';
+import { useState, useEffect } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, TextInput, FlatList, DeviceEventEmitter } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back';
@@ -25,6 +25,12 @@ export function SendPostScreen({ navigation, route }) {
     socket.emit('sharePost', {
       recipient_ids: selectedUsers,
       post_id: post.post_id
+    }, (response) => {
+      DeviceEventEmitter.emit('update_message');
+    });
+    DeviceEventEmitter.emit('new_send', { 
+      post_id: post.post_id,
+      send_count: post.send_count + selectedUsers.length
     });
     navigation.goBack();
   };

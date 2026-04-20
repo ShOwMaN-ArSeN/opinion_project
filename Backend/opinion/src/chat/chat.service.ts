@@ -96,6 +96,11 @@ export class ChatService {
               { chat_id: chat.chat_id, user_id: recipient_id },
             ],
           });
+        } else {
+          await tx.chats.update({
+            where: { chat_id: chat.chat_id },
+            data: { updated_at: new Date() }
+          });
         }
         return await tx.messages.create({
           data: {

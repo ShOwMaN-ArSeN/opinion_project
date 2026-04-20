@@ -786,12 +786,22 @@ export class UsersService {
       where: {
         user_id: { not: user_id },
         is_private: false,
+        chat_participants: {
+          none: {
+            chats: {
+              chat_participants: {
+                some: {
+                  user_id: user_id
+                }
+              }
+            }
+          }
+        },
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { user_name: { contains: query, mode: 'insensitive' } },
         ],
       },
-      take: 10,
       select: {
         user_id: true,
         name: true,
@@ -799,11 +809,7 @@ export class UsersService {
         avatar_url: true,
       },
     });
-    
-    if (!users_search) {
-      throw new NotFoundException('Users not found');
-    }
-    return users_search
+    return users_search;
   }
 
   async postsSearch(user_id: number, query: string) {
@@ -811,7 +817,6 @@ export class UsersService {
       where: {
         author_id: { not: user_id },
         parent_id: null, 
-        // root_id: null,
         content: { contains: query, mode: 'insensitive' },
         users: { is_private: false }
       },
@@ -1370,13 +1375,17 @@ export class UsersService {
       }
     });
     return chats.map(chat => {
+      let lastMessageText = chat.messages[0].message_text;
+      if (!lastMessageText && chat.messages[0].send_post_id) {
+      lastMessageText = "Post";
+    }
       return {
         chat_id: chat.chat_id,
         chat_participants: undefined,
         user: chat.chat_participants.find(p => p.user_id !== BigInt(user_id))?.users,
         messages: undefined,
         lastMessageTime: chat.messages[0].created_at,
-        lastMessage: chat.messages[0].message_text,
+        lastMessage: lastMessageText,
       };
     });
   }
@@ -1396,24 +1405,26 @@ export class UsersService {
     });
   }
 
-  async chatMessages(chat_id: number) {
+  async chatMessages(user_id: number, chat_id: number) {
     const messages = await this.prisma.messages.findMany({
       where: { chat_id: chat_id },
-      select: {
-        message_id: true,
-        chat_id: true,
-        sender_id: true,
-        send_post_id: true,
-        message_text: true,
+      include: {
         posts: {
-          select: {
-            post_id: true,
-            content: true,
-            created_at: true,
+          include: {
+            media: true,
+            likes: {
+              where: { like_user_id: user_id }
+            },
+            saved: {
+              where: { saved_user_id: user_id }
+            },
+            reposts: {
+              where: { repost_user_id: user_id }
+            },
             users: {
               select: {
                 user_name: true,
-                avatar_url: true,
+                avatar_url: true
               }
             }
           }
@@ -1421,7 +1432,29 @@ export class UsersService {
       },
       orderBy: { created_at: 'desc' },
     });
-    return messages
+    return messages.map((message) => {
+      const result: any = {
+        message_id: message.message_id,
+        chat_id: message.chat_id,
+        sender_id: message.sender_id,
+        send_post_id: message.send_post_id,
+        message_text: message.message_text,
+        created_at: message.created_at,
+        post: null
+      };
+      if (message.posts) {
+        result.post = {
+          ...message.posts,
+          is_like: message.posts.likes.length > 0,
+          is_repost: message.posts.reposts.length > 0,
+          is_saved: message.posts.saved.length > 0,
+          likes: undefined,
+          reposts: undefined,
+          saved: undefined,
+        };
+      }
+      return result;
+    });
   }
 
   async getChatIdByParticipants(user_one: number, user_two: number) {

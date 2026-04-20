@@ -150,18 +150,19 @@ export default function App() {
             setUserId(dataVerifyUser.user_id);
             initiateSocketConnection(accessToken);
           } else {
-            const response = await fetch(`${BASE_URL}/auth/refresh`, {
+            const refresh = await fetch(`${BASE_URL}/auth/refresh`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ refresh_token: refreshToken }),
             });
 
-            if (response.ok) {
-              const data = await response.json();
-              await SecureStore.setItemAsync('access_token', data.access_token);
-              await SecureStore.setItemAsync('refresh_token', data.refresh_token);
-              setUserToken(data.access_token);
-              initiateSocketConnection(data.access_token);
+            if (refresh.ok) {
+              const dataRefreshUser = await refresh.json();
+              await SecureStore.setItemAsync('access_token', dataRefreshUser.access_token);
+              await SecureStore.setItemAsync('refresh_token', dataRefreshUser.refresh_token);
+              setUserToken(dataRefreshUser.access_token);
+              setUserId(dataRefreshUser.user_id);
+              initiateSocketConnection(dataRefreshUser.access_token);
             } else {
               await SecureStore.deleteItemAsync('access_token');
               await SecureStore.deleteItemAsync('refresh_token');

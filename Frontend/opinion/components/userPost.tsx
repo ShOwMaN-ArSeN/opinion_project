@@ -76,6 +76,7 @@ export function UserPost({ navigation, post, onEdit }) {
   const [isSave, setIsSave] = useState(post?.is_saved);
   const [isLike, setIsLike] = useState(post?.is_like);
   const [replyesCount, setReplyesCount] = useState(post?.replies_count);
+  const [sendCount, setSendCount] = useState(post?.send_count);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
   const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
@@ -235,10 +236,11 @@ export function UserPost({ navigation, post, onEdit }) {
     setLikesCount(post.likes_count);
 
     setReplyesCount(post.replies_count);
+    setSendCount(post.send_count);
 
     setIsRepost(post.is_repost);
     setRepostsCount(post.reposts_count);
-  }, [post.is_saved, post.is_like, post.likes_count, post.replies_count, post.is_repost, post.reposts_count]); 
+  }, [post.is_saved, post.is_like, post.likes_count, post.replies_count, post.is_repost, post.reposts_count, post.send_count]); 
 
   const aboutPostClick = () => {
     bottomSheetPostRef.current.present()
@@ -321,7 +323,7 @@ export function UserPost({ navigation, post, onEdit }) {
           </TouchableOpacity>
           <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => send()}>
             <Send width={21} height={21}/>
-            <Text style={styles.bottomIconText}>{post?.send_count}</Text>
+            <Text style={styles.bottomIconText}>{sendCount}</Text>
           </TouchableOpacity>
         </View>
       </View>

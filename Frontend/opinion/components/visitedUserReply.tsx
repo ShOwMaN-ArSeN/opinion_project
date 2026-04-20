@@ -75,6 +75,7 @@ export function VisitedUserReply({ navigation, post }) {
   const [isSave, setIsSave] = useState(post?.is_saved);
   const [isLike, setIsLike] = useState(post?.is_like);
   const [replyesCount, setReplyesCount] = useState(post?.replies_count);
+  const [sendCount, setSendCount] = useState(post?.send_count);
   const [likesCount, setLikesCount] = useState(post?.likes_count);
   const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
@@ -83,6 +84,7 @@ export function VisitedUserReply({ navigation, post }) {
   const [isLikeRoot, setIsLikeRoot] = useState(post?.posts_posts_parent_idToposts?.is_like);
   const [likesCountRoot, setLikesCountRoot] = useState(post?.posts_posts_parent_idToposts?.likes_count);
   const [replyesCountRoot, setReplyesCountRoot] = useState(post?.posts_posts_parent_idToposts?.replies_count);
+  const [sendCountRoot, setSendCountRoot] = useState(post?.posts_posts_parent_idToposts?.send_count);
   const [repostsCountRoot, setRepostsCountRoot] = useState(post?.posts_posts_parent_idToposts?.reposts_count);
   const [isRepostRoot, setIsRepostRoot] = useState(post?.posts_posts_parent_idToposts?.is_repost);
 
@@ -143,6 +145,24 @@ export function VisitedUserReply({ navigation, post }) {
       console.error(error);
     }
   };
+
+  const send = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    navigation.push('sendPost', { post: post })
+  }
+
+  const sendRoot = () => {
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } else {
+      Vibration.vibrate(50);
+    }
+    navigation.push('sendPost', { post: post.posts_posts_parent_idToposts })
+  }
 
   const like = async () => {
     const newLikeState = !isLike;
@@ -291,6 +311,9 @@ export function VisitedUserReply({ navigation, post }) {
     setReplyesCount(post.replies_count);
     setReplyesCountRoot(post.posts_posts_parent_idToposts.replies_count);
 
+    setSendCount(post.send_count);
+    setSendCountRoot(post.posts_posts_parent_idToposts.send_count);
+
     setIsRepost(post.is_repost);
     setRepostsCount(post.reposts_count);
 
@@ -305,6 +328,8 @@ export function VisitedUserReply({ navigation, post }) {
     post.posts_posts_parent_idToposts.likes_count, 
     post.replies_count,
     post.posts_posts_parent_idToposts.replies_count,
+    post.send_count,
+    post.posts_posts_parent_idToposts.send_count,
     post.is_repost, 
     post.reposts_count,
     post.posts_posts_parent_idToposts.is_repost, 
@@ -399,9 +424,9 @@ export function VisitedUserReply({ navigation, post }) {
               )}
               <Text style={styles.bottomIconText}>{repostsCountRoot}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
+            <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => sendRoot()}>
               <Send width={21} height={21}/>
-              <Text style={styles.bottomIconText}>{post?.posts_posts_parent_idToposts?.send_count}</Text>
+              <Text style={styles.bottomIconText}>{sendCountRoot}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -471,9 +496,9 @@ export function VisitedUserReply({ navigation, post }) {
               )}
               <Text style={styles.bottomIconText}>{repostsCount}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => {}}>
+            <TouchableOpacity style={styles.bottomIcon} activeOpacity={1} onPress={() => send()}>
               <Send width={21} height={21}/>
-              <Text style={styles.bottomIconText}>{post?.send_count}</Text>
+              <Text style={styles.bottomIconText}>{sendCount}</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -30,10 +30,11 @@ export class ChatGateway implements OnGatewayConnection {
 
   @SubscribeMessage('sharePost')
   async handleSharePost(@ConnectedSocket() client: Socket, @MessageBody() data: { recipient_ids: number[]; post_id: number }) {
-    const messages = await this.chatService.sharePost(client.data.user.sub, data.recipient_ids, data.post_id);
-    messages.forEach(message => {
+    const message = await this.chatService.sharePost(client.data.user.sub, data.recipient_ids, data.post_id);
+    message.forEach(message => {
       this.server.to(`chat_${message.chat_id}`).emit('newMessage', message);
     });
+    return { message: message };
   }
 
   @SubscribeMessage('newChat')

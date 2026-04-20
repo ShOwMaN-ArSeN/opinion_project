@@ -104,8 +104,36 @@ export function FeedsScreen({ navigation }) {
         })
       );
     });
+    const updatePostSendSubscription = DeviceEventEmitter.addListener('new_send', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              send_count: data.send_count
+            };
+          }
+          return post;
+        })
+      );
+    });
+    const updatePostDeleteSendSubscription = DeviceEventEmitter.addListener('delete_send', (data) => {
+      setPosts(prev => 
+        prev.map(post => {
+          if (post.post_id === data.post_id) {
+            return { 
+              ...post, 
+              send_count: post.send_count - 1
+            };
+          }
+          return post;
+        })
+      );
+    });
 
     return () => {
+      updatePostSendSubscription.remove();
+      updatePostDeleteSendSubscription.remove();
       updatePostLikesSubscription.remove();
       updatePostReplySubscription.remove();
       updatePostDeleteReplySubscription.remove();
