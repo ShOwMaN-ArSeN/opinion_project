@@ -49,7 +49,7 @@ export function BlockUsersScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyText}>No blocks yet</Text>
+              <Text style={styles.emptyText}>No block users yet</Text>
             </View>
           }
         />

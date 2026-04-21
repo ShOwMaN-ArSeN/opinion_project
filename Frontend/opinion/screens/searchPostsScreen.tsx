@@ -110,7 +110,7 @@ export function SearchPostsScreen({ navigation }) {
         value={searchText}
         onChangeText={setSearchText}
         style={styles.search}
-        placeholder="Search"
+        placeholder="Search post"
         maxLength={30}
         placeholderTextColor={Colors.gray}
       />

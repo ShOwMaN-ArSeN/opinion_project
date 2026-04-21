@@ -1,5 +1,5 @@
-import { useState, useEffect  } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking } from 'react-native';
+import { useState, useEffect, useMemo, useRef, useCallback} from 'react';
+import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking, Share } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
 import Search from '../assets/images/search';
@@ -11,7 +11,9 @@ import { BASE_URL } from '../shared/tokens';
 import { UserPost } from '../components/userPost';
 import { Post } from '../components/post';
 import { UserReply } from '../components/userReply';
+import QRCode from 'react-native-qrcode-svg';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
+import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export function UserProfileScreen({ navigation }) {
   const [profile, setProfile] = useState(null);
@@ -20,6 +22,18 @@ export function UserProfileScreen({ navigation }) {
   const [reposts, setReposts] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
+  const snapPointsShare = useMemo(() => ['40'], []);
+  const bottomSheetShareRef = useRef<BottomSheetModal>(null);
+
+  const renderBackdrop = useCallback((props) => (
+    <BottomSheetBackdrop 
+      {...props}        
+      appearsOnIndex={0}
+      disappearsOnIndex={-1}
+      opacity={0.5} 
+      pressBehavior="close" 
+    />
+  ), []);
 
   const openLink = async () => {
     if (!profile?.link) return;
@@ -84,7 +98,7 @@ export function UserProfileScreen({ navigation }) {
     } catch (error) {
       console.error(error);
     }
-  }; 
+  };
 
   useEffect(() => {
     fetchUserProfile();
@@ -371,7 +385,7 @@ export function UserProfileScreen({ navigation }) {
             </View>
             <View style={styles.profileButton}>
               <ProfileButton title={'Edit profile'} onPress={() => navigation.navigate('editProfile', {profile})}/>
-              <ProfileButton title={'Share profile'} onPress={() => {}}/>
+              <ProfileButton title={'Share profile'} onPress={() => bottomSheetShareRef.current.present()}/>
             </View>
           </View>
         )}
@@ -383,7 +397,7 @@ export function UserProfileScreen({ navigation }) {
     <View style={styles.container}>
       <Padding />
       <Tabs.Container 
-        renderHeader={header} 
+        renderHeader={header}
         allowHeaderOverscroll={true}
         headerContainerStyle={{shadowColor: 'transparent'}}
         renderTabBar={(props) => (
@@ -460,11 +474,55 @@ export function UserProfileScreen({ navigation }) {
       </Tabs.Container> 
       
       <Edit visible={editVisible} post={selectedPost} onClose={() => setEditVisible(false)}/>
+
+      <BottomSheetModal
+        ref={bottomSheetShareRef}
+        snapPoints={snapPointsShare}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={styles.sheetBackground}
+      >
+        <BottomSheetView>
+          <View style={styles.qrContainer}>
+            <View>
+              <Text style={styles.qrText}>{profile?.name}</Text>
+              <Text style={styles.qrText}>@{profile?.user_name}</Text>
+            </View>
+            <QRCode
+              value={`https://ourapp.com{user_id}`}
+              size={200}
+              enableLinearGradient={true}
+              linearGradient={[Colors.black, Colors.gray]}
+              logo={require('../assets/images/logo.png')}
+              logoSize={50}
+              logoBackgroundColor='white'
+              logoBorderRadius={10}
+              logoMargin={2}
+            />
+          </View>
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  qrText: {
+    textAlign: 'center',
+    fontSize: 16,
+    fontFamily: 'openSansSemiBold',
+    color: Colors.black,
+    letterSpacing: 0.5,
+  },
+  qrContainer: {
+    margin: 'auto',
+    paddingTop: 10,
+    gap: 20
+  },
+  sheetBackground: {
+    backgroundColor: Colors.white,
+  },
   empty: {
     flex: 1, 
     alignItems: 'center', 

@@ -399,7 +399,7 @@ export function VisitedProfileScreen({ navigation, route }) {
                 <Text style={styles.userName}>{profile?.user_name}</Text>
               </View>
             </View>
-            {!isBlockedMe ? (
+            {!isBlockedMe && !isBlocked ? (
               <View>
                 {profile?.biography ? (
                   <Text style={styles.biography}>{profile.biography}</Text>
@@ -443,7 +443,7 @@ export function VisitedProfileScreen({ navigation, route }) {
         renderHeader={header} 
         allowHeaderOverscroll={true}
         headerContainerStyle={{shadowColor: 'transparent'}}
-        renderTabBar={(props) => !isBlockedMe ? ( 
+        renderTabBar={(props) => !isBlockedMe && !isBlocked ? ( 
           <MaterialTabBar 
             {...props}
             TabItemComponent={(itemProps) => (
@@ -457,72 +457,72 @@ export function VisitedProfileScreen({ navigation, route }) {
           />
         ) : null}
       >
-        {isBlockedMe ? (
-        <Tabs.Tab name="Blocked">
-          <Tabs.ScrollView >
-            <View style={styles.empty}>
-              <Text style={styles.emptyText}>Content not available</Text>
-            </View>
-          </Tabs.ScrollView>
-        </Tabs.Tab>
+        {isBlockedMe || isBlocked ? (
+          <Tabs.Tab name="Blocked">
+            <Tabs.ScrollView >
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>Content not available</Text>
+              </View>
+            </Tabs.ScrollView>
+          </Tabs.Tab>
         ) : (
           [
-              <Tabs.Tab name="Posts">
-                <Tabs.FlatList
-                  contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-                  style={styles.profileFlatList}
-                  data={canSeeContent ? posts : []}
-                  keyExtractor={(item) => item.post_id.toString()}
-                  renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
-                  ItemSeparatorComponent={() => <View style={styles.line}/>}
-                  showsVerticalScrollIndicator={false}
-                  ListEmptyComponent={
-                    <View style={styles.empty}>
-                      <Text style={styles.emptyText}>
-                        {!canSeeContent ? "This account is private, follow to see posts" : "Author hasn't any posts yet"}
-                      </Text>
-                    </View>
-                  }
-                />
-              </Tabs.Tab>,
+            <Tabs.Tab name="Posts">
+              <Tabs.FlatList
+                contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+                style={styles.profileFlatList}
+                data={canSeeContent ? posts : []}
+                keyExtractor={(item) => item.post_id.toString()}
+                renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
+                ItemSeparatorComponent={() => <View style={styles.line}/>}
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                  <View style={styles.empty}>
+                    <Text style={styles.emptyText}>
+                      {!canSeeContent ? "This account is private, follow to see posts" : "Author hasn't any posts yet"}
+                    </Text>
+                  </View>
+                }
+              />
+            </Tabs.Tab>,
 
-              <Tabs.Tab name="Replies"> 
-                <Tabs.FlatList 
-                  contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-                  style={styles.profileFlatList}
-                  data={canSeeContent ? replies : []}
-                  keyExtractor={(item) => item.post_id.toString()}
-                  renderItem={({ item }) => <VisitedUserReply post={item} navigation={navigation}/>}
-                  ItemSeparatorComponent={() => <View style={styles.line}/>}
-                  showsVerticalScrollIndicator={false}
-                  ListEmptyComponent={
-                    <View style={styles.empty}>
-                      <Text style={styles.emptyText}>
-                        {!canSeeContent ? "This account is private, follow to see replies" : "Author hasn't any replies yet"}
-                      </Text>
-                    </View>
-                  }
-                />
-              </Tabs.Tab >,
+            <Tabs.Tab name="Replies"> 
+              <Tabs.FlatList 
+                contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+                style={styles.profileFlatList}
+                data={canSeeContent ? replies : []}
+                keyExtractor={(item) => item.post_id.toString()}
+                renderItem={({ item }) => <VisitedUserReply post={item} navigation={navigation}/>}
+                ItemSeparatorComponent={() => <View style={styles.line}/>}
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                  <View style={styles.empty}>
+                    <Text style={styles.emptyText}>
+                      {!canSeeContent ? "This account is private, follow to see replies" : "Author hasn't any replies yet"}
+                    </Text>
+                  </View>
+                }
+              />
+            </Tabs.Tab >,
 
-              <Tabs.Tab name="Reposts"> 
-                <Tabs.FlatList 
-                  contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-                  style={styles.profileFlatList}
-                  data={canSeeContent ? reposts : []}
-                  keyExtractor={(item) => item.repost_id.toString()}
-                  renderItem={({item}) => <Post post={item} navigation={navigation}/>}
-                  ItemSeparatorComponent={() => <View style={styles.line}/>}
-                  showsVerticalScrollIndicator={false}
-                  ListEmptyComponent={
-                    <View style={styles.empty}>
-                      <Text style={styles.emptyText}>
-                        {!canSeeContent ? "This account is private, follow to see reposts" : "Author hasn't any reposts yet"}
-                      </Text>
-                    </View>
-                  }
-                />
-              </Tabs.Tab>
+            <Tabs.Tab name="Reposts"> 
+              <Tabs.FlatList 
+                contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+                style={styles.profileFlatList}
+                data={canSeeContent ? reposts : []}
+                keyExtractor={(item) => item.repost_id.toString()}
+                renderItem={({item}) => <Post post={item} navigation={navigation}/>}
+                ItemSeparatorComponent={() => <View style={styles.line}/>}
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={
+                  <View style={styles.empty}>
+                    <Text style={styles.emptyText}>
+                      {!canSeeContent ? "This account is private, follow to see reposts" : "Author hasn't any reposts yet"}
+                    </Text>
+                  </View>
+                }
+              />
+            </Tabs.Tab>
           ]
         )}
       </Tabs.Container> 
@@ -576,7 +576,7 @@ export function VisitedProfileScreen({ navigation, route }) {
               <Text style={styles.blockOption}>{"\u2022 "}They will now be able to follow you.</Text>
               <Text style={styles.blockOption}>{"\u2022 "}They will now able to message you directly.</Text>
               <Text style={styles.blockOption}>{"\u2022 "}They will now able to see your posts, replies and reposts.</Text>
-              <Text style={styles.blockOption}>{"\u2022 "}You will now see this user posts in feeds.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}You will now see this profile posts in feeds.</Text>
             </View>
           ) : (
             <View>
@@ -585,7 +585,7 @@ export function VisitedProfileScreen({ navigation, route }) {
               <Text style={styles.blockOption}>{"\u2022 "}They won't be able to follow you.</Text>
               <Text style={styles.blockOption}>{"\u2022 "}They won't be able to message you directly.</Text>
               <Text style={styles.blockOption}>{"\u2022 "}They won't be able to see your posts, replies and reposts.</Text>
-              <Text style={styles.blockOption}>{"\u2022 "}You won't see this user posts in feeds.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}You won't see this profile posts in feeds.</Text>
             </View>
           )}
           <TouchableOpacity style={styles.blockButton} onPress={() => block()} activeOpacity={1}>
@@ -605,10 +605,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   textBlockButton: {
-    fontSize: 16,
-    letterSpacing: 0.5,
-    color: Colors.white,
+    fontSize: 15,
     fontFamily: 'openSansSemiBold',
+    color: Colors.white,
+    letterSpacing: 0.5,
   },
   blockButton: {
     backgroundColor: Colors.black,

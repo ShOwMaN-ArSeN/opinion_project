@@ -80,7 +80,7 @@ export function UserPost({ navigation, post, onEdit }) {
   const [likesCount, setLikesCount] = useState(post?.likes_count);
   const [repostsCount, setRepostsCount] = useState(post?.reposts_count);
   const [isRepost, setIsRepost] = useState(post?.is_repost);
-  const snapPointsPost = useMemo(() => ['29%'], []);
+  const snapPointsPost = useMemo(() => ['33%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
@@ -352,25 +352,28 @@ export function UserPost({ navigation, post, onEdit }) {
         <BottomSheetView style={styles.bottomContentPost}>
           <View style={styles.bottomPost}>
             {isSave ? (
-              <Text style={styles.bottomPostText}>Unsave</Text>
+              <Text style={styles.bottomPostText}>Saved in profile</Text>
             ) : (
-              <Text style={styles.bottomPostText}>Save</Text>
+              <Text style={styles.bottomPostText}>Save post</Text>
             )}
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
               <Save fill={isSave ? "#000" : "#ffffff"}/>
             </TouchableOpacity>
           </View>
           <View style={styles.bottomPost}>
-            <Text style={styles.bottomPostText}>Edit</Text>
+            <Text style={styles.bottomPostText}>Edit post</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => editPost()} activeOpacity={1}>
               <EditPen />
             </TouchableOpacity>
           </View>
           <View style={styles.bottomPost}>
-            <Text style={styles.bottomPostDelete}>Delete</Text>
+            <Text style={styles.bottomPostDelete}>Delete post</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => confirmDeletePost()} activeOpacity={1}>
               <Trash />
             </TouchableOpacity>
+          </View>
+          <View style={styles.infoBox}>
+            <Text style={styles.infoText}>Deleting action won't be undone.</Text>
           </View>
         </BottomSheetView>
       </BottomSheetModal>
@@ -379,9 +382,20 @@ export function UserPost({ navigation, post, onEdit }) {
 }
 
 const styles = StyleSheet.create({
+  infoBox: {
+    paddingHorizontal: 20,
+    marginTop: 4,
+  },
+  infoText: {
+    fontSize: 14,
+    fontFamily: 'openSansRegular',
+    color: Colors.gray,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
   bottomContentPost: {
     paddingTop: 5,
-    paddingHorizontal: 20,
+    paddingHorizontal: 30,
   },
   bottomPost: {
     flexDirection: 'row',

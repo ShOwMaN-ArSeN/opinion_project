@@ -90,10 +90,9 @@ export function UserReply({ navigation, post, onEdit }) {
   const [repostsCountRoot, setRepostsCountRoot] = useState(post?.posts_posts_parent_idToposts?.reposts_count);
   const [isRepostRoot, setIsRepostRoot] = useState(post?.posts_posts_parent_idToposts?.is_repost);
 
-
-  const snapPointsPost = useMemo(() => ['29%'], []);
+  const snapPointsPost = useMemo(() => ['33%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
-  const snapPointsRootPost = useMemo(() => ['21%'], []);
+  const snapPointsRootPost = useMemo(() => ['19%'], []);
   const bottomSheetRootPostRef = useRef<BottomSheetModal>(null);
 
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
@@ -576,25 +575,28 @@ export function UserReply({ navigation, post, onEdit }) {
           <BottomSheetView style={styles.bottomContentPost}>
             <View style={styles.bottomPost}>
               {isSave ? (
-                <Text style={styles.bottomPostText}>Unsave</Text>
+                <Text style={styles.bottomPostText}>Saved in profile</Text>
               ) : (
-                <Text style={styles.bottomPostText}>Save</Text>
+                <Text style={styles.bottomPostText}>Save post</Text>
               )}
               <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
                 <Save fill={isSave ? "#000" : "#ffffff"}/>
               </TouchableOpacity>
             </View>
             <View style={styles.bottomPost}>
-              <Text style={styles.bottomPostText}>Edit</Text>
+              <Text style={styles.bottomPostText}>Edit post</Text>
               <TouchableOpacity style={styles.bottomPostRow} onPress={() => editPost()} activeOpacity={1}>
                 <EditPen />
               </TouchableOpacity>
             </View>
             <View style={styles.bottomPost}>
-              <Text style={styles.bottomPostDelete}>Delete</Text>
+              <Text style={styles.bottomPostDelete}>Delete post</Text>
               <TouchableOpacity style={styles.bottomPostRow} onPress={() => confirmDeletePost()} activeOpacity={1}>
                 <Trash />
               </TouchableOpacity>
+            </View>
+            <View style={styles.infoBox}>
+              <Text style={styles.infoText}>Deleting action won't be undone.</Text>
             </View>
           </BottomSheetView>
         </BottomSheetModal>
@@ -610,19 +612,16 @@ export function UserReply({ navigation, post, onEdit }) {
           <BottomSheetView style={styles.bottomContentPost}>
             <View style={styles.bottomPost}>
               {isSaveRoot ? (
-                <Text style={styles.bottomPostText}>Unsave</Text>
+                <Text style={styles.bottomPostText}>Saved in profile</Text>
               ) : (
-                <Text style={styles.bottomPostText}>Save</Text>
+                <Text style={styles.bottomPostText}>Save post</Text>
               )}
               <TouchableOpacity style={styles.bottomPostRow} onPress={() => saveRoot()} activeOpacity={1}>
                 <Save fill={isSaveRoot ? "#000" : "#ffffff"}/>
               </TouchableOpacity>
             </View>
-            <View style={styles.bottomPost}>
-              <Text style={styles.bottomPostTextRed}>Block</Text>
-              <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-                <Block width={24} height={24}/>
-              </TouchableOpacity>
+            <View style={styles.infoBox}>
+              <Text style={styles.infoText}>Only you can see your saved posts. The author won't be notified.</Text>
             </View>
           </BottomSheetView>
         </BottomSheetModal>
@@ -632,6 +631,17 @@ export function UserReply({ navigation, post, onEdit }) {
 }
 
 const styles = StyleSheet.create({
+  infoBox: {
+    paddingHorizontal: 20,
+    marginTop: 4,
+  },
+  infoText: {
+    fontSize: 14,
+    fontFamily: 'openSansRegular',
+    color: Colors.gray,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
   avatarColumn: {
     alignItems: 'center',
   },
@@ -649,7 +659,7 @@ const styles = StyleSheet.create({
   },
   bottomContentPost: {
     paddingTop: 5,
-    paddingHorizontal: 20,
+    paddingHorizontal: 30,
   },
   bottomPost: {
     flexDirection: 'row',
