@@ -8,6 +8,7 @@ import Heart from '../assets/images/heart';
 import Back from '../assets/images/back';
 import Go from '../assets/images/go';
 import Bell from '../assets/images/bell';
+import BlockProfile from '../assets/images/blockProfile';
 import Bookmark from '../assets/images/bookmark';
 import UserBox from '../assets/images/userBox';
 import * as SecureStore from 'expo-secure-store';
@@ -113,6 +114,10 @@ export function SettingsScreen({ navigation, route }) {
         <TouchableOpacity style={styles.iconSetting} onPress={() => {}} activeOpacity={1}>
           <Bell />
           <Text style={styles.settingText}>Notifications</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('blocks')}} activeOpacity={1}>
+          <BlockProfile width={29} height={29}/>
+          <Text style={styles.settingText}>Block</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.navigate('editProfile', {profile})} activeOpacity={1}>
           <View style={styles.privacy}>

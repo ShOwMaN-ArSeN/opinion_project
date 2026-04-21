@@ -92,6 +92,10 @@ export function UserProfileScreen({ navigation }) {
     fetchReplies();
     fetchReposts();
 
+    const blockSubscription = DeviceEventEmitter.addListener('block', () => {
+      fetchUserProfile();
+    });
+
     const editPostSubscription = DeviceEventEmitter.addListener('edit_post', () => {
       fetchPosts();
       fetchReplies();
@@ -315,6 +319,7 @@ export function UserProfileScreen({ navigation }) {
     });
 
     return () => {
+      blockSubscription.remove();
       updatePostSendSubscription.remove();
       updatePostDeleteSendSubscription.remove();
       editPostSubscription.remove();

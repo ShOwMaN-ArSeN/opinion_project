@@ -368,7 +368,17 @@ export class UsersService {
         AND: [
           {parent_id: null},
           {NOT: { author_id: user_id } },
-          {users: { is_private: false } }
+          {users: { is_private: false } },
+          {
+          users: {
+            blocks_blocks_blocked_idTousers: {
+              none: { blocker_id: user_id }
+            },
+            blocks_blocks_blocker_idTousers: {
+              none: { blocked_id: user_id }
+            }
+          }
+        }
       ]},
       take: 3,
       ...(cursor && {
@@ -759,7 +769,6 @@ export class UsersService {
     const users_search = await this.prisma.users.findMany({
       where: {
         user_id: { not: user_id },
-        
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { user_name: { contains: query, mode: 'insensitive' } },
@@ -795,6 +804,12 @@ export class UsersService {
               }
             }
           }
+        },
+        blocks_blocks_blocked_idTousers: {
+          none: { blocker_id: user_id }
+        },
+        blocks_blocks_blocker_idTousers: {
+          none: { blocked_id: user_id }
         },
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
@@ -879,6 +894,14 @@ export class UsersService {
             follow_id: true,
             status: true,
           },
+        },
+        blocks_blocks_blocked_idTousers: {
+          where: { blocker_id: user_id },
+          select: { block_id: true }
+        },
+        blocks_blocks_blocker_idTousers: {
+          where: { blocked_id: user_id },
+          select: { block_id: true }
         }
       }
     });
@@ -886,11 +909,13 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
     const follows = visited_user.follows_follows_following_idTousers;
-    const { follows_follows_following_idTousers, ...userData } = visited_user;
+    const { follows_follows_following_idTousers, blocks_blocks_blocked_idTousers, blocks_blocks_blocker_idTousers, ...userData } = visited_user;
     return {
       ...userData,
       follow_status: follows.length > 0 && follows[0].status,
       is_following: (follows_follows_following_idTousers as any[]).length > 0,
+      is_blocked: (blocks_blocks_blocked_idTousers as any[]).length > 0,
+      is_blocked_me: (blocks_blocks_blocker_idTousers as any[]).length > 0,
     };
   }
 
@@ -965,7 +990,6 @@ export class UsersService {
       where: {
         AND: [
           { parent_id: null },
-          // { root_id: null },
           { author_id: visited_user_id } 
       ]},
       include: {
@@ -1546,10 +1570,83 @@ export class UsersService {
     };
   }
 
+  async block(blocker_id: number, blocked_id: number) {
+    if (Number(blocker_id) === Number(blocked_id)) {
+      throw new BadRequestException('You cannot block yourself');
+    }
+    return await this.prisma.$transaction(async (tx) => {
+      const existingBlock = await tx.blocks.findUnique({
+        where: {
+          blocker_id_blocked_id: { blocker_id, blocked_id }
+        }
+      });
 
+      if (existingBlock) {
+        await tx.blocks.delete({
+          where: {
+            blocker_id_blocked_id: { blocker_id, blocked_id }
+          }
+        });
+        return { is_blocked: false };
+      } else {
+        await this.removeFollowIfExist(tx, blocker_id, blocked_id);
+        await this.removeFollowIfExist(tx, blocked_id, blocker_id);
+        await tx.blocks.create({
+          data: { blocker_id, blocked_id }
+        });
+        return { is_blocked: true };
+      }
+    });
+  }
 
+  private async removeFollowIfExist(tx: any, follower_id: number, following_id: number) {
+    const follow = await tx.follows.findUnique({
+      where: { follower_id_following_id: { follower_id, following_id } }
+    });
 
+    if (follow) {
+      await tx.follows.delete({
+        where: { follower_id_following_id: { follower_id, following_id } }
+      });
 
+      if (follow.status === 'accepted') {
+        await tx.users.update({
+          where: { user_id: follower_id },
+          data: { following_count: { decrement: 1 } }
+        });
+        await tx.users.update({
+          where: { user_id: following_id },
+          data: { followers_count: { decrement: 1 } }
+        });
+      } else {
+        await tx.users.update({
+          where: { user_id: following_id },
+          data: { pending_count: { decrement: 1 } }
+        });
+      }
+    }
+  }
+
+  async blocks(user_id: number) {
+    const blockedUsers = await this.prisma.users.findMany({
+      where: {
+        blocks_blocks_blocked_idTousers: {
+          some: {
+            blocker_id: user_id
+          }
+        }
+      },
+      select: {
+        user_id: true,
+        name: true,
+        user_name: true,
+        avatar_url: true,
+      },
+    });
+    return blockedUsers;
+  }
+
+  
 
 
   async getUserByEmail(email: string) {
