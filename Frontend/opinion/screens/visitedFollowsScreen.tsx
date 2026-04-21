@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { StyleSheet, Text, View, FlatList, TextInput, TouchableOpacity } from 'react-native';
+import { useState, useEffect } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { Padding } from '../components/padding';
@@ -141,7 +141,6 @@ const styles = StyleSheet.create({
   },
   followsFlatList: {
     flex: 1,
-    paddingHorizontal: 6,
   },
   list: {
     paddingTop: 10,

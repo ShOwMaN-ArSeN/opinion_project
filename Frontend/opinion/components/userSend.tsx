@@ -7,10 +7,7 @@ export function UserSend({ user, isSelected  }) {
   return(
     <View style={styles.user}>
       <View style={styles.avatarContainer}>
-        <Image 
-          source={{ uri: `${BASE_URL}${user?.avatar_url}` }} 
-          style={styles.avatar} 
-        />
+        <Image source={{ uri: `${BASE_URL}${user?.avatar_url}` }} style={styles.avatar}/>
         {isSelected && (
           <View style={styles.checkBadge}>
             <Chek />
@@ -34,7 +31,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: -2,
     bottom: -2,
-    backgroundColor: Colors.black, 
+    backgroundColor: Colors.white, 
     borderRadius: 10,
     width: 20,
     height: 20,

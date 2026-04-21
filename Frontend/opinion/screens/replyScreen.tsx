@@ -4,7 +4,7 @@ import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/
 import ImageView from "react-native-image-viewing";
 import { ScrollView } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
-import Report from '../assets/images/report';
+import Block from '../assets/images/block';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Colors } from '../shared/tokens';
 import { UserPost } from '../components/userPost';
@@ -531,9 +531,9 @@ export function ReplyScreen({ navigation, route }) {
             </TouchableOpacity>
           </View>
           <View style={styles.bottomPost}>
-            <Text style={styles.bottomPostTextRed}>Report</Text>
+            <Text style={styles.bottomPostTextRed}>Block</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-              <Report width={24} height={24}/>
+              <Block width={24} height={24}/>
             </TouchableOpacity>
           </View>
         </BottomSheetView>

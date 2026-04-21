@@ -6,6 +6,7 @@ import { ProfileButton } from '../components/profileButton';
 import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import { BASE_URL } from '../shared/tokens';
+import BlockProfile from '../assets/images/blockProfile';
 import { Post } from '../components/post';
 import Back from '../assets/images/back';
 import UserBox from '../assets/images/userBox';
@@ -15,12 +16,16 @@ import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/
 export function VisitedProfileScreen({ navigation, route }) {
   const snapPointsAbout = useMemo(() => ['38%'], []);
   const bottomSheetAdoutRef = useRef<BottomSheetModal>(null);
+  const snapPointsBlock = useMemo(() => ['51%'], []);
+  const bottomSheetBlockRef = useRef<BottomSheetModal>(null);
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
   const [reposts, setReposts] = useState([]);
   const [followStatus, setFollowStatus] = useState(null);
   const [followersCount, setFollowersCount] = useState(null);
+  const [isBlocked, setIsBlocked] = useState(null);
+  const [isBlockedMe, setIsBlockedMe] = useState(null);
   const { currentUserId } = route.params;
   const user_id = route.params.user_id;
   const fromChat = route.params.fromChat;
@@ -121,6 +126,8 @@ export function VisitedProfileScreen({ navigation, route }) {
         setProfile(visitedProfileData); 
         setFollowStatus(visitedProfileData?.follow_status);
         setFollowersCount(visitedProfileData?.followers_count);
+        setIsBlocked(visitedProfileData?.is_blocked);
+        setIsBlockedMe(visitedProfileData?.is_blocked_me);
       }
     } catch (error) {
       console.error(error);
@@ -144,6 +151,28 @@ export function VisitedProfileScreen({ navigation, route }) {
         } else if (followingResponseData.status === 'accepted') {
           setFollowersCount(prev => prev + 1);
         } 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const block = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const blockResponse = await fetch(`${BASE_URL}/users/block/${user_id}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (blockResponse.ok) { 
+        const blockResponseData = await blockResponse.json();
+        setIsBlocked(blockResponseData?.is_blocked);
+        if(blockResponseData?.is_blocked === true){
+          setFollowersCount(prev => (prev > 0 ? prev - 1 : 0));
+          setFollowStatus('unfollowed');
+        }
+        DeviceEventEmitter.emit('block');
+        bottomSheetBlockRef.current.dismiss();
       }
     } catch (error) {
       console.error(error);
@@ -354,11 +383,15 @@ export function VisitedProfileScreen({ navigation, route }) {
               <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
                 <Back />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {bottomSheetAdoutRef.current.present();}} activeOpacity={1}>
-                <UserBox />
-              </TouchableOpacity>
+              <View style={styles.headerMenu}>
+                <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {bottomSheetBlockRef.current.present();}} activeOpacity={1}>
+                  <BlockProfile width={29} height={29}/>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.sideMenuIcon} onPress={() => {bottomSheetAdoutRef.current.present();}} activeOpacity={1}>
+                  <UserBox />
+                </TouchableOpacity>
+              </View>
             </View>
-
             <View style={styles.profileInfoHeader}>
               <Image source={{uri: `${BASE_URL}${profile?.avatar_url}`}} style={styles.userPhoto}/>
               <View style={styles.profileText}>
@@ -366,33 +399,37 @@ export function VisitedProfileScreen({ navigation, route }) {
                 <Text style={styles.userName}>{profile?.user_name}</Text>
               </View>
             </View>
-            {profile?.biography ? (
-              <Text style={styles.biography}>{profile.biography}</Text>
+            {!isBlockedMe ? (
+              <View>
+                {profile?.biography ? (
+                  <Text style={styles.biography}>{profile.biography}</Text>
+                ) : null}
+                <View style={styles.profileLinks}>
+                  <TouchableOpacity onPress={() => {canSeeContent && navigation.navigate('visitedFollows', {user_id: user_id})}} activeOpacity={1}>
+                    <Text style={styles.profileLinksText}>{followersCount} followers</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => openLink()} activeOpacity={1}>
+                    <Text style={styles.profileLinksText}>{profile?.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.profileButton}>
+                  {followStatus === 'accepted' ? (
+                    <TouchableOpacity style={styles.confirmButton} onPress={() => follow()} activeOpacity={1}>
+                      <Text style={styles.confirmButtonText}>Unfollow</Text>
+                    </TouchableOpacity>
+                  ) : followStatus === 'pending' ? (
+                    <TouchableOpacity style={styles.confirmButtonRequested} onPress={() => follow()} activeOpacity={1}>
+                      <Text style={styles.confirmButtonTextFollow}>Requested</Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity style={styles.confirmButtonFollow} onPress={() => follow()} activeOpacity={1}>
+                      <Text style={styles.confirmButtonTextFollow}>Follow</Text>
+                    </TouchableOpacity>
+                  )}
+                  <ProfileButton title={'Message'} onPress={() => newMessage()}/>
+                </View>
+              </View>
             ) : null}
-            <View style={styles.profileLinks}>
-              <TouchableOpacity onPress={() => {canSeeContent && navigation.navigate('visitedFollows', {user_id: user_id})}} activeOpacity={1}>
-                <Text style={styles.profileLinksText}>{followersCount} followers</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => openLink()} activeOpacity={1}>
-                <Text style={styles.profileLinksText}>{profile?.link ? profile.link.replace(/^https?:\/\//, '') : ''}</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.profileButton}>
-              {followStatus === 'accepted' ? (
-                <TouchableOpacity style={styles.confirmButton} onPress={() => follow()} activeOpacity={1}>
-                  <Text style={styles.confirmButtonText}>Unfollow</Text>
-                </TouchableOpacity>
-              ) : followStatus === 'pending' ? (
-                <TouchableOpacity style={styles.confirmButtonRequested} onPress={() => follow()} activeOpacity={1}>
-                  <Text style={styles.confirmButtonTextFollow}>Requested</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity style={styles.confirmButtonFollow} onPress={() => follow()} activeOpacity={1}>
-                  <Text style={styles.confirmButtonTextFollow}>Follow</Text>
-                </TouchableOpacity>
-              )}
-              <ProfileButton title={'Message'} onPress={() => newMessage()}/>
-            </View>
           </View>
         )}
       </View>
@@ -406,7 +443,7 @@ export function VisitedProfileScreen({ navigation, route }) {
         renderHeader={header} 
         allowHeaderOverscroll={true}
         headerContainerStyle={{shadowColor: 'transparent'}}
-        renderTabBar={(props) => (
+        renderTabBar={(props) => !isBlockedMe ? ( 
           <MaterialTabBar 
             {...props}
             TabItemComponent={(itemProps) => (
@@ -418,64 +455,76 @@ export function VisitedProfileScreen({ navigation, route }) {
             getLabelText={(name) => name}
             labelStyle={{fontSize: 14, letterSpacing: 0.5, fontFamily: 'openSansSemiBold'}}
           />
-        )}
+        ) : null}
       >
-        <Tabs.Tab name="Posts">
-          <Tabs.FlatList
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-            style={styles.profileFlatList}
-            data={canSeeContent ? posts : []}
-            keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
-            ItemSeparatorComponent={() => <View style={styles.line}/>}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>
-                  {!canSeeContent ? "This account is private, follow to see posts" : "Author hasn't any posts yet"}
-                </Text>
-              </View>
-            }
-          />
+        {isBlockedMe ? (
+        <Tabs.Tab name="Blocked">
+          <Tabs.ScrollView >
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>Content not available</Text>
+            </View>
+          </Tabs.ScrollView>
         </Tabs.Tab>
+        ) : (
+          [
+              <Tabs.Tab name="Posts">
+                <Tabs.FlatList
+                  contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+                  style={styles.profileFlatList}
+                  data={canSeeContent ? posts : []}
+                  keyExtractor={(item) => item.post_id.toString()}
+                  renderItem={({ item }) => <Post post={item} navigation={navigation}/>}
+                  ItemSeparatorComponent={() => <View style={styles.line}/>}
+                  showsVerticalScrollIndicator={false}
+                  ListEmptyComponent={
+                    <View style={styles.empty}>
+                      <Text style={styles.emptyText}>
+                        {!canSeeContent ? "This account is private, follow to see posts" : "Author hasn't any posts yet"}
+                      </Text>
+                    </View>
+                  }
+                />
+              </Tabs.Tab>,
 
-        <Tabs.Tab name="Replies"> 
-          <Tabs.FlatList 
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-            style={styles.profileFlatList}
-            data={canSeeContent ? replies : []}
-            keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <VisitedUserReply post={item} navigation={navigation}/>}
-            ItemSeparatorComponent={() => <View style={styles.line}/>}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>
-                  {!canSeeContent ? "This account is private, follow to see replies" : "Author hasn't any replies yet"}
-                </Text>
-              </View>
-            }
-          />
-        </Tabs.Tab > 
+              <Tabs.Tab name="Replies"> 
+                <Tabs.FlatList 
+                  contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+                  style={styles.profileFlatList}
+                  data={canSeeContent ? replies : []}
+                  keyExtractor={(item) => item.post_id.toString()}
+                  renderItem={({ item }) => <VisitedUserReply post={item} navigation={navigation}/>}
+                  ItemSeparatorComponent={() => <View style={styles.line}/>}
+                  showsVerticalScrollIndicator={false}
+                  ListEmptyComponent={
+                    <View style={styles.empty}>
+                      <Text style={styles.emptyText}>
+                        {!canSeeContent ? "This account is private, follow to see replies" : "Author hasn't any replies yet"}
+                      </Text>
+                    </View>
+                  }
+                />
+              </Tabs.Tab >,
 
-        <Tabs.Tab name="Reposts"> 
-          <Tabs.FlatList 
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-            style={styles.profileFlatList}
-            data={canSeeContent ? reposts : []}
-            keyExtractor={(item) => item.repost_id.toString()}
-            renderItem={({item}) => <Post post={item} navigation={navigation}/>}
-            ItemSeparatorComponent={() => <View style={styles.line}/>}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>
-                  {!canSeeContent ? "This account is private, follow to see reposts" : "Author hasn't any reposts yet"}
-                </Text>
-              </View>
-            }
-          />
-        </Tabs.Tab>
+              <Tabs.Tab name="Reposts"> 
+                <Tabs.FlatList 
+                  contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+                  style={styles.profileFlatList}
+                  data={canSeeContent ? reposts : []}
+                  keyExtractor={(item) => item.repost_id.toString()}
+                  renderItem={({item}) => <Post post={item} navigation={navigation}/>}
+                  ItemSeparatorComponent={() => <View style={styles.line}/>}
+                  showsVerticalScrollIndicator={false}
+                  ListEmptyComponent={
+                    <View style={styles.empty}>
+                      <Text style={styles.emptyText}>
+                        {!canSeeContent ? "This account is private, follow to see reposts" : "Author hasn't any reposts yet"}
+                      </Text>
+                    </View>
+                  }
+                />
+              </Tabs.Tab>
+          ]
+        )}
       </Tabs.Container> 
 
       <BottomSheetModal
@@ -509,11 +558,77 @@ export function VisitedProfileScreen({ navigation, route }) {
           </View>
         </BottomSheetView>
       </BottomSheetModal>
+
+      <BottomSheetModal
+        ref={bottomSheetBlockRef}
+        snapPoints={snapPointsBlock}
+        enableDynamicSizing={false}
+        enablePanDownToClose={true}
+        backdropComponent={renderBackdrop}
+        backgroundStyle={styles.sheetBackground}
+      >
+        <BottomSheetView style={styles.bottomContent}>
+          <Image source={{uri: `${BASE_URL}${profile?.avatar_url}`}} style={styles.avatarBlock}/>
+          {isBlocked ? (
+            <View>
+              <Text style={styles.bottomContentText}>Unblock {profile?.user_name} ?</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They won't know that you unblocked them.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They will now be able to follow you.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They will now able to message you directly.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They will now able to see your posts, replies and reposts.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}You will now see this user posts in feeds.</Text>
+            </View>
+          ) : (
+            <View>
+              <Text style={styles.bottomContentText}>Block {profile?.user_name} ?</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They won't know that you blocked them.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They won't be able to follow you.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They won't be able to message you directly.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}They won't be able to see your posts, replies and reposts.</Text>
+              <Text style={styles.blockOption}>{"\u2022 "}You won't see this user posts in feeds.</Text>
+            </View>
+          )}
+          <TouchableOpacity style={styles.blockButton} onPress={() => block()} activeOpacity={1}>
+            <Text style={styles.textBlockButton}>{isBlocked ? 'Unblock' : 'Block'}</Text>
+          </TouchableOpacity>
+        </BottomSheetView>
+      </BottomSheetModal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  blockOption: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+    marginBottom: 16,
+  },
+  textBlockButton: {
+    fontSize: 16,
+    letterSpacing: 0.5,
+    color: Colors.white,
+    fontFamily: 'openSansSemiBold',
+  },
+  blockButton: {
+    backgroundColor: Colors.black,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 40, 
+    width: '100%',
+  },
+  headerMenu: {
+    flexDirection: 'row',
+    gap: 11,
+  },
+  avatarBlock: {
+    width: 80,
+    height: 80,
+    borderRadius: 50,
+    margin: 'auto',
+    marginBottom: 10,
+  },
   timestamp: {
     fontSize: 15,
     fontFamily: 'openSansMedium',

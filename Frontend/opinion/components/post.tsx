@@ -7,7 +7,7 @@ import Send from '../assets/images/send';
 import Save from '../assets/images/save';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
-import Report from '../assets/images/report';
+import Block from '../assets/images/block';
 import Unrepost from '../assets/images/unrepost';
 import Heart from '../assets/images/heart';
 import HeartRed from '../assets/images/heartRed';
@@ -316,9 +316,9 @@ export function Post({ navigation, post }) {
             </TouchableOpacity>
           </View>
           <View style={styles.bottomPost}>
-            <Text style={styles.bottomPostTextRed}>Report</Text>
+            <Text style={styles.bottomPostTextRed}>Block</Text>
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-              <Report width={24} height={24}/>
+              <Block width={24} height={24}/>
             </TouchableOpacity>
           </View>
         </BottomSheetView>

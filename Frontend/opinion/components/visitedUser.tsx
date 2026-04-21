@@ -3,7 +3,6 @@ import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 
 export function VisitedUser({ navigation, user }) {
-
   return(
     <View style={styles.user}>
       <TouchableOpacity style={styles.userClick} onPress={() => {navigation.navigate('visitedProfile', { user_id: user?.user_id })}} activeOpacity={1}>
@@ -30,18 +29,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   avatar: {
-    width: 50,
-    height: 50,
+    width: 45,
+    height: 45,
     borderRadius: 50,
-    marginHorizontal: 8,
+    marginLeft: 12,
+    marginRight: 8,
   },
   nameText: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: 'openSansMedium',
     color: Colors.gray,
   },
   userNameText: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: 'openSansMedium',
     color: Colors.black,
   },

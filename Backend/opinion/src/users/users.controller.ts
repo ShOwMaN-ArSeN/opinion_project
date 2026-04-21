@@ -302,6 +302,18 @@ export class UsersController {
     return this.usersService.getPostById(req.user.sub, post_id);
   }
 
+  @UseGuards(AuthGuard)
+  @Post('block/:user_id')
+  async block(@Request() req, @Param('user_id') user_id: number) {
+    return this.usersService.block(req.user.sub, user_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('blocks')
+  async blocks(@Request() req) {
+    return this.usersService.blocks(req.user.sub);
+  }
+
 
 
   

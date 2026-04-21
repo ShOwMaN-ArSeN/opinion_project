@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 import { Ionicons } from '@expo/vector-icons';
-import Report from '../assets/images/report';
+import Block from '../assets/images/block';
 import Save from '../assets/images/save';
 import Send from '../assets/images/send';
 import Replies from '../assets/images/replies';
@@ -538,9 +538,9 @@ export function VisitedUserReply({ navigation, post }) {
               </TouchableOpacity>
             </View>
             <View style={styles.bottomPost}>
-              <Text style={styles.bottomPostTextRed}>Report</Text>
+              <Text style={styles.bottomPostTextRed}>Block</Text>
               <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-                <Report width={24} height={24}/>
+                <Block width={24} height={24}/>
               </TouchableOpacity>
             </View>
           </BottomSheetView>
@@ -566,9 +566,9 @@ export function VisitedUserReply({ navigation, post }) {
               </TouchableOpacity>
             </View>
             <View style={styles.bottomPost}>
-              <Text style={styles.bottomPostTextRed}>Report</Text>
+              <Text style={styles.bottomPostTextRed}>Block</Text>
               <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-                <Report width={24} height={24}/>
+                <Block width={24} height={24}/>
               </TouchableOpacity>
             </View>
           </BottomSheetView>
