@@ -68,10 +68,13 @@ export function PrivateChatScreen({ navigation, route }) {
   const { chat, recipient, currentUserId } = route.params;
   const [chatId, setChatId] = useState(chat?.chat_id || null);
   const [enterMassege, setEnterMassege] = useState('');
+  const [currentChat, setCurrentChat] = useState(chat);
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [messages, setMessages] = useState([]);
   const headerHeight = useHeaderHeight();
   const displayUser = chat?.user || recipient;
+  const isBlocked = currentChat?.is_blocked || false;
+  const isBlockedMe = currentChat?.is_blocked_me || false;
 
   const confirmDeleteMessage = (messageId) => {
     Keyboard.dismiss();
@@ -93,6 +96,25 @@ export function PrivateChatScreen({ navigation, route }) {
         }
       }
     ]);
+  };
+
+  const refreshChatState = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const refreshChatResponse = await fetch(`${BASE_URL}/users/user_chats`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      
+      if (refreshChatResponse.ok) {
+        const allChats = await refreshChatResponse.json();
+        const updatedChatState = allChats.find(c => c.chat_id === chat.chat_id);
+        if (updatedChatState) {
+          setCurrentChat(updatedChatState);
+        }
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const fetchMessages = async (chat_id) => {
@@ -174,7 +196,11 @@ export function PrivateChatScreen({ navigation, route }) {
     const hidePlain = Keyboard.addListener('keyboardWillHide', () => {
       setKeyboardVisible(false); 
     });
+    const blockSubscription = DeviceEventEmitter.addListener('block', () => {
+      refreshChatState();
+    });
     return () => {
+      blockSubscription.remove();
       showPlain.remove();
       hidePlain.remove();
     };
@@ -252,7 +278,8 @@ export function PrivateChatScreen({ navigation, route }) {
                   style={() => [styles.messageContainer, isMyMessage ? styles.myMessage : styles.theirMessage]}
                 >
                   <View style={[styles.bubble, isMyMessage ? styles.myBubble : styles.theirBubble]}>
-                    <Text style={isMyMessage ? styles.myText : styles.theirText}>{item.message_text}</Text>
+                    <Text style={isMyMessage ? styles.myText : styles.theirText}>{item.message_text}
+                    </Text>
                   </View>
                 </Pressable>
               );
@@ -260,25 +287,38 @@ export function PrivateChatScreen({ navigation, route }) {
             inverted
             showsVerticalScrollIndicator={false}
           />
-          <View style={[styles.enterMessage, { paddingBottom: isKeyboardVisible ? 5 : 20 } ]}>
-            <View style={styles.sendMessage}>
-              <TextInput
-                keyboardAppearance="light"
-                value={enterMassege}
-                onChangeText={setEnterMassege}
-                multiline={true}
-                style={styles.enterMessageField}
-                placeholder="Message..."
-                maxLength={100}
-                placeholderTextColor={Colors.gray}
-              />
-              <TouchableOpacity style={styles.plain} onPress={() => newMessage()} activeOpacity={1}>
-                {isKeyboardVisible && (
-                  <Plain />
-                )}
-              </TouchableOpacity>
+          {!isBlockedMe && !isBlocked ? (
+            <View style={[styles.enterMessage, { paddingBottom: isKeyboardVisible ? 5 : 20 } ]}>
+              <View style={styles.sendMessage}>
+                <TextInput
+                  keyboardAppearance="light"
+                  value={enterMassege}
+                  onChangeText={setEnterMassege}
+                  multiline={true}
+                  style={styles.enterMessageField}
+                  placeholder="Message..."
+                  maxLength={100}
+                  placeholderTextColor={Colors.gray}
+                />
+                <TouchableOpacity style={styles.plain} onPress={() => newMessage()} activeOpacity={1}>
+                  {isKeyboardVisible && (
+                    <Plain />
+                  )}
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          ) : 
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>
+                {isBlocked ? `You blocked ${displayUser?.user_name}` 
+                : `${displayUser?.user_name} blocked you`}
+              </Text>
+              <Text style={styles.emptyTextGray}>
+                {isBlocked ? "You can't message this profile unless you unblock them." 
+                : `You can't message this profile.`}
+              </Text>
+            </View>
+          }
         </View>
       </KeyboardAvoidingView>
     </View>
@@ -286,6 +326,24 @@ export function PrivateChatScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  emptyTextGray: {
+    fontSize: 13,
+    fontFamily: 'openSansMedium',
+    color: Colors.gray,
+  },
+  emptyText: {
+    fontSize: 15,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+    marginBottom: 5,
+  },
+  empty: {
+    alignItems: 'center', 
+    marginBottom: 24,
+    borderTopColor: Colors.liteGray,
+    borderTopWidth: 1,
+    paddingTop: 10,
+  },
   postMessageContainer: {
     width: '100%',
     paddingHorizontal: 12,

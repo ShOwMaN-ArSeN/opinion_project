@@ -40,7 +40,11 @@ export function ChatsScreen({ navigation }) {
     const updateMessageSubscription = DeviceEventEmitter.addListener('update_message', () => {
       fetchChats();
     });
+    const blockSubscription = DeviceEventEmitter.addListener('block', () => {
+      fetchChats();
+    });
     return () => {
+      blockSubscription.remove();
       updateMessageSubscription.remove();
     };
   }, [])

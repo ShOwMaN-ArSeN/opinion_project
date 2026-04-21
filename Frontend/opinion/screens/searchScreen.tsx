@@ -58,7 +58,7 @@ export function SearchScreen({ navigation }) {
     </View>
     <View style={styles.topRow}>
       <TouchableOpacity style={styles.search} onPress={() => {navigation.navigate('searchPosts')}} activeOpacity={1}>
-        <Text style={styles.searchText}>Search</Text>
+        <Text style={styles.searchText}>Search post</Text>
       </TouchableOpacity>
     </View>
     <FlatList

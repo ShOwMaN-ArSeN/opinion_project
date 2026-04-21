@@ -92,7 +92,7 @@ export function ReplyScreen({ navigation, route }) {
   const [sendCount, setSendCount] = useState(post?.send_count);
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
-  const snapPointsPost = useMemo(() => ['21%'], []);
+  const snapPointsPost = useMemo(() => ['19%'], []);
   const bottomSheetPostRef = useRef<BottomSheetModal>(null);
   const photoMedia = post?.media?.filter(m => m.media_type === "photo") || [];
   const images = photoMedia.map(m => ({uri: `${BASE_URL}${m.media_url}`}));
@@ -522,19 +522,16 @@ export function ReplyScreen({ navigation, route }) {
         <BottomSheetView style={styles.bottomContentPost}>
           <View style={styles.bottomPost}>
             {isSave ? (
-              <Text style={styles.bottomPostText}>Unsave</Text>
+              <Text style={styles.bottomPostText}>Saved in profile</Text>
             ) : (
-              <Text style={styles.bottomPostText}>Save</Text>
+              <Text style={styles.bottomPostText}>Save post</Text>
             )}
             <TouchableOpacity style={styles.bottomPostRow} onPress={() => save()} activeOpacity={1}>
               <Save fill={isSave ? "#000" : "#ffffff"}/>
             </TouchableOpacity>
           </View>
-          <View style={styles.bottomPost}>
-            <Text style={styles.bottomPostTextRed}>Block</Text>
-            <TouchableOpacity style={styles.bottomPostRow} onPress={() => {}} activeOpacity={1}>
-              <Block width={24} height={24}/>
-            </TouchableOpacity>
+          <View style={styles.infoBox}>
+            <Text style={styles.infoText}>Only you can see your saved posts. The author won't be notified.</Text>
           </View>
         </BottomSheetView>
       </BottomSheetModal>
@@ -543,6 +540,17 @@ export function ReplyScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  infoBox: {
+    paddingHorizontal: 20,
+    marginTop: 4,
+  },
+  infoText: {
+    fontSize: 14,
+    fontFamily: 'openSansRegular',
+    color: Colors.gray,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
   parentLinkContainer: {
     backgroundColor: Colors.black,
     borderRadius: 16,
@@ -624,7 +632,7 @@ const styles = StyleSheet.create({
   },
   bottomContentPost: {
     paddingTop: 5,
-    paddingHorizontal: 20,
+    paddingHorizontal: 30,
   },
   bottomPost: {
     flexDirection: 'row',

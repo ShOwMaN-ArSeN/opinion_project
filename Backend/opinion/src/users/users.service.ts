@@ -1383,9 +1383,17 @@ export class UsersService {
                 user_id: true,
                 name: true,
                 user_name: true,
-                avatar_url: true
+                avatar_url: true,
+                blocks_blocks_blocked_idTousers: {
+                  where: { blocker_id: user_id },
+                  select: { block_id: true }
+                },
+                blocks_blocks_blocker_idTousers: {
+                  where: { blocked_id: user_id },
+                  select: { block_id: true }
+                }
               }
-            }
+            },
           }
         },
         messages: {
@@ -1398,17 +1406,22 @@ export class UsersService {
       }
     });
     return chats.map(chat => {
-      let lastMessageText = chat.messages[0].message_text;
-      if (!lastMessageText && chat.messages[0].send_post_id) {
-      lastMessageText = "Post";
-    }
+      const interlocutor = chat.chat_participants.find(p => p.user_id !== BigInt(user_id))?.users;
+      const lastMessage = chat.messages[0];
+      let lastMessageText = lastMessage?.message_text;
+      if (!lastMessageText && lastMessage?.send_post_id) {lastMessageText = "Post"}
       return {
         chat_id: chat.chat_id,
-        chat_participants: undefined,
-        user: chat.chat_participants.find(p => p.user_id !== BigInt(user_id))?.users,
-        messages: undefined,
+        user: {
+          user_id: interlocutor?.user_id,
+          name: interlocutor?.name,
+          user_name: interlocutor?.user_name,
+          avatar_url: interlocutor?.avatar_url,
+        },
         lastMessageTime: chat.messages[0].created_at,
         lastMessage: lastMessageText,
+        is_blocked: (interlocutor?.blocks_blocks_blocked_idTousers?.length || 0) > 0,
+        is_blocked_me: (interlocutor?.blocks_blocks_blocker_idTousers?.length || 0) > 0,
       };
     });
   }
