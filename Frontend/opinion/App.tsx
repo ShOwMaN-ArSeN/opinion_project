@@ -29,6 +29,7 @@ import { SendPostScreen } from './screens/sendPostScreen';
 import { FollowsScreen } from './screens/followsScreen';
 import { SearchPostsScreen } from './screens/searchPostsScreen';
 import { BlockUsersScreen } from './screens/blocksUsersScreen';
+import { NotificationsOptionsScreen } from './screens/notificationsOptionScreen';
 import { Create } from './components/create';
 import * as Haptics from 'expo-haptics';
 import Feeds from './assets/images/feeds';
@@ -209,6 +210,7 @@ export default function App() {
             <Stack.Screen name="visitedFollows" component={VisitedFollowsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="reply" initialParams={{ currentUserId: userId }} component={ReplyScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
             <Stack.Screen name="blocks" component={BlockUsersScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
+            <Stack.Screen name="notificationsOptions" component={NotificationsOptionsScreen} options={{animation: 'slide_from_right', animationDuration: 700}} />
           </Stack.Navigator>
         </BottomSheetModalProvider>
       </NavigationContainer>

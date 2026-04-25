@@ -6,9 +6,10 @@ import { ServeStaticModule } from '@nestjs/serve-static'
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ChatModule } from './chat/chat.module';
+import { NotificationModule } from './notification/notification.module';
 
 @Module({
-  imports: [OpinionModule, ServeStaticModule.forRoot({rootPath: 'A:/Opinion/Backend/photo', serveRoot: '/photo'}), AuthModule, UsersModule, ChatModule],
+  imports: [OpinionModule, ServeStaticModule.forRoot({rootPath: 'A:/Opinion/Backend/photo', serveRoot: '/photo'}), AuthModule, UsersModule, ChatModule, NotificationModule],
   controllers: [AppController],
   providers: [AppService],
 })
