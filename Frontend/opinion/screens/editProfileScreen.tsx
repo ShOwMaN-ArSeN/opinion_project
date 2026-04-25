@@ -74,21 +74,6 @@ export function EditProfileScreen({ navigation, route }) {
 
   const toggleSwitch = () => setIsOn(previousState => !previousState);
 
-  // const fetchUserInfo = async () => {
-  //   try {
-  //     const accessToken = await SecureStore.getItemAsync('access_token');
-  //     const userInfoResponse = await fetch(`${BASE_URL}/users/user_info`, {
-  //       headers: { 'Authorization': `Bearer ${accessToken}`}
-  //     });
-  //     if (userInfoResponse.ok) { 
-  //       const userInfoData = await userInfoResponse.json(); 
-  //       setInfo(userInfoData); 
-  //     }
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // };
-
   const updateUserInfo = async () => {
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
@@ -139,10 +124,6 @@ export function EditProfileScreen({ navigation, route }) {
       setSelectedImage(result.assets[0].uri);
     }
   };
-
-  // useEffect(() => {
-  //   fetchUserInfo();
-  // }, []);
 
   useEffect(() => {
     if (info) {

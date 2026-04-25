@@ -239,7 +239,6 @@ export function ReplyScreen({ navigation, route }) {
       });
       if (parentPostRespons.ok) {
         const parentPostData = await parentPostRespons.json();
-        console.log('qeqwqwe')
         navigation.push('reply', { post: parentPostData});
       }
     } catch (error) {
