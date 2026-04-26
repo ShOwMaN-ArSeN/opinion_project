@@ -115,32 +115,36 @@ model saved {
 }
 
 model users {
-  user_id                             BigInt              @id @default(autoincrement())
-  name                                String              @db.VarChar(50)
-  user_name                           String?             @unique @db.VarChar(30)
-  biography                           String?             @default("")
-  link                                String?             @default("")
-  email                               String              @unique @db.VarChar(50)
-  password_hash                       String
-  based_in                            String?             @default("") @db.VarChar(30)
-  avatar_url                          String?             @default("/photo/default.jpg")
-  is_private                          Boolean?            @default(false)
-  followers_count                     Int?                @default(0)
-  following_count                     Int?                @default(0)
-  pending_count                       Int?                @default(0)
-  created_at                          DateTime?           @default(now()) @db.Timestamp(6)
-  updated_at                          DateTime?           @default(now()) @db.Timestamp(6)
-  blocks_blocks_blocked_idTousers     blocks[]            @relation("blocks_blocked_idTousers")
-  blocks_blocks_blocker_idTousers     blocks[]            @relation("blocks_blocker_idTousers")
-  chat_participants                   chat_participants[]
-  follows_follows_follower_idTousers  follows[]           @relation("follows_follower_idTousers")
-  follows_follows_following_idTousers follows[]           @relation("follows_following_idTousers")
-  likes                               likes[]
-  messages                            messages[]
-  posts                               posts[]
-  refresh_tokens                      refresh_tokens[]
-  reposts                             reposts[]
-  saved                               saved[]
+  user_id                                              BigInt                  @id @default(autoincrement())
+  name                                                 String                  @db.VarChar(50)
+  user_name                                            String?                 @unique @db.VarChar(30)
+  biography                                            String?                 @default("")
+  link                                                 String?                 @default("")
+  email                                                String                  @unique @db.VarChar(50)
+  password_hash                                        String
+  based_in                                             String?                 @default("") @db.VarChar(30)
+  avatar_url                                           String?                 @default("/photo/default.jpg")
+  is_private                                           Boolean?                @default(false)
+  followers_count                                      Int?                    @default(0)
+  following_count                                      Int?                    @default(0)
+  pending_count                                        Int?                    @default(0)
+  created_at                                           DateTime?               @default(now()) @db.Timestamp(6)
+  updated_at                                           DateTime?               @default(now()) @db.Timestamp(6)
+  blocks_blocks_blocked_idTousers                      blocks[]                @relation("blocks_blocked_idTousers")
+  blocks_blocks_blocker_idTousers                      blocks[]                @relation("blocks_blocker_idTousers")
+  chat_participants                                    chat_participants[]
+  follows_follows_follower_idTousers                   follows[]               @relation("follows_follower_idTousers")
+  follows_follows_following_idTousers                  follows[]               @relation("follows_following_idTousers")
+  likes                                                likes[]
+  messages                                             messages[]
+  notification_settings                                notification_settings[]
+  notifications_notifications_recipient_user_idTousers notifications[]         @relation("notifications_recipient_user_idTousers")
+  notifications_notifications_sender_user_idTousers    notifications[]         @relation("notifications_sender_user_idTousers")
+  posts                                                posts[]
+  refresh_tokens                                       refresh_tokens[]
+  reposts                                              reposts[]
+  saved                                                saved[]
+  user_push_tokens                                     user_push_tokens[]
 }
 
 model refresh_tokens {
@@ -162,4 +166,36 @@ model messages {
   chats        chats     @relation(fields: [chat_id], references: [chat_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_chat")
   users        users     @relation(fields: [sender_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_message_sender")
   posts        posts?    @relation(fields: [send_post_id], references: [post_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_send_post_id")
+}
+
+model notification_settings {
+  notification_setting_id      BigInt   @id @default(autoincrement())
+  notification_setting_user_id BigInt
+  push_enabled                 Boolean? @default(true)
+  likes                        Boolean? @default(true)
+  repost                       Boolean? @default(true)
+  replies                      Boolean? @default(true)
+  message                      Boolean? @default(true)
+  new_follower                 Boolean? @default(true)
+  new_follow_request           Boolean? @default(true)
+  users                        users    @relation(fields: [notification_setting_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_notification_setting_user")
+}
+
+model notifications {
+  notification_id                              BigInt    @id @default(autoincrement())
+  recipient_user_id                            BigInt
+  sender_user_id                               BigInt
+  type                                         String    @db.VarChar(20)
+  entity_id                                    BigInt?
+  is_read                                      Boolean?  @default(false)
+  created_at                                   DateTime? @default(now()) @db.Timestamp(6)
+  users_notifications_recipient_user_idTousers users     @relation("notifications_recipient_user_idTousers", fields: [recipient_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_recipient_user_id")
+  users_notifications_sender_user_idTousers    users     @relation("notifications_sender_user_idTousers", fields: [sender_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_sender_user_id")
+}
+
+model user_push_tokens {
+  token_id           BigInt @id @default(autoincrement())
+  push_token_user_id BigInt
+  push_token         String @unique @db.VarChar(255)
+  users              users  @relation(fields: [push_token_user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user_token")
 }

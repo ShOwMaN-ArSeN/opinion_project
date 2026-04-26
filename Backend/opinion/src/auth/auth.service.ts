@@ -48,11 +48,30 @@ export class AuthService {
     }
     const randomUsername = email.split('@')[0] + Math.floor(Math.random() * 10000);
     const passwordHash = await bcrypt.hash(pass, 10);
-    const newUser = await this.usersService.createUser(name, randomUsername, email, passwordHash);
-    return newUser;
+    return this.prisma.$transaction(async (tx) => {
+      const newUser = await tx.users.create({
+        data: {
+          name,
+          user_name: randomUsername,
+          email,
+          password_hash: passwordHash,
+        },
+      });
+      await tx.notification_settings.create({
+        data: {
+          notification_setting_user_id: newUser.user_id,
+        },
+      });
+      return newUser;
+    });
   }
 
-  async logOut(refresh_token: string){
+  async logOut(refresh_token: string, push_token: string){
+    if (push_token) {
+      await this.prisma.user_push_tokens.deleteMany({
+        where: { push_token: push_token },
+      });
+    }
     const tokens = await this.prisma.refresh_tokens.findMany();
     for (const token of tokens) {
       if (await bcrypt.compare(refresh_token, token.token_hash)) {

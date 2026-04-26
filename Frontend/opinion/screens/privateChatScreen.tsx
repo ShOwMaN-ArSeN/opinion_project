@@ -159,9 +159,10 @@ export function PrivateChatScreen({ navigation, route }) {
     const messageToDelete = messages.find(msg => msg.message_id === messageId);
     const socket = getSocket();
     socket.emit('deleteMessage', { message_id: messageId });
-     DeviceEventEmitter.emit('delete_send', { 
-      post_id: messageToDelete.post.post_id
-    });
+    const postId = messageToDelete?.post?.post_id;
+    if (postId) {
+      DeviceEventEmitter.emit('delete_send', { post_id: postId });
+    }
   };
 
   useEffect(() => {

@@ -291,9 +291,9 @@ export class UsersController {
   }
 
   @UseGuards(AuthGuard)
-  @Get('user_following_send')
-  async userFollowingSend(@Request() req) {
-    return this.usersService.userFollowingSend(req.user.sub);
+  @Get('user_chats_send')
+  async userChatsSend(@Request() req) {
+    return this.usersService.userChatsSend(req.user.sub);
   }
 
   @UseGuards(AuthGuard)

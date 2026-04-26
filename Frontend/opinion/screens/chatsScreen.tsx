@@ -68,7 +68,7 @@ export function ChatsScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <ChatsBaner />
+            <ChatsBaner navigation={navigation}/>
           </View>
         }
         refreshControl={

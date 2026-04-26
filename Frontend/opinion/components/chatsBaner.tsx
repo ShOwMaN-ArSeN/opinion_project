@@ -1,15 +1,15 @@
 import { View, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
 import { Colors } from '../shared/tokens';
 
-export function ChatsBaner() {
+export function ChatsBaner({ navigation }) {
   return(
     <View style={styles.chatsBaner}>
       <Image source={require('../assets/images/notification.png')} style={styles.chatsBanerPhoto}/>
       <View style={styles.chatsBanerText}>
         <Text style={styles.upText}>Never miss a message</Text>
-        <Text style={styles.downText}>Turn on notification for your new inbox</Text>
+        <Text style={styles.downText}>Turn on notification to never miss new events</Text>
       </View>
-      <TouchableOpacity style={styles.turnButton} activeOpacity={1}>
+      <TouchableOpacity style={styles.turnButton} activeOpacity={1} onPress={() => navigation.navigate('notificationsOptions')}>
         <Text style={styles.turnButtonText}>Turn on notificatios</Text>
       </TouchableOpacity>
     </View>
@@ -50,7 +50,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 40,
     paddingHorizontal: 8, 
-    width: '50%',
   },
   turnButtonText: {
     fontSize: 14,

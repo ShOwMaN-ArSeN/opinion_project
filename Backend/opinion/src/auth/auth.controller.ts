@@ -16,8 +16,8 @@ export class AuthController {
   }
 
   @Post('log_out')
-  logOut(@Body('refresh_token') refresh_token: string) {
-    return this.authService.logOut(refresh_token);
+  logOut(@Body('refresh_token') refresh_token: string, @Body('push_token') push_token: string) {
+    return this.authService.logOut(refresh_token, push_token);
   }
 
   @Post('refresh')
