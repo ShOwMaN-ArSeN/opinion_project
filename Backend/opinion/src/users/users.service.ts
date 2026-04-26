@@ -445,6 +445,27 @@ export class UsersService {
           where: { post_id: post_id },
           data: { likes_count: { increment: 1 } },
         });
+        
+        const post = await tx.posts.findUnique({
+          where: { post_id: post_id },
+          select: { author_id: true },
+        });
+        if (post && post.author_id !== BigInt(user_id)) {
+          const settings = await tx.notification_settings.findFirst({
+            where: { notification_setting_user_id: post.author_id },
+          });
+          if (settings && settings.likes) {
+            await tx.notifications.create({
+              data: {
+                recipient_user_id: post.author_id,
+                sender_user_id: user_id,
+                type: 'Like',
+                entity_id: post_id,
+                is_read: false,
+              },
+            });
+          }
+        }
         return { liked: true };
       } 
     });
@@ -1526,27 +1547,30 @@ export class UsersService {
     };
   }
 
-  async userFollowingSend(user_id: number) {
-    return await this.prisma.$transaction(async (tx) => {
-      const followings = await tx.follows.findMany({
-        where: { 
-          follower_id: user_id,
-          status: 'accepted'
-        },
-        select: {
-          users_follows_following_idTousers: {
-            select: {
-              user_id: true,
-              name: true,
-              user_name: true,
-              avatar_url: true,
-            }
-          }
-        },
-        orderBy: { created_at: 'desc' }
-      });
-      return followings.map(item => item.users_follows_following_idTousers);
+  async userChatsSend(user_id: number) {
+    const userChats = await this.prisma.chat_participants.findMany({
+      where: { user_id: user_id },
+      select: { chat_id: true }
     });
+    const chatIds = userChats.map(c => c.chat_id);
+    if (chatIds.length === 0) return [];
+    const participants = await this.prisma.chat_participants.findMany({
+      where: {
+        chat_id: { in: chatIds },
+        user_id: { not: user_id }
+      },
+      select: {
+        users: {
+          select: {
+            user_id: true,
+            name: true,
+            user_name: true,
+            avatar_url: true,
+          }
+        }
+      }
+    });
+    return participants.map(item => item.users);
   }
 
   async getPostById(user_id: number, post_id: number) {

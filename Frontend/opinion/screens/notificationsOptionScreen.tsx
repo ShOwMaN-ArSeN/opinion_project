@@ -5,26 +5,136 @@ import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back';
+import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
 
 export function NotificationsOptionsScreen({ navigation }) {
-  const [isOn, setIsOn] = useState(null);
+  const [isPushOn, setIsPushOn] = useState(null);
   const [like, setLike] = useState(null);
   const [repost, setRepost] = useState(null);
   const [replies, setReplies] = useState(null);
   const [message, setMessage] = useState(null);
   const [newFollower, setNewFollower] = useState(null);
   const [newFollowRequest, setNewFollowRequest] = useState(null);
+  const [isChanged, setIsChanged] = useState(false);
 
-  const toggleSwitch = () => setIsOn(previousState => !previousState);
+  async function permissions() {
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+    if (existingStatus !== 'granted') {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+    if (finalStatus !== 'granted') {
+      return null;
+    }
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+    if (!projectId) {
+      return null;
+    }
+    const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    return token;
+  }
+
+  const saveSettings = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      await fetch(`${BASE_URL}/notification/update_notification_options`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          like,
+          repost,
+          replies,
+          message,
+          newFollower,
+          newFollowRequest,
+        }),
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchNotificationSettings = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const notificationSettingsResponse = await fetch(`${BASE_URL}/notification/notification_settings`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (notificationSettingsResponse.ok) { 
+        const notificationSettingsData = await notificationSettingsResponse.json(); 
+        const settings = notificationSettingsData[0];
+        if (settings) {
+          setIsPushOn(settings.push_enabled);
+          setLike(settings.likes ? 'On' : 'Off');
+          setRepost(settings.repost ? 'On' : 'Off');
+          setReplies(settings.replies ? 'On' : 'Off');
+          setMessage(settings.message ? 'On' : 'Off');
+          setNewFollower(settings.new_follower ? 'On' : 'Off');
+          setNewFollowRequest(settings.new_follow_request ? 'On' : 'Off');
+        } 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const pushNotification = async () => {
+    const newPushState = !isPushOn;
+    setIsPushOn(newPushState);
+    const accessToken = await SecureStore.getItemAsync('access_token');
+    let pushToken = null;
+    if (newPushState === true) {
+      pushToken = await permissions();
+    }
+    try {
+      await fetch(`${BASE_URL}/notification/push_notification`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          push_enabled: newPushState,
+          push_token: pushToken
+        })
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const RadioOption = ({ isSelected, onSelect }) => (
-    <TouchableOpacity onPress={onSelect} activeOpacity={1}>
+    <TouchableOpacity 
+      onPress={() => {
+        onSelect();
+        setIsChanged(true);
+      }}  
+      activeOpacity={1}
+    >
       <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
         {isSelected && <View style={styles.radioInnerPoint} />}
       </View>
     </TouchableOpacity>
   );
-  
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', () => {
+      if (isChanged) {
+        saveSettings();
+      }
+    });
+    return unsubscribe;
+  }, [navigation, isChanged, like, repost, replies, message, newFollower, newFollowRequest]);
+
+  useEffect(() => {
+    fetchNotificationSettings();
+  },[])
+
   return (
     <View style={styles.container}>
      <Padding />
@@ -41,12 +151,12 @@ export function NotificationsOptionsScreen({ navigation }) {
       >
         <Text style={styles.optionTopText}>Push notifications</Text>
         <View style={styles.optionRow}>
-          <Text style={styles.optionText}>{isOn ? 'On' : 'Off'}</Text>
+          <Text style={styles.optionText}>{isPushOn ? 'On' : 'Off'}</Text>
           <Switch
             trackColor={{ false: Colors.white, true: Colors.black }}
             thumbColor={Colors.white}
-            onValueChange={toggleSwitch}
-            value={isOn}
+            onValueChange={pushNotification}
+            value={isPushOn}
           />
         </View>
         <View style={styles.lineSeparator}/>
@@ -158,8 +268,8 @@ export function NotificationsOptionsScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   radioCircle: {
-    height: 25,
-    width: 25,
+    height: 23,
+    width: 23,
     borderRadius: 30,
     borderWidth: 2,
     borderColor: Colors.black,
@@ -170,8 +280,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.black,
   },
   radioInnerPoint: {
-    height: 15,
-    width: 15,
+    height: 13,
+    width: 13,
     borderRadius: 20,
     backgroundColor: Colors.black,
   },

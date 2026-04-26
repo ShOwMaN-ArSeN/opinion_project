@@ -1,4 +1,96 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
-export class NotificationService {}
+export class NotificationService {
+  constructor(private readonly prisma:PrismaService){}
+
+  async pushNotification(user_id: number, push_enabled: boolean, push_token: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.notification_settings.updateMany({
+        where: { notification_setting_user_id: user_id },
+        data: { push_enabled: push_enabled },
+      });
+      if (push_token) {
+      await tx.user_push_tokens.upsert({
+        where: { push_token: push_token },
+        update: { push_token_user_id: user_id },
+        create: {
+          push_token: push_token,
+          push_token_user_id: user_id,
+        },
+      });
+    }
+    return { success: true };
+    });
+  }
+
+  async notificationSettings(user_id: number) {
+    const notificationSettings = await this.prisma.notification_settings.findMany({
+      where: { notification_setting_user_id: user_id },
+      select: {
+        push_enabled: true,
+        likes: true,
+        repost: true,
+        replies: true,
+        message: true,
+        new_follower: true,
+        new_follow_request: true
+      }
+    });
+    if (!notificationSettings) {
+      throw new NotFoundException('Notification settings not found');
+    }
+    return notificationSettings;
+  }
+
+  async updateNotificationOptions(user_id: number, data: any) {
+    return this.prisma.notification_settings.updateMany({
+      where: { notification_setting_user_id: user_id },
+      data: {
+        likes: data.like === 'On',
+        repost: data.repost === 'On',
+        replies: data.replies === 'On',
+        message: data.message === 'On',
+        new_follower: data.newFollower === 'On',
+        new_follow_request: data.newFollowRequest === 'On',
+      },
+    });
+  }
+
+  async userNotifications(user_id: number) {
+    const user_notifications = await this.prisma.notifications.findMany({
+      where: { 
+        recipient_user_id: user_id,
+        is_read: false
+      },
+      orderBy: { created_at: 'desc' },
+      include: {
+        users_notifications_sender_user_idTousers: {
+          select: {
+            user_id: true,
+            user_name: true,
+            avatar_url: true,
+          },
+        },
+      },
+    });
+    return user_notifications.map((item) => ({
+      ...item,
+      notification_id: item.notification_id.toString(),
+      recipient_user_id: item.recipient_user_id.toString(),
+      sender_user_id: item.sender_user_id.toString(),
+      entity_id: item.entity_id ? item.entity_id.toString() : null,
+    }));
+  }
+
+  async readAllNotifications(user_id: number) {
+    return this.prisma.notifications.updateMany({
+      where: {
+        recipient_user_id: user_id,
+        is_read: false,
+      },
+      data: { is_read: true },
+    });
+  }
+}

@@ -38,7 +38,7 @@ export function SendPostScreen({ navigation, route }) {
   const fetchFollowing = async () => {
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
-      const followingResponse = await fetch(`${BASE_URL}/users/user_following_send`, {
+      const followingResponse = await fetch(`${BASE_URL}/users/user_chats_send`, {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
       if (followingResponse.ok) { 
