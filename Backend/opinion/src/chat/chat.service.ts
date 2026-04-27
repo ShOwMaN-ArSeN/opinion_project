@@ -102,6 +102,26 @@ export class ChatService {
             data: { updated_at: new Date() }
           });
         }
+        const post = await tx.posts.findUnique({
+          where: { post_id: post_id },
+          select: { author_id: true },
+        });
+        if (post && post.author_id !== BigInt(sender_id)) {
+          const settings = await tx.notification_settings.findFirst({
+            where: { notification_setting_user_id: post.author_id },
+          });
+          if (settings && settings.share) {
+            await tx.notifications.create({
+              data: {
+                recipient_user_id: post.author_id,
+                sender_user_id: sender_id,
+                type: 'Shared',
+                entity_id: post_id,
+                is_read: false,
+              },
+            });
+          }
+        }
         return await tx.messages.create({
           data: {
             chat_id: chat.chat_id,

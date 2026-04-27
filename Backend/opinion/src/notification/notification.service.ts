@@ -32,6 +32,7 @@ export class NotificationService {
         push_enabled: true,
         likes: true,
         repost: true,
+        share: true,
         replies: true,
         message: true,
         new_follower: true,
@@ -50,6 +51,7 @@ export class NotificationService {
       data: {
         likes: data.like === 'On',
         repost: data.repost === 'On',
+        share: data.share === 'On',
         replies: data.replies === 'On',
         message: data.message === 'On',
         new_follower: data.newFollower === 'On',
@@ -61,10 +63,10 @@ export class NotificationService {
   async userNotifications(user_id: number) {
     const user_notifications = await this.prisma.notifications.findMany({
       where: { 
-        recipient_user_id: user_id,
-        is_read: false
+        recipient_user_id: user_id
       },
       orderBy: { created_at: 'desc' },
+      take: 100,
       include: {
         users_notifications_sender_user_idTousers: {
           select: {

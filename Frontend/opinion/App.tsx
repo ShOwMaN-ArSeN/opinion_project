@@ -105,7 +105,7 @@ function BottomStack() {
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: false,
-        lazy: false,
+        lazy: true,
       }}
       tabBar={(props) => <CustomTabBar {...props} />}
     >

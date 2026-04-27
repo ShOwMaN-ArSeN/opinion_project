@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl, DeviceEventEmitter } from 'react-native';
+import { StyleSheet, Text, FlatList, View, TouchableOpacity, RefreshControl, DeviceEventEmitter, ActivityIndicator } from 'react-native';
 import { Colors } from '../shared/tokens';
 import Pencile from '../assets/images/pencile';
 import * as SecureStore from 'expo-secure-store';
@@ -11,6 +11,7 @@ import { Padding } from '../components/padding';
 export function ChatsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [chats, setChats] = useState([]);
+  const [isLoading, setIsLoading] = useState(true); 
 
   const fetchChats = async () => {
     try {
@@ -24,6 +25,8 @@ export function ChatsScreen({ navigation }) {
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsLoading(false); 
     }
   };
 
@@ -58,7 +61,11 @@ export function ChatsScreen({ navigation }) {
           <Pencile />
         </TouchableOpacity>
       </View>
-
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" />
+        </View>
+      ) : (
       <FlatList
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
         style={styles.chatsFlatList}
@@ -75,11 +82,17 @@ export function ChatsScreen({ navigation }) {
           <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
         }
       />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -110,7 +123,7 @@ const styles = StyleSheet.create({
     fontFamily: 'openSansBold',
   },
   pencilIcon: {
-    paddingVertical: 7,
+    paddingVertical: 5,
     borderRadius: 12,
   },
 });

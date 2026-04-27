@@ -12,6 +12,7 @@ export function NotificationsOptionsScreen({ navigation }) {
   const [isPushOn, setIsPushOn] = useState(null);
   const [like, setLike] = useState(null);
   const [repost, setRepost] = useState(null);
+  const [share, setShare] = useState(null);
   const [replies, setReplies] = useState(null);
   const [message, setMessage] = useState(null);
   const [newFollower, setNewFollower] = useState(null);
@@ -48,6 +49,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         body: JSON.stringify({
           like,
           repost,
+          share,
           replies,
           message,
           newFollower,
@@ -72,6 +74,7 @@ export function NotificationsOptionsScreen({ navigation }) {
           setIsPushOn(settings.push_enabled);
           setLike(settings.likes ? 'On' : 'Off');
           setRepost(settings.repost ? 'On' : 'Off');
+          setShare(settings.share ? 'On' : 'Off');
           setReplies(settings.replies ? 'On' : 'Off');
           setMessage(settings.message ? 'On' : 'Off');
           setNewFollower(settings.new_follower ? 'On' : 'Off');
@@ -129,7 +132,7 @@ export function NotificationsOptionsScreen({ navigation }) {
       }
     });
     return unsubscribe;
-  }, [navigation, isChanged, like, repost, replies, message, newFollower, newFollowRequest]);
+  }, [navigation, isChanged, like, repost, share, replies, message, newFollower, newFollowRequest]);
 
   useEffect(() => {
     fetchNotificationSettings();
@@ -174,6 +177,23 @@ export function NotificationsOptionsScreen({ navigation }) {
           <RadioOption 
             isSelected={like === 'Off'} 
             onSelect={() => setLike('Off')}
+          />
+        </View>
+        <View style={styles.lineSeparator}/>
+
+        <Text style={styles.optionTopText}>Shares</Text>
+        <View style={styles.optionRow}>
+          <Text style={styles.optionText}>On</Text>
+          <RadioOption 
+            isSelected={share === 'On'} 
+            onSelect={() => setShare('On')} 
+          />
+        </View>
+        <View style={styles.optionRow}>
+          <Text style={styles.optionText}>Off</Text>
+          <RadioOption 
+            isSelected={share === 'Off'} 
+            onSelect={() => setShare('Off')}
           />
         </View>
         <View style={styles.lineSeparator}/>

@@ -532,6 +532,27 @@ export class UsersService {
           where: { post_id: post_id },
           data: { reposts_count: { increment: 1 } },
         });
+
+        const post = await tx.posts.findUnique({
+          where: { post_id: post_id },
+          select: { author_id: true },
+        });
+        if (post && post.author_id !== BigInt(user_id)) {
+          const settings = await tx.notification_settings.findFirst({
+            where: { notification_setting_user_id: post.author_id },
+          });
+          if (settings && settings.repost) {
+            await tx.notifications.create({
+              data: {
+                recipient_user_id: post.author_id,
+                sender_user_id: user_id,
+                type: 'Repost',
+                entity_id: post_id,
+                is_read: false,
+              },
+            });
+          }
+        }
         return { reposted: true };
       } 
     });
@@ -730,6 +751,20 @@ export class UsersService {
             where: { user_id: following_id },
             data: { pending_count: { increment: 1 } },
           });
+          const settings = await tx.notification_settings.findFirst({
+            where: { notification_setting_user_id: following_id },
+          });
+          if (settings && settings.new_follow_request) {
+            await tx.notifications.create({
+              data: {
+                recipient_user_id: following_id,
+                sender_user_id: follower_id,
+                type: 'FollowRequest',
+                entity_id: null,
+                is_read: false,
+              },
+            });
+          }
           return { status: 'pending' };
         } else {
           await tx.users.update({
@@ -740,6 +775,20 @@ export class UsersService {
             where: { user_id: following_id },
             data: { followers_count: { increment: 1 } },
           });
+          const settings = await tx.notification_settings.findFirst({
+            where: { notification_setting_user_id: following_id },
+          });
+          if (settings && settings.new_follower) {
+            await tx.notifications.create({
+              data: {
+                recipient_user_id: following_id,
+                sender_user_id: follower_id,
+                type: 'Follow',
+                entity_id: null,
+                is_read: false,
+              },
+            });
+          }
         }
         return { status: 'accepted' };
       }
@@ -1281,12 +1330,10 @@ export class UsersService {
 
   async newReply(user_id: number, post_id: number, content: string, sizes: any[], files?: Express.Multer.File[]) {
     return await this.prisma.$transaction(async (tx) => {
-
       const post = await tx.posts.create({
         data: {
           author_id: user_id,
           parent_id: post_id,
-          // root_id: null,
           content: content,
         }
       });
@@ -1297,6 +1344,26 @@ export class UsersService {
         where: { post_id: post_id },
         data: { replies_count: { increment: 1 } },
       });
+      const postRoot = await tx.posts.findUnique({
+        where: { post_id: post_id },
+        select: { author_id: true },
+      });
+      if (postRoot && postRoot.author_id !== BigInt(user_id)) {
+        const settings = await tx.notification_settings.findFirst({
+          where: { notification_setting_user_id: postRoot.author_id },
+        });
+        if (settings && settings.replies) {
+          await tx.notifications.create({
+            data: {
+              recipient_user_id: postRoot.author_id,
+              sender_user_id: user_id,
+              type: 'Reply',
+              entity_id: post_id,
+              is_read: false,
+            },
+          });
+        }
+      }
       if (files) {
         const mediaData = files.map((file, index) => {
           const width = sizes[index]?.w;

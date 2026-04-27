@@ -408,10 +408,10 @@ const styles = StyleSheet.create({
     maxWidth: '75%',
   },
   myBubble: { 
-    backgroundColor: Colors.liteGray,
+    backgroundColor: Colors.gray,
   },
   theirBubble: { 
-    backgroundColor: Colors.liteWhite,
+    backgroundColor: Colors.liteGray,
   },
   myText: { 
     fontSize: 13,
