@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, DeviceEventEmitter, FlatList, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, DeviceEventEmitter, FlatList, View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
@@ -9,6 +9,7 @@ import Back from '../assets/images/back'
 
 export function LikedScreen({ navigation }) {
   const [posts, setPosts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true); 
 
   const fetchLiked = async () => {
     try {
@@ -22,6 +23,8 @@ export function LikedScreen({ navigation }) {
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsLoading(false); 
     }
   };
 
@@ -99,6 +102,11 @@ export function LikedScreen({ navigation }) {
         <Text style={styles.headerText}>Liked</Text>
       </View>
       <View style={styles.line}/>
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" />
+        </View>
+      ) : (
         <FlatList
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
           style={styles.likedFlatList}
@@ -113,11 +121,17 @@ export function LikedScreen({ navigation }) {
             </View>
           }
         />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   empty: {
     flex: 1, 
     alignItems: 'center', 

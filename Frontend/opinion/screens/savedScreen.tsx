@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, DeviceEventEmitter, FlatList, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, DeviceEventEmitter, FlatList, View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
@@ -9,6 +9,7 @@ import Back from '../assets/images/back'
 
 export function SavedScreen({ navigation }) {
   const [posts, setPosts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true); 
 
   const fetchSaved = async () => {
     try {
@@ -22,6 +23,8 @@ export function SavedScreen({ navigation }) {
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsLoading(false); 
     }
   };
 
@@ -91,33 +94,44 @@ export function SavedScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-    <Padding />
-    <View style={styles.header}>
-      <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
-        <Back />
-      </TouchableOpacity>
-      <Text style={styles.headerText}>Saved</Text>
-    </View>
-    <View style={styles.line}/>
-      <FlatList
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
-        style={styles.savedFlatList}
-        data={posts}
-        keyExtractor={(item) => item.saved_id.toString()}
-        renderItem={({ item }) => (<Post post={item} navigation={navigation}/>)}
-        ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Text style={styles.emptyText}>No saved yet</Text>
-          </View>
-        }
-      />
+      <Padding />
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
+          <Back />
+        </TouchableOpacity>
+        <Text style={styles.headerText}>Saved</Text>
+      </View>
+      <View style={styles.line}/>
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" />
+        </View>
+      ) : (
+        <FlatList
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+          style={styles.savedFlatList}
+          data={posts}
+          keyExtractor={(item) => item.saved_id.toString()}
+          renderItem={({ item }) => (<Post post={item} navigation={navigation}/>)}
+          ItemSeparatorComponent={() => (<View style={styles.lineSeparator}/>)}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>No saved yet</Text>
+            </View>
+          }
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   empty: {
     flex: 1, 
     alignItems: 'center', 

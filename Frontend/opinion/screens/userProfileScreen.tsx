@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback} from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking, Share } from 'react-native';
+import { StyleSheet, Text, Image, View, TouchableOpacity, DeviceEventEmitter, Linking, ActivityIndicator } from 'react-native';
 import { Colors } from '../shared/tokens';
 import SideMenu from '../assets/images/sideMenu';
 import Search from '../assets/images/search';
@@ -22,6 +22,7 @@ export function UserProfileScreen({ navigation }) {
   const [reposts, setReposts] = useState([]);
   const [selectedPost, setSelectedPost] = useState(null);
   const [editVisible, setEditVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); 
   const snapPointsShare = useMemo(() => ['40'], []);
   const bottomSheetShareRef = useRef<BottomSheetModal>(null);
 
@@ -100,11 +101,21 @@ export function UserProfileScreen({ navigation }) {
     }
   };
 
+  const fetchFullProfile = async () => {
+    try {
+      await fetchUserProfile();
+      await fetchPosts();
+      await fetchReplies();
+      await fetchReposts();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false); 
+    }
+  };
+
   useEffect(() => {
-    fetchUserProfile();
-    fetchPosts();
-    fetchReplies();
-    fetchReposts();
+    fetchFullProfile();
 
     const blockSubscription = DeviceEventEmitter.addListener('block', () => {
       fetchUserProfile();
@@ -396,83 +407,88 @@ export function UserProfileScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <Padding />
-      <Tabs.Container 
-        renderHeader={header}
-        allowHeaderOverscroll={true}
-        headerContainerStyle={{shadowColor: 'transparent'}}
-        renderTabBar={(props) => (
-          <MaterialTabBar 
-            {...props}
-            TabItemComponent={(itemProps) => (
-              <MaterialTabItem {...itemProps} pressColor="transparent" pressOpacity={1} />
-            )}
-            indicatorStyle={{backgroundColor: Colors.black}} 
-            activeColor={Colors.black} 
-            inactiveColor={Colors.gray}
-            getLabelText={(name) => name}
-            labelStyle={{fontSize: 14, letterSpacing: 0.5, fontFamily: 'openSansSemiBold'}}
-          />
-        )}
-      >
-        <Tabs.Tab name="Posts">
-          <Tabs.FlatList
-            contentContainerStyle={{ flexGrow: 1 }}
-            style={styles.profileFlatList}
-            data={posts}
-            keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <UserPost navigation={navigation} post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
-            ItemSeparatorComponent={() => <View style={styles.line}/>}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any posts yet</Text>
-              </View>
-            }
-          />
-        </Tabs.Tab>
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" />
+        </View>
+      ) : (
+        <Tabs.Container 
+          renderHeader={header}
+          allowHeaderOverscroll={true}
+          headerContainerStyle={{shadowColor: 'transparent'}}
+          renderTabBar={(props) => (
+            <MaterialTabBar 
+              {...props}
+              TabItemComponent={(itemProps) => (
+                <MaterialTabItem {...itemProps} pressColor="transparent" pressOpacity={1} />
+              )}
+              indicatorStyle={{backgroundColor: Colors.black}} 
+              activeColor={Colors.black} 
+              inactiveColor={Colors.gray}
+              getLabelText={(name) => name}
+              labelStyle={{fontSize: 14, letterSpacing: 0.5, fontFamily: 'openSansSemiBold'}}
+            />
+          )}
+        >
+          <Tabs.Tab name="Posts">
+            <Tabs.FlatList
+              contentContainerStyle={{ flexGrow: 1 }}
+              style={styles.profileFlatList}
+              data={posts}
+              keyExtractor={(item) => item.post_id.toString()}
+              renderItem={({ item }) => <UserPost navigation={navigation} post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
+              ItemSeparatorComponent={() => <View style={styles.line}/>}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={styles.empty}>
+                  <Text style={styles.emptyText}>You haven't any posts yet</Text>
+                </View>
+              }
+            />
+          </Tabs.Tab>
 
-        <Tabs.Tab name="Replies"> 
-          <Tabs.FlatList 
-            contentContainerStyle={{ flexGrow: 1 }}
-            style={styles.profileFlatList}
-            data={replies}
-            keyExtractor={(item) => item.post_id.toString()}
-            renderItem={({ item }) => <UserReply navigation={navigation}  post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
-            ItemSeparatorComponent={() => <View style={styles.line}/>}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any replies yet</Text>
-              </View>
-            }
-          /> 
-        </Tabs.Tab>
+          <Tabs.Tab name="Replies"> 
+            <Tabs.FlatList 
+              contentContainerStyle={{ flexGrow: 1 }}
+              style={styles.profileFlatList}
+              data={replies}
+              keyExtractor={(item) => item.post_id.toString()}
+              renderItem={({ item }) => <UserReply navigation={navigation}  post={item} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>}
+              ItemSeparatorComponent={() => <View style={styles.line}/>}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={styles.empty}>
+                  <Text style={styles.emptyText}>You haven't any replies yet</Text>
+                </View>
+              }
+            /> 
+          </Tabs.Tab>
 
-        <Tabs.Tab name="Reposts"> 
-          <Tabs.FlatList 
-            contentContainerStyle={{ flexGrow: 1 }}
-            style={styles.profileFlatList}
-            data={reposts}
-            keyExtractor={(item) => item.repost_id.toString()}
-            renderItem={({item}) => {
-              const isMyPost = item.author_id === profile.user_id;
-              return isMyPost ? (
-                <UserPost post={item} navigation={navigation} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
-              ) : (
-                <Post post={item} navigation={navigation}/>
-              );
-            }}
-            ItemSeparatorComponent={() => <View style={styles.line}/>}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>You haven't any reposts yet</Text>
-              </View>
-            }
-          /> 
-        </Tabs.Tab> 
-      </Tabs.Container> 
-      
+          <Tabs.Tab name="Reposts"> 
+            <Tabs.FlatList 
+              contentContainerStyle={{ flexGrow: 1 }}
+              style={styles.profileFlatList}
+              data={reposts}
+              keyExtractor={(item) => item.repost_id.toString()}
+              renderItem={({item}) => {
+                const isMyPost = item.author_id === profile.user_id;
+                return isMyPost ? (
+                  <UserPost post={item} navigation={navigation} onEdit={(post) => {setSelectedPost(post), setEditVisible(true)}}/>
+                ) : (
+                  <Post post={item} navigation={navigation}/>
+                );
+              }}
+              ItemSeparatorComponent={() => <View style={styles.line}/>}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={styles.empty}>
+                  <Text style={styles.emptyText}>You haven't any reposts yet</Text>
+                </View>
+              }
+            /> 
+          </Tabs.Tab> 
+        </Tabs.Container> 
+      )}
       <Edit visible={editVisible} post={selectedPost} onClose={() => setEditVisible(false)}/>
 
       <BottomSheetModal
@@ -508,6 +524,11 @@ export function UserProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   qrText: {
     textAlign: 'center',
     fontSize: 16,
