@@ -42,6 +42,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from './shared/tokens';
 import { initiateSocketConnection } from './shared/socket';
+import { disconnectSocket } from './shared/socket';
 
 const originalWarn = console.warn;
 console.warn = (...args) => {
@@ -180,6 +181,7 @@ export default function App() {
       }
     };
     checkTokens();
+    return () => disconnectSocket(); 
   }, []);
 
   if (!fontsLoaded || isLoading) {
@@ -191,11 +193,11 @@ export default function App() {
       <NavigationContainer>
         <BottomSheetModalProvider>
           <Stack.Navigator id="mainStack" initialRouteName={userToken ? "bottom" : "signIn"} screenOptions={{headerShown: false}}>
-            <Stack.Screen name="signIn" component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
+            <Stack.Screen name="signIn" initialParams={{ setUserToken: setUserToken, setUserId: setUserId }} component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
             <Stack.Screen name="privateChat" initialParams={{ currentUserId: userId }} component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
-            <Stack.Screen name="settings" component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="settings" initialParams={{ setUserToken: setUserToken, setUserId: setUserId }} component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="editProfile" component={EditProfileScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="newMessage" initialParams={{ currentUserId: userId }} component={NewMessageScreen} options={{animation: 'none'}}/> 
             <Stack.Screen name="liked" component={LikedScreen} options={{animation: 'slide_from_right', animationDuration: 700}} /> 

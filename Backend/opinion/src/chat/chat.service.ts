@@ -20,6 +20,7 @@ export class ChatService {
           updated_at: new Date()
         }
       });
+
       return message;
     });
   }
@@ -78,6 +79,10 @@ export class ChatService {
         }
       }
     }); 
+    const post = await this.prisma.posts.findUnique({
+      where: { post_id },
+      select: { author_id: true }
+    });
     for (const recipient_id of recipient_ids) {
       const message = await this.prisma.$transaction(async (tx) => {
         let chat = await tx.chats.findFirst({
@@ -102,15 +107,11 @@ export class ChatService {
             data: { updated_at: new Date() }
           });
         }
-        const post = await tx.posts.findUnique({
-          where: { post_id: post_id },
-          select: { author_id: true },
-        });
-        if (post && post.author_id !== BigInt(sender_id)) {
-          const settings = await tx.notification_settings.findFirst({
+        if (post && post.author_id !== BigInt(sender_id) && recipient_id === recipient_ids[0]) {
+          const settings_share = await tx.notification_settings.findFirst({
             where: { notification_setting_user_id: post.author_id },
           });
-          if (settings && settings.share) {
+          if (settings_share && settings_share.share) {
             await tx.notifications.create({
               data: {
                 recipient_user_id: post.author_id,
@@ -122,14 +123,60 @@ export class ChatService {
             });
           }
         }
-        return await tx.messages.create({
+        if (sender_id !== recipient_id) {
+          const settings_message = await tx.notification_settings.findFirst({
+            where: { notification_setting_user_id: recipient_id },
+          });
+          if (settings_message && settings_message.message) {
+            await tx.notifications.create({
+              data: {
+                recipient_user_id: recipient_id,
+                sender_user_id: sender_id,
+                type: 'Message',
+                entity_id: post_id,
+                is_read: false,
+              },
+            });
+          }
+        }
+        const newMessage = await tx.messages.create({
           data: {
             chat_id: chat.chat_id,
             sender_id: sender_id,
             send_post_id: post_id
           },
+          include: {
+            posts: {
+              include: {
+                media: true,
+                users: {
+                  select: {
+                    user_name: true,
+                    avatar_url: true,
+                  }
+                },
+                likes: { where: { like_user_id: sender_id } },
+                reposts: { where: { repost_user_id: sender_id } },
+              }
+            }
+          }
         });
-      });
+        if (newMessage.posts) {
+          const formattedPost = {
+            ...newMessage.posts,
+            is_like: newMessage.posts.likes.length > 0,
+            is_repost: newMessage.posts.reposts.length > 0,
+            likes: undefined,
+            reposts: undefined,
+          };
+        return {
+          ...newMessage,
+          post: formattedPost, 
+          posts: undefined
+        };
+      }
+      return newMessage;
+    });
       results.push(message);
     }
     return results;

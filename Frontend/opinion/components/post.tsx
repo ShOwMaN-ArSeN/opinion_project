@@ -7,7 +7,6 @@ import Send from '../assets/images/send';
 import Save from '../assets/images/save';
 import Replies from '../assets/images/replies';
 import Reposts from '../assets/images/reposts';
-import Block from '../assets/images/block';
 import Unrepost from '../assets/images/unrepost';
 import Heart from '../assets/images/heart';
 import HeartRed from '../assets/images/heartRed';

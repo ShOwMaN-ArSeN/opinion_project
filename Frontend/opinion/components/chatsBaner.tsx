@@ -6,11 +6,11 @@ export function ChatsBaner({ navigation }) {
     <View style={styles.chatsBaner}>
       <Image source={require('../assets/images/notification.png')} style={styles.chatsBanerPhoto}/>
       <View style={styles.chatsBanerText}>
-        <Text style={styles.upText}>Never miss a message</Text>
-        <Text style={styles.downText}>Turn on notification to never miss new events</Text>
+        <Text style={styles.upText}>Never miss new message</Text>
+        <Text style={styles.downText}>Turn on push notification to never miss new message</Text>
       </View>
       <TouchableOpacity style={styles.turnButton} activeOpacity={1} onPress={() => navigation.navigate('notificationsOptions')}>
-        <Text style={styles.turnButtonText}>Turn on notificatios</Text>
+        <Text style={styles.turnButtonText}>Turn on push notificatios</Text>
       </TouchableOpacity>
     </View>
   )
