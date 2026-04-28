@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { NotificationService } from '../notification/notification.service';
 
 @Injectable()
 export class ChatService {
-  constructor(private readonly prisma: PrismaService) {}
-
+  constructor(private readonly prisma: PrismaService, private readonly notification: NotificationService) {}
   async sendMessage(chat_id: number, sender_id: number, message_text: string) {
     return this.prisma.$transaction(async (tx) => {
       const message = await tx.messages.create({
@@ -40,6 +40,17 @@ export class ChatService {
               is_read: false,
             },
           });
+          const sender = await tx.users.findUnique({
+            where: { user_id: sender_id },
+            select: { user_name: true, avatar_url: true }
+          });
+          if (sender) {
+            await this.notification.sendPush(
+              Number(recipient.user_id), 
+              `New message from ${sender.user_name}`, 
+              message_text,
+            );
+          }
         }
       }
       return message;
@@ -99,6 +110,17 @@ export class ChatService {
             is_read: false,
           },
         });
+        const sender = await tx.users.findUnique({
+          where: { user_id: sender_id },
+          select: { user_name: true, avatar_url: true }
+        });
+        if (sender) {
+          await this.notification.sendPush(
+            recipient_id, 
+            `New message from ${sender.user_name}`, 
+            message_text,
+          );
+        }
       }
       return message;
     });

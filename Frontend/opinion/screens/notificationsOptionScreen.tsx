@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Switch, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Switch, ScrollView, Alert, Linking } from 'react-native';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
@@ -36,6 +36,18 @@ export function NotificationsOptionsScreen({ navigation }) {
     const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
     return token;
   }
+
+  const chekSettings = async () => {
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Notifications are turned off', 'Allow notifications in your phone settings', [
+          { text: "Cancel", style: "cancel" },
+          { text: "Settings", onPress: () => Linking.openSettings() }
+        ]
+      );
+      return;
+    }
+  };
 
   const saveSettings = async () => {
     try {
@@ -88,12 +100,14 @@ export function NotificationsOptionsScreen({ navigation }) {
 
   const pushNotification = async () => {
     const newPushState = !isPushOn;
-    setIsPushOn(newPushState);
     const accessToken = await SecureStore.getItemAsync('access_token');
-    let pushToken = null;
-    if (newPushState === true) {
+    let pushToken = await SecureStore.getItemAsync('push_token');
+    if (!pushToken) {
       pushToken = await permissions();
+      if (!pushToken) return;
+      await SecureStore.setItemAsync('push_token', pushToken);
     }
+    setIsPushOn(newPushState);
     try {
       await fetch(`${BASE_URL}/notification/push_notification`, {
         method: 'POST',
@@ -135,6 +149,7 @@ export function NotificationsOptionsScreen({ navigation }) {
   }, [navigation, isChanged, like, repost, share, replies, message, newFollower, newFollowRequest]);
 
   useEffect(() => {
+    chekSettings();
     fetchNotificationSettings();
   },[])
 

@@ -269,7 +269,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   countText: {
-    fontSize: 12,
+    marginLeft: 0.5,
+    fontSize: 11,
     fontFamily: 'openSansBold',
     color: Colors.white,
     letterSpacing: 0.5,
