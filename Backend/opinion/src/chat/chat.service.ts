@@ -20,7 +20,28 @@ export class ChatService {
           updated_at: new Date()
         }
       });
-
+      const recipient = await tx.chat_participants.findFirst({
+        where: {
+          chat_id: chat_id,
+          user_id: { not: sender_id }
+        }
+      });
+      if (recipient) {
+        const settings = await tx.notification_settings.findFirst({
+          where: { notification_setting_user_id: recipient.user_id },
+        });
+        if (settings && settings.message) {
+          await tx.notifications.create({
+            data: {
+              recipient_user_id: recipient.user_id,
+              sender_user_id: sender_id,
+              type: 'Message',
+              entity_id: null,
+              is_read: false,
+            },
+          });
+        }
+      }
       return message;
     });
   }
@@ -65,6 +86,20 @@ export class ChatService {
           message_text: message_text,
         },
       });
+      const settings = await tx.notification_settings.findFirst({
+        where: { notification_setting_user_id: recipient_id },
+      });
+      if (settings && settings.message) { 
+        await tx.notifications.create({
+          data: {
+            recipient_user_id: recipient_id,
+            sender_user_id: sender_id,
+            type: 'Message',
+            entity_id: null,
+            is_read: false,
+          },
+        });
+      }
       return message;
     });
   }

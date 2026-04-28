@@ -57,9 +57,13 @@ export function Chat({ navigation, chat }) {
             <Text style={styles.userName}>{chat?.user?.user_name}</Text>
             <Text style={styles.lastMessage}>{chat?.lastMessage}</Text>
           </View>
-          <Text style={styles.lastMessageTime}>
-            {new Date(chat?.lastMessageTime).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit'})}
-          </Text>
+          {chat.is_unread ? (
+            <View style={styles.unreadDot}/> 
+          ) : (
+            <Text style={styles.lastMessageTime}>
+              {new Date(chat?.lastMessageTime).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit'})}
+            </Text>
+          )}
         </View>
       </View>
     </TouchableOpacity>
@@ -67,6 +71,12 @@ export function Chat({ navigation, chat }) {
 }
 
 const styles = StyleSheet.create({
+  unreadDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.black,
+  },
   chat: {
     flexDirection: 'row',
     alignItems: 'center',
