@@ -10,6 +10,12 @@ import Plain from '../assets/images/plain';
 import { BASE_URL } from '../shared/tokens';
 import { getSocket } from '../shared/socket';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import Replies from '../assets/images/replies';
+import Reposts from '../assets/images/reposts';
+import Send from '../assets/images/send';
+import Heart from '../assets/images/heart';
+import HeartRed from '../assets/images/heartRed';
+import Unrepost from '../assets/images/unrepost';
 
 const PostMediaItem = ({ media, isSingle  }) => {
   const uri = `${BASE_URL}${media.media_url}`;
@@ -200,10 +206,105 @@ export function PrivateChatScreen({ navigation, route }) {
     const blockSubscription = DeviceEventEmitter.addListener('block', () => {
       refreshChatState();
     });
+
+    const updatePostLikesSubscription = DeviceEventEmitter.addListener('update_post_likes', (data) => {
+      setMessages(prev => 
+        prev.map(message => {
+          if (message.send_post_id === data.post_id) {
+            return { 
+              ...message, 
+              post: {
+                ...message.post,
+                is_like: data.is_like,
+                likes_count: data.likes_count
+              }
+            };
+          }
+          return message;
+        })
+      );
+    });
+    const updatePostReplySubscription = DeviceEventEmitter.addListener('new_reply', (data) => {
+      setMessages(prev => 
+        prev.map(message => {
+          if (message.send_post_id === data.post_id) {
+            return { 
+              ...message, 
+              post: { ...message.post, replies_count: data.replies_count } // ВАЖНО: обновляем внутри post
+            };
+          }
+          return message;
+        })
+      );
+    });
+    const updatePostDeleteReplySubscription = DeviceEventEmitter.addListener('delete_reply', (data) => {
+      setMessages(prev => 
+        prev.map(message => {
+          if (message.send_post_id === data.post_id) {
+            return { 
+              ...message, 
+              post: { ...message.post, replies_count: (message.post?.replies_count || 1) - 1 }
+            };
+          }
+          return message;
+        })
+      );
+    });
+    const updatePostRepostSubscription = DeviceEventEmitter.addListener('update_post_reposts', (data) => {
+      setMessages(prev => 
+        prev.map(message => {
+          if (message.send_post_id === data.post_id) {
+            return { 
+              ...message, 
+              post: { 
+                ...message.post, 
+                is_repost: data.is_repost, 
+                reposts_count: data.reposts_count 
+              }
+            };
+          }
+          return message;
+        })
+      );
+    });
+    const updatePostSendSubscription = DeviceEventEmitter.addListener('new_send', (data) => {
+      setMessages(prev => 
+        prev.map(message => {
+          if (message.send_post_id === data.post_id) {
+            return { 
+              ...message, 
+              post: { ...message.post, send_count: data.send_count }
+            };
+          }
+          return message;
+        })
+      );
+    });
+    const updatePostDeleteSendSubscription = DeviceEventEmitter.addListener('delete_send', (data) => {
+      setMessages(prev => 
+        prev.map(message => {
+          if (message.send_post_id === data.post_id) {
+            return { 
+              ...message, 
+              post: { ...message.post, send_count: (message.post?.send_count || 1) - 1 }
+            };
+          }
+          return message;
+        })
+      );
+    });
+
     return () => {
       blockSubscription.remove();
       showPlain.remove();
       hidePlain.remove();
+
+      updatePostSendSubscription.remove();
+      updatePostDeleteSendSubscription.remove();
+      updatePostLikesSubscription.remove();
+      updatePostReplySubscription.remove();
+      updatePostDeleteReplySubscription.remove();
+      updatePostRepostSubscription.remove();
     };
   }, []);
 
@@ -264,6 +365,32 @@ export function PrivateChatScreen({ navigation, route }) {
                           </View>
                         )
                       }
+                      <View style={styles.activity}>
+                        <View style={styles.activityLine}>
+                          {item.post?.is_like ? (
+                          <HeartRed width={21} height={21} />
+                          ) : (
+                            <Heart width={21} height={21} />
+                          )}
+                          <Text style={styles.bottomIconText}>{item.post?.likes_count}</Text>
+                        </View>
+                        <View style={styles.activityLine}>
+                          <Replies width={20} height={20}/>
+                          <Text style={styles.bottomIconText}>{item.post?.replies_count}</Text>
+                        </View>
+                        <View style={styles.activityLine}>
+                          {item.post?.is_repost ? (
+                            <Unrepost width={20} height={20} />
+                          ) : (
+                            <Reposts width={20} height={20}/>
+                          )}
+                          <Text style={styles.bottomIconText}>{item.post?.reposts_count}</Text>
+                        </View>
+                        <View style={styles.activityLine}>
+                          <Send width={21} height={21}/>
+                          <Text style={styles.bottomIconText}>{item.post?.send_count}</Text>
+                        </View>
+                      </View>
                     </View>
                   </TouchableOpacity>
                 );
@@ -327,6 +454,22 @@ export function PrivateChatScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  activityLine: {
+    flexDirection: 'row',
+    gap: 3,
+    alignContent: 'center',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  bottomIconText: {
+    fontSize: 13,
+    fontFamily: 'openSansMedium',
+    color: Colors.black,
+  },
+  activity: {
+    flexDirection: 'row',
+    gap: 15,
+  },
   emptyTextGray: {
     fontSize: 13,
     fontFamily: 'openSansMedium',
@@ -352,8 +495,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     },
   postCard: {
-    backgroundColor: Colors.liteWhite,
-    borderRadius: 15,
+    backgroundColor: Colors.white,
+    borderRadius: 20,
     padding: 10,
     maxWidth: '60%',
     borderColor: Colors.liteGray,

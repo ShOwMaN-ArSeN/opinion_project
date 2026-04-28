@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, DeviceEventEmitter, FlatList, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, DeviceEventEmitter, ActivityIndicator, FlatList, View, TouchableOpacity } from 'react-native';
 import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
@@ -9,6 +9,7 @@ import Back from '../assets/images/back'
 
 export function FollowingScreen({ navigation }) {
   const [posts, setPosts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true); 
 
   const fetchFollowing = async () => {
     try {
@@ -22,6 +23,8 @@ export function FollowingScreen({ navigation }) {
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsLoading(false); 
     }
   };
 
@@ -99,6 +102,11 @@ export function FollowingScreen({ navigation }) {
       <Text style={styles.headerText}>Following</Text>
     </View>
     <View style={styles.line}/>
+    {isLoading ? (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" />
+      </View>
+    ) : (
       <FlatList
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
         style={styles.savedFlatList}
@@ -113,11 +121,17 @@ export function FollowingScreen({ navigation }) {
           </View>
         }
       />
+    )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   empty: {
     flex: 1, 
     alignItems: 'center', 

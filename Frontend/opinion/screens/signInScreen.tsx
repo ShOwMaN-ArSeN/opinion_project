@@ -8,12 +8,14 @@ import { ConfirmButton } from '../components/confirmButton';
 import { Colors } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
+import { initiateSocketConnection } from '../shared/socket';
 
-export function SignInScreen({ navigation }) {
+export function SignInScreen({ navigation, route  }) {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [emailError, setEmailError] = useState(false);
   const [passError, setPassError] = useState(false);
+  const { setUserToken, setUserId } = route.params;
 
   const signIn = async () => {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -40,10 +42,13 @@ export function SignInScreen({ navigation }) {
           pass
         })
       });
-      const data = await res.json();
       if (res.ok) {
+        const data = await res.json();
         await SecureStore.setItemAsync("access_token", String(data.access_token));
         await SecureStore.setItemAsync("refresh_token", String(data.refresh_token));
+        initiateSocketConnection(data.access_token);
+        setUserId(data.user_id); 
+        setUserToken(data.access_token);
         navigation.replace('bottom');
       }
     } catch (error) {

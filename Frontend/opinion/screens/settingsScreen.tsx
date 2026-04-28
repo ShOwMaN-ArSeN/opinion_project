@@ -13,11 +13,13 @@ import Bookmark from '../assets/images/bookmark';
 import UserBox from '../assets/images/userBox';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
+import { disconnectSocket } from '../shared/socket';
 
 export function SettingsScreen({ navigation, route }) {
   const snapPointsAbout = useMemo(() => ['38%'], []);
   const bottomSheetAboutRef = useRef<BottomSheetModal>(null);
   const { profile } = route.params;
+  const { setUserId, setUserToken } = route.params;
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -60,6 +62,9 @@ export function SettingsScreen({ navigation, route }) {
       if (logOutResponse.ok) {
         await SecureStore.deleteItemAsync("access_token");
         await SecureStore.deleteItemAsync("refresh_token");
+        disconnectSocket();
+        setUserId(null); 
+        setUserToken(null);
         navigation.replace('signIn');
       }
     } catch (error) {

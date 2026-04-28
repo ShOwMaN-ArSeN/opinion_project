@@ -9,7 +9,7 @@ import { jwtConstants } from './constants';
 export class AuthService {
   constructor(private usersService: UsersService, private jwtService: JwtService, private readonly prisma:PrismaService) {}
 
-  async signIn(email: string, pass: string): Promise<{ access_token: string, refresh_token: string }> {
+  async signIn(email: string, pass: string): Promise<{ access_token: string, refresh_token: string, user_id: number }> {
     const user = await this.usersService.getUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Invalid email');
@@ -33,7 +33,7 @@ export class AuthService {
       },
     });
     return{
-      access_token, refresh_token
+      access_token, refresh_token, user_id: Number(user.user_id)
     } 
   }
 
