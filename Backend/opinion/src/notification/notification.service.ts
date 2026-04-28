@@ -1,11 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { Expo } from 'expo-server-sdk';
+const expo = new Expo();
 
 @Injectable()
 export class NotificationService {
   constructor(private readonly prisma:PrismaService){}
 
-  async pushNotification(user_id: number, push_enabled: boolean, push_token: string) {
+  async pushNotification(user_id: number, push_enabled: boolean, push_token: string | null) {
+    console.log('Received:', { user_id, push_enabled, push_token });
     return this.prisma.$transaction(async (tx) => {
       await tx.notification_settings.updateMany({
         where: { notification_setting_user_id: user_id },
@@ -130,5 +133,32 @@ export class NotificationService {
     return {
       messages: messagesUnread ? 1 : 0,
     };
+  }
+
+  async sendPush(recipient_id: number, title: string, body: string) {
+    const settings = await this.prisma.notification_settings.findFirst({
+      where: { notification_setting_user_id: recipient_id },
+    });
+    if (!settings || !settings.push_enabled) return;
+    const tokens = await this.prisma.user_push_tokens.findMany({
+      where: { push_token_user_id: recipient_id },
+    });
+    if (tokens.length === 0) return;
+    const messages = tokens
+      .filter(t => Expo.isExpoPushToken(t.push_token))
+      .map(t => ({
+        to: t.push_token,
+        sound: 'default',
+        title,
+        body
+      }));
+    const chunks = expo.chunkPushNotifications(messages);
+    for (const chunk of chunks) {
+      try {
+        await expo.sendPushNotificationsAsync(chunk);
+      } catch (error) {
+        console.error(error);
+      }
+    }
   }
 }

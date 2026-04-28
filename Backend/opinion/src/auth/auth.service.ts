@@ -9,7 +9,7 @@ import { jwtConstants } from './constants';
 export class AuthService {
   constructor(private usersService: UsersService, private jwtService: JwtService, private readonly prisma:PrismaService) {}
 
-  async signIn(email: string, pass: string): Promise<{ access_token: string, refresh_token: string, user_id: number }> {
+  async signIn(email: string, pass: string, push_token?: string): Promise<{ access_token: string, refresh_token: string, user_id: number }> {
     const user = await this.usersService.getUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Invalid email');
@@ -25,12 +25,24 @@ export class AuthService {
       expiresIn: '7d',
     });
     const refresh_token_hash = await bcrypt.hash(refresh_token, 10);
-    await this.prisma.refresh_tokens.create({
-      data: {
-        token_hash: refresh_token_hash,
-        expire: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        user_id: user.user_id,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.refresh_tokens.create({
+        data: {
+          token_hash: refresh_token_hash,
+          expire: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          user_id: user.user_id,
+        },
+      });
+      if (push_token) {
+        await tx.user_push_tokens.upsert({
+          where: { push_token: push_token },
+          update: { push_token_user_id: user.user_id },
+          create: {
+            push_token: push_token,
+            push_token_user_id: user.user_id,
+          },
+        });
+      }
     });
     return{
       access_token, refresh_token, user_id: Number(user.user_id)

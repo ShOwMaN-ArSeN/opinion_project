@@ -9,6 +9,8 @@ import { Colors } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
 import { initiateSocketConnection } from '../shared/socket';
+import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
 
 export function SignInScreen({ navigation, route  }) {
   const [email, setEmail] = useState('');
@@ -17,7 +19,30 @@ export function SignInScreen({ navigation, route  }) {
   const [passError, setPassError] = useState(false);
   const { setUserToken, setUserId } = route.params;
 
+  async function permissions() {
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+    if (existingStatus !== 'granted') {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+    if (finalStatus !== 'granted') {
+      return null;
+    }
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+    if (!projectId) {
+      return null;
+    }
+    const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    return token;
+  }
+
   const signIn = async () => {
+    const pushToken = await permissions();
+    if (pushToken) {
+      await SecureStore.setItemAsync('push_token', pushToken);
+    }
+
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     setEmailError(false);
     setPassError(false);
@@ -39,7 +64,8 @@ export function SignInScreen({ navigation, route  }) {
         },
         body: JSON.stringify({
           email,
-          pass
+          pass,
+          push_token: pushToken
         })
       });
       if (res.ok) {

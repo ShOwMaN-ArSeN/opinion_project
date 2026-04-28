@@ -49,6 +49,7 @@ export function SettingsScreen({ navigation, route }) {
 
   const logOut = async () => {
     try {
+      const push_token = await SecureStore.getItemAsync("push_token");
       const refresh_token = await SecureStore.getItemAsync("refresh_token");
       const logOutResponse = await fetch(`${BASE_URL}/auth/log_out`, {
         method: 'POST',
@@ -56,7 +57,8 @@ export function SettingsScreen({ navigation, route }) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          refresh_token
+          refresh_token,
+          push_token
         })
       });
       if (logOutResponse.ok) {

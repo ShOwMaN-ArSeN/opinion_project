@@ -6,8 +6,8 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('sign_in')
-  signIn(@Body('email') email: string, @Body('pass') pass: string) {
-    return this.authService.signIn(email, pass);
+  signIn(@Body('email') email: string, @Body('pass') pass: string, @Body('push_token') push_token: string) {
+    return this.authService.signIn(email, pass, push_token);
   }
 
   @Post('sign_up')
