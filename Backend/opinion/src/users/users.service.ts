@@ -1457,6 +1457,15 @@ export class UsersService {
   }
 
   async userChats(user_id: number) {
+    const unreadMessages = await this.prisma.notifications.findMany({
+      where: {
+        recipient_user_id: user_id,
+        type: 'Message',
+        is_read: false,
+      },
+      select: { sender_user_id: true }
+    });
+    const unreadSenderIds = unreadMessages.map(n => Number(n.sender_user_id));
     const chats = await this.prisma.chats.findMany({
       where: {
         chat_participants: {
@@ -1496,6 +1505,7 @@ export class UsersService {
     return chats.map(chat => {
       const interlocutor = chat.chat_participants.find(p => p.user_id !== BigInt(user_id))?.users;
       const lastMessage = chat.messages[0];
+      const isUnread = unreadSenderIds.includes(Number(interlocutor?.user_id));
       let lastMessageText = lastMessage?.message_text;
       if (!lastMessageText && lastMessage?.send_post_id) {lastMessageText = "Post"}
       return {
@@ -1508,6 +1518,7 @@ export class UsersService {
         },
         lastMessageTime: chat.messages[0].created_at,
         lastMessage: lastMessageText,
+        is_unread: isUnread,
         is_blocked: (interlocutor?.blocks_blocks_blocked_idTousers?.length || 0) > 0,
         is_blocked_me: (interlocutor?.blocks_blocks_blocker_idTousers?.length || 0) > 0,
       };

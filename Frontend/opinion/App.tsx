@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState, createContext, useCallback, useEffect } from 'react';
-import { StyleSheet, View, TouchableOpacity, Platform, Vibration } from 'react-native';
+import { StyleSheet, View, TouchableOpacity, Platform, Vibration, Text, DeviceEventEmitter } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -64,6 +64,31 @@ const Stack = createNativeStackNavigator();
 
 function CustomTabBar({ state, navigation }) {
   const [createVisible, setCreateVisible] = useState(false);
+  const [unreadCounts, setUnreadCounts] = useState({ messages: 0 })
+
+  const Count = ({ count }) => {
+    if (!count || count <= 0) return null;
+    return (
+      <View style={styles.count}>
+        <Text style={styles.countText}>1</Text>
+      </View>
+    );
+  };
+
+  const unread = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const unreadResponse = await fetch(`${BASE_URL}/notification/unread`, {
+        headers: { 'Authorization': `Bearer ${accessToken}`}
+      });
+      if (unreadResponse.ok) { 
+        const unreadData = await unreadResponse.json(); 
+        setUnreadCounts({ messages: unreadData.messages });
+      }
+    } catch (error) {
+      console.error(error);
+    } 
+  };
 
   const addPost = () => {
     if (Platform.OS === 'ios') {
@@ -75,6 +100,16 @@ function CustomTabBar({ state, navigation }) {
   };
 
   const currentIndex = state.index;
+
+  useEffect(() => {
+    unread();
+    const updateUnreadSubscription = DeviceEventEmitter.addListener('read', (data) => {
+      if (data.allRead) {
+        setUnreadCounts(prev => ({ ...prev, messages: 0 }));
+      }
+    });
+    return () => updateUnreadSubscription.remove();
+  }, []);
 
   return (
     <View style={styles.bottomBar}>
@@ -89,6 +124,7 @@ function CustomTabBar({ state, navigation }) {
       </TouchableOpacity>
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('chats')}>
         <Chats fill={currentIndex === 2 ? "#000" : "#ffffff"} stroke={currentIndex === 2 ? "#ffffff" : "#000"}/>
+        <Count count={unreadCounts.messages} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.bottomIcon} onPress={() => navigation.jumpTo('profile')}>
         <Profile fill={currentIndex === 3 ? "#000" : "#ffffff"} />
@@ -221,6 +257,23 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  count: {
+    position: 'absolute',
+    right: 8,
+    top: 3,
+    backgroundColor: 'red',
+    borderRadius: 20,
+    width: 18,
+    height: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  countText: {
+    fontSize: 12,
+    fontFamily: 'openSansBold',
+    color: Colors.white,
+    letterSpacing: 0.5,
+  },
   bottomBar: {
     flexDirection: 'row',
     gap: 14,

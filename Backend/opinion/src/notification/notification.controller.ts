@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Request, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Request, UseGuards } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import { AuthGuard } from '../auth/auth.guard';
 
@@ -31,8 +31,20 @@ export class NotificationController {
   }
 
   @UseGuards(AuthGuard)
-  @Post('read_all_notifications')
-  async readAllNotifications(@Request() req) {
-    return this.notificationService.readAllNotifications(req.user.sub);
+  @Post('read_general_notifications')
+  async readGeneralNotifications(@Request() req) {
+    return this.notificationService.readGeneralNotifications(req.user.sub);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('read_message_notifications/:sender_id')
+  async readMessageNotifications(@Request() req, @Param('sender_id') sender_id: number) {
+    return this.notificationService.readMessageNotifications(req.user.sub, sender_id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('unread')
+  async unread(@Request() req) {
+    return this.notificationService.unread(req.user.sub);
   }
 }

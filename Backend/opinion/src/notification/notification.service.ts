@@ -63,7 +63,8 @@ export class NotificationService {
   async userNotifications(user_id: number) {
     const user_notifications = await this.prisma.notifications.findMany({
       where: { 
-        recipient_user_id: user_id
+        recipient_user_id: user_id,
+        type: { not: 'Message' },
       },
       orderBy: { created_at: 'desc' },
       take: 100,
@@ -86,13 +87,48 @@ export class NotificationService {
     }));
   }
 
-  async readAllNotifications(user_id: number) {
-    return this.prisma.notifications.updateMany({
+  async readMessageNotifications(user_id: number, sender_id: number) {
+    await this.prisma.notifications.updateMany({
       where: {
         recipient_user_id: user_id,
+        sender_user_id: sender_id,
+        type: 'Message',
         is_read: false,
       },
       data: { is_read: true },
     });
+    const hasOther = await this.prisma.notifications.findFirst({
+      where: {
+        recipient_user_id: user_id,
+        type: 'Message',
+        is_read: false,
+      },
+    });
+    return { allRead: !hasOther };
+  }
+
+  async readGeneralNotifications(user_id: number) {
+    return this.prisma.notifications.updateMany({
+      where: {
+        recipient_user_id: user_id,
+        type: { not: 'Message' },
+        is_read: false,
+      },
+      data: { is_read: true },
+    });
+  }
+
+  async unread(user_id: number) {
+    const messagesUnread = await this.prisma.notifications.findFirst({
+      where: {
+        recipient_user_id: user_id,
+        type: 'Message',
+        is_read: false,
+      },
+      select: { notification_id: true }
+    });
+    return {
+      messages: messagesUnread ? 1 : 0,
+    };
   }
 }

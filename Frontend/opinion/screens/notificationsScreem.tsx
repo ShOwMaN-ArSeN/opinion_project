@@ -60,7 +60,7 @@ export function NotificationsScreen({ navigation }) {
       if (notificationsResponse.ok) { 
         const notificationsData = await notificationsResponse.json(); 
         setNotifications(notificationsData);
-        await fetch(`${BASE_URL}/notification/read_all_notifications`, {
+        await fetch(`${BASE_URL}/notification/read_general_notifications`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${accessToken}` }
         });

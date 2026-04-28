@@ -123,6 +123,29 @@ export function PrivateChatScreen({ navigation, route }) {
     }
   };
 
+  const read = async () => {
+    try {
+      const accessToken = await SecureStore.getItemAsync('access_token');
+      const senderId = displayUser?.user_id;
+      const readResponse = await fetch(`${BASE_URL}/notification/read_message_notifications/${senderId}`, {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (readResponse.ok) {
+        const readData = await readResponse.json(); 
+        DeviceEventEmitter.emit('update_message');
+        if (readData.allRead) {
+          DeviceEventEmitter.emit('read', { allRead: true });
+        } 
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const fetchMessages = async (chat_id) => {
     if (!chat_id) return;
     try {
@@ -172,6 +195,9 @@ export function PrivateChatScreen({ navigation, route }) {
   };
 
   useEffect(() => {
+    if (chat?.is_unread === true) {
+      read();
+    }
     const socket = getSocket();
     const handleNewMessage = (msg) => {
       setMessages((prev) => {
