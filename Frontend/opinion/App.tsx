@@ -15,12 +15,15 @@ import { UserProfileScreen } from './screens/userProfileScreen';
 import { VisitedProfileScreen } from './screens/visitedProfileScreen';
 import { ChatsScreen } from './screens/chatsScreen';
 import { LikedScreen } from './screens/likedScreen';
+import { NewPasswordScreen } from './screens/newPasswordScreen';
 import { SavedScreen } from './screens/savedScreen';
+import { ForgotPasswordScreen } from './screens/forgotPasswordScreen';
 import { ReplyScreen } from './screens/replyScreen';
 import { FollowingScreen } from './screens/followingScreen';
 import { PrivateChatScreen } from './screens/privateChatScreen';
 import { SettingsScreen } from './screens/settingsScreen';
 import { EditProfileScreen } from './screens/editProfileScreen';
+import { ConfirmResetScreen } from './screens/confirmResetScreen';
 import { NewMessageScreen } from './screens/newMessageScreen';
 import { SearchScreen } from './screens/searchScreen';
 import { NotificationsScreen } from './screens/notificationsScreem'
@@ -231,6 +234,9 @@ export default function App() {
           <Stack.Navigator id="mainStack" initialRouteName={userToken ? "bottom" : "signIn"} screenOptions={{headerShown: false}}>
             <Stack.Screen name="signIn" initialParams={{ setUserToken: setUserToken, setUserId: setUserId }} component={SignInScreen} options={{animation: 'slide_from_left', animationDuration: 700}} />
             <Stack.Screen name="signUp" component={SignUpScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="reset" component={ForgotPasswordScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="confirmReset" component={ConfirmResetScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
+            <Stack.Screen name="newPassword" component={NewPasswordScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="bottom" component={BottomStack} options={{animation: 'none'}}/>
             <Stack.Screen name="privateChat" initialParams={{ currentUserId: userId }} component={PrivateChatScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>
             <Stack.Screen name="settings" initialParams={{ setUserToken: setUserToken, setUserId: setUserId }} component={SettingsScreen} options={{animation: 'slide_from_right', animationDuration: 700}}/>

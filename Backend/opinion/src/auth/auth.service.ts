@@ -4,12 +4,35 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma.service';
 import { jwtConstants } from './constants';
+import * as nodemailer from 'nodemailer';
 
 @Injectable()
 export class AuthService {
-  constructor(private usersService: UsersService, private jwtService: JwtService, private readonly prisma:PrismaService) {}
+  private transporter: nodemailer.Transporter;
+  constructor(private usersService: UsersService, private jwtService: JwtService, private readonly prisma:PrismaService) {
+    this.transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: 'kpetrusov62@gmail.com',
+        pass: 'lnpvbkxzycqltjcp',
+      },
+    });
+  }
 
-  async signIn(email: string, pass: string, push_token?: string): Promise<{ access_token: string, refresh_token: string, user_id: number }> {
+  private async sendResetCode(email: string, code: string) {
+    try {
+      await this.transporter.sendMail({
+        from: 'Opinion',
+        to: email,
+        subject: 'Code to reset password',
+        html: `<p>Your code: ${code}. Code valid 10 min.</p>`,
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async signIn(email: string, pass: string, push_token: string): Promise<{ access_token: string, refresh_token: string, user_id: number }> {
     const user = await this.usersService.getUserByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Invalid email');
@@ -135,5 +158,67 @@ export class AuthService {
     return {
       access_token: new_access_token, refresh_token: new_refresh_token, user_id: validToken.user_id
     };
+  }
+
+  async resetCode(email: string) {
+    const user = await this.prisma.users.findUnique({ 
+      where: { email } 
+    });
+    if (!user) throw new NotFoundException('User with this email not found');
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    await this.prisma.password_resets.create({
+      data: { 
+        email, 
+        code, 
+        expires_at: expiresAt
+      }
+    });
+    await this.sendResetCode(email, code);
+    return { success: true };
+  }
+
+  async checkCode(code: string) {
+    const resetCode = await this.prisma.password_resets.findFirst({
+      where: { code },
+    });
+    if (!resetCode) {
+      throw new BadRequestException('Invalid code');
+    }
+    const isExpired = new Date() > resetCode.expires_at;
+    if (isExpired) {
+      throw new BadRequestException('Code has expired');
+    }
+    return { success: true, email: resetCode.email };
+  }
+
+  async resetPassword(email: string, pass: string, code: string){
+    const user = await this.usersService.getUserByEmail(email);
+    if (!user) {
+      throw new UnauthorizedException('Invalid email');
+    }
+    const resetCode = await this.prisma.password_resets.findFirst({
+      where: { code },
+    });
+    if (!resetCode) {
+      throw new BadRequestException('Invalid code');
+    }
+    const isExpired = new Date() > resetCode.expires_at;
+    if (isExpired) {
+      throw new BadRequestException('Code has expired');
+    }
+    const newpasswordHash = await bcrypt.hash(pass, 10);
+    return this.prisma.$transaction(async (tx) => {
+      const updatedUser = await tx.users.update({
+        where: { email: email },
+        data: {
+          password_hash: newpasswordHash,
+        },
+      });
+      await tx.password_resets.deleteMany({
+        where: { email: email },
+      });
+      return { success: true };
+    });
   }
 }

@@ -3,7 +3,9 @@
     "name": "opinion",
     "slug": "opinion",
     "version": "1.0.0",
-     "extra": {
+    "owner": "showmanarsen",
+    "scheme": "opinion", 
+    "extra": {
       "eas": {
         "projectId": "85e6eba6-f0b5-48ce-ad92-bc559336a015"
       }
@@ -24,7 +26,8 @@
         }
       ],
       "expo-secure-store",
-      "expo-video"
+      "expo-video",
+      "expo-web-browser"
     ]
   }
 }

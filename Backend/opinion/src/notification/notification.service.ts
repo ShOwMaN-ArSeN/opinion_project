@@ -8,7 +8,6 @@ export class NotificationService {
   constructor(private readonly prisma:PrismaService){}
 
   async pushNotification(user_id: number, push_enabled: boolean, push_token: string | null) {
-    console.log('Received:', { user_id, push_enabled, push_token });
     return this.prisma.$transaction(async (tx) => {
       await tx.notification_settings.updateMany({
         where: { notification_setting_user_id: user_id },

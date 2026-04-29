@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity, TextInput } from 'react-native';
+import { StyleSheet, Text, Image, View, KeyboardAvoidingView, ScrollView, Platform, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import { Padding } from '../components/padding';
 import { Input } from '../components/input';
 import { InputPassword } from '../components/inputPassword';
@@ -12,11 +12,12 @@ import { initiateSocketConnection } from '../shared/socket';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 
-export function SignInScreen({ navigation, route  }) {
+export function SignInScreen({ navigation, route }) {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [emailError, setEmailError] = useState(false);
   const [passError, setPassError] = useState(false);
+  const [serverError, setServerError] = useState('');
   const { setUserToken, setUserId } = route.params;
 
   async function permissions() {
@@ -68,14 +69,21 @@ export function SignInScreen({ navigation, route  }) {
           push_token: pushToken
         })
       });
+      const data = await res.json();
       if (res.ok) {
-        const data = await res.json();
         await SecureStore.setItemAsync("access_token", String(data.access_token));
         await SecureStore.setItemAsync("refresh_token", String(data.refresh_token));
         initiateSocketConnection(data.access_token);
         setUserId(data.user_id); 
         setUserToken(data.access_token);
         navigation.replace('bottom');
+      } else {
+        setServerError(data.message);
+        if (serverError.includes('email')) {
+          setEmailError(true);
+        } else if (serverError.includes('password')) {
+          setPassError(true);
+        }
       }
     } catch (error) {
       console.log(error);
@@ -83,64 +91,62 @@ export function SignInScreen({ navigation, route  }) {
   };
 
   return (
-    <View style={styles.container}>
-      <Padding />
-      <View style={styles.logo}>
-        <Image style={styles.logoImage} source={require('../assets/images/logo.png')}/>
-        <Text style={styles.logoText}>Opinion</Text>
-      </View>
-      <View style={styles.formEnter}>
-        <Input 
-          placeholder="Your Email"
-          keyboardAppearance="light"
-          value={email}
-          onChangeText={(text) => {
-            setEmail(text);
-            setEmailError(false);
-          }}
-          style={emailError && { borderColor: 'red', borderWidth: 2 }}
-        />
-        <InputPassword 
-          placeholder="Your Password"
-          keyboardAppearance="light"
-          value={pass}
-          onChangeText={(text) => {
-            setPass(text);
-            setPassError(false);
-          }}
-          style={passError && { borderColor: 'red', borderWidth: 2 }}
-        />
-      </View>
-      <View style={styles.formButton}>
-        <TouchableText title="Forgot password?" />
-        <ConfirmButton title='Sing In' onPress={signIn} />
-        <TouchableOpacity style={styles.signInGoogleButton} activeOpacity={1}>
-          <View style={styles.signInGoogleButtonContent}>
-            <Image source={require('../assets/images/google.png')} style={styles.signInGoogleIcon}/>
-            <Text style={styles.signInGoogleButtonText}>Sign In With Google</Text>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: Colors.white }}>
+      <ScrollView contentContainerStyle={styles.container} bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View style={{ width: '100%', alignItems: 'center' }}>
+            <Padding />
+            <View style={styles.logo}>
+              <Image style={styles.logoImage} source={require('../assets/images/logo.png')}/>
+              <Text style={styles.logoText}>Opinion</Text>
+            </View>
+            <View style={styles.formEnter}>
+              <Input 
+                placeholder="Your Email"
+                keyboardAppearance="light"
+                value={email}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  setEmailError(false);
+                }}
+                style={emailError && { borderColor: 'red', borderWidth: 2 }}
+              />
+              <InputPassword 
+                placeholder="Your Password"
+                keyboardAppearance="light"
+                value={pass}
+                onChangeText={(text) => {
+                  setPass(text);
+                  setPassError(false);
+                }}
+                style={passError && { borderColor: 'red', borderWidth: 2 }}
+              />
+            </View>
+            <View style={styles.formButton}>
+              <ConfirmButton title='Sing In' onPress={signIn} />
+              <TouchableText title="Don't have an account?" onPress={() => navigation.navigate('signUp')}/>
+              <TouchableText title="Forget password?" onPress={() => navigation.navigate('reset')}/>
+            </View> 
           </View>
-        </TouchableOpacity>
-        <TouchableText title="Don't have an account?" 
-          onPress={() => navigation.navigate('signUp')}
-        />
-      </View> 
-    </View>
+        </TouchableWithoutFeedback>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     paddingHorizontal: 30,
     backgroundColor: Colors.white,
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: 150,
+    paddingBottom: 10, 
   },
   logo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginBottom: 80,
+    marginBottom: 55,
   },
   logoImage: {
     width: 90,
@@ -161,29 +167,5 @@ const styles = StyleSheet.create({
     gap: 15,
     alignItems: 'center',
     width: '100%',
-  },
-  signInGoogleButton: {
-    backgroundColor: Colors.liteGray,
-    borderRadius: 12,
-    height: 60,
-    alignContent: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  signInGoogleButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signInGoogleIcon: {
-    width: 23,
-    height: 23,
-    marginRight: 7,
-  },
-  signInGoogleButtonText: {
-    fontSize: 18,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: 'openSansSemiBold',
   },
 });
