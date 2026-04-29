@@ -24,4 +24,19 @@ export class AuthController {
   refreshTokens(@Body('refresh_token') refresh_token: string) {
     return this.authService.refreshTokens(refresh_token);
   }
+
+  @Post('reset_code')
+  resetCode(@Body('email') email: string) {
+    return this.authService.resetCode(email);
+  }
+
+  @Post('check_code')
+  checkCode(@Body('code') code: string) {
+    return this.authService.checkCode(code);
+  }
+
+  @Post('reset_password')
+  resetPassword(@Body('email') email: string, @Body('pass') pass: string, @Body('code') code: string) {
+    return this.authService.resetPassword(email, pass, code);
+  }
 }

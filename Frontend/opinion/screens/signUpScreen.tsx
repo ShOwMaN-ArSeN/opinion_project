@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, Image, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, KeyboardAvoidingView, ScrollView, Platform, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import { Padding } from '../components/padding';
 import { Input } from '../components/input';
 import { InputPassword } from '../components/inputPassword';
-import { TouchableText } from '../components/touchableText';
 import { ConfirmButton } from '../components/confirmButton';
 import { Colors } from '../shared/tokens';
 import { BASE_URL } from '../shared/tokens';
@@ -72,85 +71,89 @@ export function SignUpScreen({ navigation }) {
   };
   
   return (
-    <View style={styles.container}>
+    <View style={styles.main}>
       <Padding />
-      <View style={styles.informationText}>
-        <Text style={styles.textOne}>Create your</Text>
-        <Text style={styles.textTwo}>account</Text>
-      </View>
-      <View style={styles.formEnter}>
-        <Input 
-          placeholder="Enter Name"
-          keyboardAppearance="light"
-          value={name}
-          onChangeText={(text) => {
-            setName(text);
-            setNameError(false);
-          }}
-          style={nameError && { borderColor: 'red', borderWidth: 2 }}
-        />
-        <Input 
-          placeholder="Enter Email"
-          keyboardAppearance="light"
-          value={email}
-          onChangeText={(text) => {
-            setEmail(text);
-            setEmailError(false);
-          }}
-          style={emailError && { borderColor: 'red', borderWidth: 2 }}
-        />
-        <InputPassword 
-          placeholder="Enter Password"
-          keyboardAppearance="light"
-          value={pass}
-           onChangeText={(text) => {
-            setPass(text);
-            setPassError(false);
-          }}
-          style={passError && { borderColor: 'red', borderWidth: 2 }}
-        />
-        <InputPassword 
-          placeholder="Confirm Password"
-          keyboardAppearance="light"
-          value={confirmPass}
-           onChangeText={(text) => {
-            setConfirmPass(text);
-            setConfPassError(false);
-          }}
-          style={confPassError && { borderColor: 'red', borderWidth: 2 }}
-        />
-      </View>
-      <View style={styles.formButton}>
-        <ConfirmButton title='Sing Up' onPress={signUp}/>
-        <TouchableOpacity style={styles.signUpGoogleButton} activeOpacity={1}>
-          <View style={styles.signUpGoogleButtonContent}>
-            <Image source={require('../assets/images/google.png')} style={styles.signUpGoogleIcon}/>
-            <Text style={styles.signUpGoogleButtonText}>Sign Up With Google</Text>
-          </View>
-        </TouchableOpacity>
-        <View style={styles.haveAccount}>
-          <Text style={styles.haveAccountText}>Already have an account?</Text>
-          <TouchableOpacity activeOpacity={1} onPress={() => navigation.replace('signIn')}>
-            <Text style={styles.touchableSignInText}>Sign In</Text>
-          </TouchableOpacity>
-        </View>
-      </View> 
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: Colors.white }}>
+        <ScrollView contentContainerStyle={styles.container} bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={{ width: '100%', alignItems: 'center' }}>
+              <View style={styles.informationText}>
+                <Text style={styles.textOne}>Create your</Text>
+                <Text style={styles.textTwo}>account</Text>
+              </View>
+              <View style={styles.formEnter}>
+                <Input 
+                  placeholder="Enter Name"
+                  keyboardAppearance="light"
+                  value={name}
+                  onChangeText={(text) => {
+                    setName(text);
+                    setNameError(false);
+                  }}
+                  style={nameError && { borderColor: 'red', borderWidth: 2 }}
+                />
+                <Input 
+                  placeholder="Enter Email"
+                  keyboardAppearance="light"
+                  value={email}
+                  onChangeText={(text) => {
+                    setEmail(text);
+                    setEmailError(false);
+                  }}
+                  style={emailError && { borderColor: 'red', borderWidth: 2 }}
+                />
+                <InputPassword 
+                  placeholder="Enter Password"
+                  keyboardAppearance="light"
+                  value={pass}
+                  onChangeText={(text) => {
+                    setPass(text);
+                    setPassError(false);
+                  }}
+                  style={passError && { borderColor: 'red', borderWidth: 2 }}
+                />
+                <InputPassword 
+                  placeholder="Confirm Password"
+                  keyboardAppearance="light"
+                  value={confirmPass}
+                  onChangeText={(text) => {
+                    setConfirmPass(text);
+                    setConfPassError(false);
+                  }}
+                  style={confPassError && { borderColor: 'red', borderWidth: 2 }}
+                />
+              </View>
+              <View style={styles.formButton}>
+                <ConfirmButton title='Sing Up' onPress={signUp}/>
+                <View style={styles.haveAccount}>
+                  <Text style={styles.haveAccountText}>Already have an account?</Text>
+                  <TouchableOpacity activeOpacity={1} onPress={() => navigation.replace('signIn')}>
+                    <Text style={styles.touchableSignInText}>Sign In</Text>
+                  </TouchableOpacity>
+                </View>
+              </View> 
+            </View>
+          </TouchableWithoutFeedback>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  main: {
     flex: 1,
+  },
+  container: {
     paddingHorizontal: 30,
-    backgroundColor: Colors.white,
     alignItems: 'center',
+    paddingBottom: 10,
   },
   informationText: {
     flexDirection: 'column',
     alignItems: 'center',
     marginBottom: 30,
-    marginTop: 20,
+    marginTop: 30,
   },
   textOne: {
     fontSize: 50,
@@ -172,30 +175,6 @@ const styles = StyleSheet.create({
     gap: 15,
     alignItems: 'center',
     width: '100%',
-  },
-  signUpGoogleButton: {
-    backgroundColor: Colors.liteGray,
-    borderRadius: 12,
-    height: 60,
-    alignContent: 'center',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  signUpGoogleButtonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signUpGoogleIcon: {
-    width: 23,
-    height: 23,
-    marginRight: 7,
-  },
-  signUpGoogleButtonText: {
-    fontSize: 18,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: 'openSansSemiBold',
   },
   haveAccount: {
     flexDirection: 'row',
