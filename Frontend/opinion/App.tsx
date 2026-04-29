@@ -46,6 +46,7 @@ import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from './shared/tokens';
 import { initiateSocketConnection } from './shared/socket';
 import { disconnectSocket } from './shared/socket';
+import { getSocket } from './shared/socket';
 
 const originalWarn = console.warn;
 console.warn = (...args) => {
@@ -106,12 +107,18 @@ function CustomTabBar({ state, navigation }) {
 
   useEffect(() => {
     unread();
+    const socket = getSocket();
+    const updateUnread = () => unread();
+    socket.on('newMessage', updateUnread);
     const updateUnreadSubscription = DeviceEventEmitter.addListener('read', (data) => {
       if (data.allRead) {
         setUnreadCounts(prev => ({ ...prev, messages: 0 }));
       }
     });
-    return () => updateUnreadSubscription.remove();
+    return () => {
+      socket.off('newMessage', updateUnread);
+      updateUnreadSubscription.remove();
+    }
   }, []);
 
   return (

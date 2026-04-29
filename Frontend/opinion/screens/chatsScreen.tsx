@@ -7,6 +7,7 @@ import { BASE_URL } from '../shared/tokens';
 import { Chat } from '../components/chat';
 import { ChatsBaner } from '../components/chatsBaner';
 import { Padding } from '../components/padding';
+import { getSocket } from '../shared/socket';
 
 export function ChatsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -40,6 +41,14 @@ export function ChatsScreen({ navigation }) {
 
   useEffect(() => {
     fetchChats();
+    const socket = getSocket();
+  
+    const globalNewMessage = () => {
+      fetchChats();
+    };
+
+    socket.on('newMessage', globalNewMessage);
+    socket.on('messageDeleted', globalNewMessage);
     const updateMessageSubscription = DeviceEventEmitter.addListener('update_message', () => {
       fetchChats();
     });
@@ -47,6 +56,8 @@ export function ChatsScreen({ navigation }) {
       fetchChats();
     });
     return () => {
+      socket.off('newMessage', globalNewMessage);
+      socket.off('messageDeleted', globalNewMessage);
       blockSubscription.remove();
       updateMessageSubscription.remove();
     };

@@ -5,7 +5,6 @@ import * as Haptics from 'expo-haptics';
 import * as SecureStore from 'expo-secure-store';
 
 export function Chat({ navigation, chat }) {
-
   const deleteChat = async (chat_id) => {
     try {
       const accessToken = await SecureStore.getItemAsync('access_token');
@@ -20,7 +19,6 @@ export function Chat({ navigation, chat }) {
       console.error(error);
     }
   };
-
   const confirmDeleteChat = (chat_id) => {
     Keyboard.dismiss();
     if (Platform.OS === 'ios') {
