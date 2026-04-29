@@ -17,7 +17,7 @@ import Heart from '../assets/images/heart';
 import HeartRed from '../assets/images/heartRed';
 import Unrepost from '../assets/images/unrepost';
 
-const PostMediaItem = ({ media, isSingle  }) => {
+const PostMediaItem = ({ media, isSingle }) => {
   const uri = `${BASE_URL}${media.media_url}`;
 
   const getMediaSize = () => {
@@ -110,7 +110,6 @@ export function PrivateChatScreen({ navigation, route }) {
       const refreshChatResponse = await fetch(`${BASE_URL}/users/user_chats`, {
         headers: { 'Authorization': `Bearer ${accessToken}`}
       });
-      
       if (refreshChatResponse.ok) {
         const allChats = await refreshChatResponse.json();
         const updatedChatState = allChats.find(c => c.chat_id === chat.chat_id);
@@ -210,7 +209,6 @@ export function PrivateChatScreen({ navigation, route }) {
     socket.on('messageDeleted', (data) => {
       setMessages((prev) => prev.filter(msg => msg.message_id.toString() !== data.message_id.toString()));
       DeviceEventEmitter.emit('update_message');
-      
     });
     if (chatId) {
       fetchMessages(chatId);
