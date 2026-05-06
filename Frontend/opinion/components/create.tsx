@@ -215,6 +215,7 @@ export function Create({ visible, onClose }) {
               <ScrollView 
                 showsVerticalScrollIndicator={true} 
                 ref={scrollRef}
+                keyboardShouldPersistTaps="handled"
               >
                 <ScrollView 
                   horizontal 
