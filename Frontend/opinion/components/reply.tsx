@@ -219,6 +219,7 @@ export function Reply({ visible, onClose, post }) {
               <ScrollView 
                 showsVerticalScrollIndicator={true} 
                 ref={scrollRef}
+                keyboardShouldPersistTaps="handled"
               >
                 <ScrollView 
                   horizontal 
