@@ -17,7 +17,7 @@ export function SignInScreen({ navigation, route }) {
   const [pass, setPass] = useState('');
   const [emailError, setEmailError] = useState(false);
   const [passError, setPassError] = useState(false);
-  const [serverError, setServerError] = useState('');
+  const [invalidError, setInvalidError] = useState(false);
   const { setUserToken, setUserId } = route.params;
 
   async function permissions() {
@@ -47,6 +47,7 @@ export function SignInScreen({ navigation, route }) {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     setEmailError(false);
     setPassError(false);
+    setInvalidError(false);
     let isValid = true;
     if (!email.trim() || !emailRegex.test(email)) {
       setEmailError(true);
@@ -78,11 +79,8 @@ export function SignInScreen({ navigation, route }) {
         setUserToken(data.access_token);
         navigation.replace('bottom');
       } else {
-        setServerError(data.message);
-        if (serverError.includes('email')) {
-          setEmailError(true);
-        } else if (serverError.includes('password')) {
-          setPassError(true);
+        if (res.status === 401) {
+          setInvalidError(true);
         }
       }
     } catch (error) {
@@ -101,26 +99,34 @@ export function SignInScreen({ navigation, route }) {
               <Text style={styles.logoText}>Opinion</Text>
             </View>
             <View style={styles.formEnter}>
-              <Input 
-                placeholder="Your Email"
-                keyboardAppearance="light"
-                value={email}
-                onChangeText={(text) => {
-                  setEmail(text);
-                  setEmailError(false);
-                }}
-                style={emailError && { borderColor: 'red', borderWidth: 2 }}
-              />
-              <InputPassword 
-                placeholder="Your Password"
-                keyboardAppearance="light"
-                value={pass}
-                onChangeText={(text) => {
-                  setPass(text);
-                  setPassError(false);
-                }}
-                style={passError && { borderColor: 'red', borderWidth: 2 }}
-              />
+              <View style={styles.inputWrapper}>
+                <Input 
+                  placeholder="Your Email"
+                  keyboardAppearance="light"
+                  value={email}
+                  onChangeText={(text) => {
+                    setEmail(text);
+                    setEmailError(false);
+                  }}
+                  style={(emailError || invalidError) && styles.inputError}
+                />
+                {emailError && <Text style={styles.errorText}>Email is required and must be valid.</Text>}
+                {invalidError && <Text style={styles.errorText}>Invalid email or password.</Text>}
+              </View>
+              <View style={styles.inputWrapper}>
+                <InputPassword 
+                  placeholder="Your Password"
+                  keyboardAppearance="light"
+                  value={pass}
+                  onChangeText={(text) => {
+                    setPass(text);
+                    setPassError(false);
+                  }}
+                  style={(passError || invalidError) && styles.inputError}
+                />
+                {passError && <Text style={styles.errorText}>Password is required.</Text>}
+                {invalidError && <Text style={styles.errorText}>Invalid email or password.</Text>}
+              </View>
             </View>
             <View style={styles.formButton}>
               <ConfirmButton title='Sing In' onPress={signIn} />
@@ -135,6 +141,22 @@ export function SignInScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  inputWrapper: {
+    width: '100%',
+    alignItems: 'flex-start',
+  },
+  inputError: {
+    borderColor: 'red',
+    borderWidth: 2,
+  },
+  errorText: {
+    fontSize: 11,
+    marginTop: 3,
+    marginLeft: 5,
+    letterSpacing: 0.5,
+    fontFamily: 'openSansSemiBold',
+    color: 'red',
+  },
   container: {
     paddingHorizontal: 30,
     backgroundColor: Colors.white,

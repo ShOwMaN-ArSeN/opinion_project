@@ -1761,9 +1761,6 @@ export class UsersService {
     return blockedUsers;
   }
 
-  
-
-
   async getUserByEmail(email: string) {
     const user = await this.prisma.users.findUnique({
       where: { email }

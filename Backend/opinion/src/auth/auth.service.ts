@@ -33,13 +33,12 @@ export class AuthService {
   }
 
   async signIn(email: string, pass: string, push_token: string): Promise<{ access_token: string, refresh_token: string, user_id: number }> {
-    const user = await this.usersService.getUserByEmail(email);
-    if (!user) {
-      throw new UnauthorizedException('Invalid email');
-    }
-    const isPasswordValid = await bcrypt.compare(pass, user.password_hash);
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid password');
+    const user = await this.prisma.users.findUnique({
+      where: { email },
+      select: { user_id: true, email: true, password_hash: true } 
+    });
+    if (!user || !(await bcrypt.compare(pass, user.password_hash))) {
+      throw new UnauthorizedException('Invalid email or password');
     }
     const payload = { sub: user.user_id, email: user.email };
     const access_token = await this.jwtService.signAsync(payload);
@@ -74,13 +73,17 @@ export class AuthService {
 
   async signUp(name: string, email: string, pass: string){
     const isEmailValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!isEmailValid) {
+    if (!isEmailValid.test(email)) {
       throw new BadRequestException('Invalid email');
     }
-    const user = await this.usersService.getUserByEmail(email);
-    if (user) {
+    const existingUser = await this.prisma.users.findUnique({
+      where: { email },
+      select: { user_id: true } 
+    });
+    if (existingUser) {
       throw new ConflictException('User with this email already exists');
     }
+
     const randomUsername = email.split('@')[0] + Math.floor(Math.random() * 10000);
     const passwordHash = await bcrypt.hash(pass, 10);
     return this.prisma.$transaction(async (tx) => {
@@ -110,7 +113,7 @@ export class AuthService {
     const tokens = await this.prisma.refresh_tokens.findMany();
     for (const token of tokens) {
       if (await bcrypt.compare(refresh_token, token.token_hash)) {
-        await this.prisma.refresh_tokens.delete({
+        await this.prisma.refresh_tokens.deleteMany({
           where: { refresh_token_id: token.refresh_token_id }
         });
         return { message: 'Log out' };
