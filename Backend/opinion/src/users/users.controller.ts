@@ -314,15 +314,6 @@ export class UsersController {
     return this.usersService.blocks(req.user.sub);
   }
 
-
-
-  
-
-  @Post('user_by_email')
-  async getUserByEmail(@Body('email') email: string) {
-    return this.usersService.getUserByEmail(email);
-  }
-
   @Post('create_user')
   async createUser(@Body('name') name: string, @Body('user_name') user_name: string, @Body('email') email: string, @Body('password_hash') password_hash: string) {
     return this.usersService.createUser(name, user_name, email, password_hash);
