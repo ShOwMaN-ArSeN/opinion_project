@@ -6,10 +6,12 @@ import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
 import Back from '../assets/images/back';
 import { VisitedUser } from '../components/visitedUser';
+import { useTranslation } from 'react-i18next';
 
 export function BlockUsersScreen({ navigation }) {
   const [blocks, setBlocks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { t } = useTranslation();
 
   const fetchBlocks = async () => {
     try {
@@ -39,7 +41,7 @@ export function BlockUsersScreen({ navigation }) {
         <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
           <Back />
         </TouchableOpacity>
-        <Text style={styles.headerText}>Block users</Text>
+        <Text style={styles.headerText}>{t('blocks')}</Text>
       </View>
       <View style={styles.line}/>
       <View style={styles.list}/>
@@ -57,7 +59,7 @@ export function BlockUsersScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyText}>No block users yet</Text>
+              <Text style={styles.emptyText}>{t('no_block_yet')}</Text>
             </View>
           }
         />

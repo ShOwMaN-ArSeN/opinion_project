@@ -7,6 +7,7 @@ import { Padding } from '../components/padding';
 import Back from '../assets/images/back';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { useTranslation } from 'react-i18next';
 
 export function NotificationsOptionsScreen({ navigation }) {
   const [isPushOn, setIsPushOn] = useState(null);
@@ -18,6 +19,7 @@ export function NotificationsOptionsScreen({ navigation }) {
   const [newFollower, setNewFollower] = useState(null);
   const [newFollowRequest, setNewFollowRequest] = useState(null);
   const [isChanged, setIsChanged] = useState(false);
+  const { t } = useTranslation();
 
   async function permissions() {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
@@ -160,14 +162,14 @@ export function NotificationsOptionsScreen({ navigation }) {
         <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
           <Back />
         </TouchableOpacity>
-        <Text style={styles.headerText}>Notifications</Text>
+        <Text style={styles.headerText}>{t('notificationsng')}</Text>
       </View>
       <View style={styles.line}/>
       <ScrollView
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.optionTopText}>Push notifications</Text>
+        <Text style={styles.optionTopText}>{t('push')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>{isPushOn ? 'On' : 'Off'}</Text>
           <Switch
@@ -179,7 +181,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         </View>
         <View style={styles.lineSeparator}/>
 
-        <Text style={styles.optionTopText}>Likes</Text>
+        <Text style={styles.optionTopText}>{t('like')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>On</Text>
           <RadioOption 
@@ -196,7 +198,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         </View>
         <View style={styles.lineSeparator}/>
 
-        <Text style={styles.optionTopText}>Shares</Text>
+        <Text style={styles.optionTopText}>{t('share')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>On</Text>
           <RadioOption 
@@ -213,7 +215,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         </View>
         <View style={styles.lineSeparator}/>
 
-        <Text style={styles.optionTopText}>Reposts</Text>
+        <Text style={styles.optionTopText}>{t('repost')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>On</Text>
           <RadioOption 
@@ -230,7 +232,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         </View>
         <View style={styles.lineSeparator}/>
 
-        <Text style={styles.optionTopText}>Replies</Text>
+        <Text style={styles.optionTopText}>{t('replies')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>On</Text>
           <RadioOption 
@@ -247,7 +249,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         </View>
         <View style={styles.lineSeparator}/>
 
-        <Text style={styles.optionTopText}>Message</Text>
+        <Text style={styles.optionTopText}>{t('message')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>On</Text>
           <RadioOption 
@@ -264,7 +266,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         </View>
         <View style={styles.lineSeparator}/>
 
-        <Text style={styles.optionTopText}>New follower</Text>
+        <Text style={styles.optionTopText}>{t('newFollower')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>On</Text>
           <RadioOption 
@@ -281,7 +283,7 @@ export function NotificationsOptionsScreen({ navigation }) {
         </View>
         <View style={styles.lineSeparator}/>
 
-        <Text style={styles.optionTopText}>New follow request</Text>
+        <Text style={styles.optionTopText}>{t('newFollowRequest')}</Text>
         <View style={styles.optionRow}>
           <Text style={styles.optionText}>On</Text>
           <RadioOption 

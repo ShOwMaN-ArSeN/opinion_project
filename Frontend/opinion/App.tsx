@@ -47,6 +47,7 @@ import { BASE_URL } from './shared/tokens';
 import { initiateSocketConnection } from './shared/socket';
 import { disconnectSocket } from './shared/socket';
 import { getSocket } from './shared/socket';
+import './shared/i18n';
 
 const originalWarn = console.warn;
 console.warn = (...args) => {

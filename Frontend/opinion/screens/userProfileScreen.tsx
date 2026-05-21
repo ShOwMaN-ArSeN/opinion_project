@@ -12,10 +12,12 @@ import { UserPost } from '../components/userPost';
 import { Post } from '../components/post';
 import { UserReply } from '../components/userReply';
 import QRCode from 'react-native-qrcode-svg';
+import { useTranslation } from 'react-i18next';
 import { Tabs, MaterialTabBar, MaterialTabItem  } from 'react-native-collapsible-tab-view';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export function UserProfileScreen({ navigation }) {
+  const { t } = useTranslation();
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [replies, setReplies] = useState([]);
