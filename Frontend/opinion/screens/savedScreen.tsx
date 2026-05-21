@@ -5,11 +5,13 @@ import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import { Colors } from '../shared/tokens';
 import { Padding } from '../components/padding';
-import Back from '../assets/images/back'
+import Back from '../assets/images/back';
+import { useTranslation } from 'react-i18next';
 
 export function SavedScreen({ navigation }) {
   const [posts, setPosts] = useState([]);
-  const [isLoading, setIsLoading] = useState(true); 
+  const [isLoading, setIsLoading] = useState(true);
+  const { t } = useTranslation();
 
   const fetchSaved = async () => {
     try {
@@ -99,7 +101,7 @@ export function SavedScreen({ navigation }) {
         <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
           <Back />
         </TouchableOpacity>
-        <Text style={styles.headerText}>Saved</Text>
+        <Text style={styles.headerText}>{t('saved')}</Text>
       </View>
       <View style={styles.line}/>
       {isLoading ? (
@@ -117,7 +119,7 @@ export function SavedScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyText}>No saved yet</Text>
+              <Text style={styles.emptyText}>{t('no_saved_yet')}</Text>
             </View>
           }
         />

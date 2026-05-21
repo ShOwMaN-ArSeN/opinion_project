@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Image, Alert } from 'react-native';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Padding } from '../components/padding';
@@ -8,18 +8,28 @@ import Heart from '../assets/images/heart';
 import Back from '../assets/images/back';
 import Go from '../assets/images/go';
 import Bell from '../assets/images/bell';
+import Lng from '../assets/images/lng';
 import BlockProfile from '../assets/images/blockProfile';
 import Bookmark from '../assets/images/bookmark';
 import UserBox from '../assets/images/userBox';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../shared/tokens';
 import { disconnectSocket } from '../shared/socket';
+import { useTranslation } from 'react-i18next';
 
 export function SettingsScreen({ navigation, route }) {
+  const { t, i18n } = useTranslation();
   const snapPointsAbout = useMemo(() => ['38%'], []);
   const bottomSheetAboutRef = useRef<BottomSheetModal>(null);
   const { profile } = route.params;
   const { setUserId, setUserToken } = route.params;
+  const [currentLng, setCurrentLng] = useState('');
+
+  const changeLng = async (lng) => {
+    await i18n.changeLanguage(lng);
+    await SecureStore.setItemAsync('user_language', lng);
+    setCurrentLng(lng)
+  };
 
   const renderBackdrop = useCallback((props) => (
     <BottomSheetBackdrop 
@@ -95,6 +105,16 @@ export function SettingsScreen({ navigation, route }) {
     bottomSheetAboutRef.current.present();
   }
 
+  useEffect(() => {
+    const loadSavedLanguage = async () => {
+      const savedLanguage = await SecureStore.getItemAsync('user_language');
+      if (savedLanguage) {
+        setCurrentLng(savedLanguage);
+      }
+    };
+    loadSavedLanguage();
+  }, []);
+
   return (
     <View style={styles.container}>
       <Padding />
@@ -102,35 +122,35 @@ export function SettingsScreen({ navigation, route }) {
         <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
           <Back />
         </TouchableOpacity>
-        <Text style={styles.headerText}>Settings</Text>
+        <Text style={styles.headerText}>{t('settings')}</Text>
       </View>
       <View style={styles.line}/>
       <View style={styles.content}>
         <TouchableOpacity style={styles.iconSetting} onPress={aboutProfileClick} activeOpacity={1}>
           <UserBox />
-          <Text style={styles.settingText}>About profile</Text>
+          <Text style={styles.settingText}>{t('about_profile')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('liked')}} activeOpacity={1}>
           <Heart width={29} height={29}/>
-          <Text style={styles.settingText}>Liked</Text>
+          <Text style={styles.settingText}>{t('liked')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('saved')}} activeOpacity={1}>
           <Bookmark width={29} height={29}/>
-          <Text style={styles.settingText}>Saved</Text>
+          <Text style={styles.settingText}>{t('saved')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('notificationsOptions')}} activeOpacity={1}>
           <Bell />
-          <Text style={styles.settingText}>Notifications</Text>
+          <Text style={styles.settingText}>{t('notificationsng')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => {navigation.navigate('blocks')}} activeOpacity={1}>
           <BlockProfile width={29} height={29}/>
-          <Text style={styles.settingText}>Block</Text>
+          <Text style={styles.settingText}>{t('blocks')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={() => navigation.navigate('editProfile', {profile})} activeOpacity={1}>
           <View style={styles.privacy}>
             <View style={styles.privacyIconBlock}>
               <Lock />
-              <Text style={styles.settingText}>Privacy</Text>
+              <Text style={styles.settingText}>{t('privacy')}</Text>
             </View>
             <View style={styles.privacyTextBlock}>
               <Text style={styles.privacyText}>{route.params.profile.is_private ? 'Private' : 'Public'}</Text>
@@ -138,12 +158,28 @@ export function SettingsScreen({ navigation, route }) {
             </View>
           </View>
         </TouchableOpacity>
+
+        <View style={styles.iconSettingLng}>
+          <View style={styles.iconSetting}>
+            <Lng width={29} height={29}/>
+            <Text style={styles.settingText}>{t('lng')}</Text>
+          </View>
+          <View style={styles.lngButton}>
+            <TouchableOpacity style={styles.lng} onPress={() => {changeLng('ru')}} activeOpacity={1}>
+              <Text style={[styles.settingText, currentLng === 'ru' ? styles.settingText : styles.privacyText]}>Rus</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.lng} onPress={() => {changeLng('en')}} activeOpacity={1}>
+              <Text style={[styles.settingText, currentLng === 'en' ? styles.settingText : styles.privacyText]}>Eng</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
         <View style={styles.line}/>
         <TouchableOpacity style={styles.iconSetting} onPress={confirmDeleteAccount} activeOpacity={1}>
-          <Text style={styles.settingBottomtText}>Delete account</Text>
+          <Text style={styles.settingBottomtText}>{t('delete_account')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconSetting} onPress={logOut} activeOpacity={1}>
-          <Text style={styles.settingBottomtText}>Log out</Text>
+          <Text style={styles.settingBottomtText}>{t('log_out')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -156,23 +192,23 @@ export function SettingsScreen({ navigation, route }) {
         backgroundStyle={styles.sheetBackground}
       >
         <BottomSheetView style={styles.bottomContent}>
-          <Text style={styles.bottomContentText}>About profile</Text>
+          <Text style={styles.bottomContentText}>{t('about_profile')}</Text>
           <View style={styles.bottomContentBlock}>
             <View style={styles.bottomContentFieldAvatar}>
               <View>
-                <Text style={styles.bottomContentBlockTextHeader}>Name</Text>
+                <Text style={styles.bottomContentBlockTextHeader}>{t('name')}</Text>
                 <Text style={styles.bottomContentBlockText}>{route.params.profile.name} ({route.params.profile.user_name})</Text>
               </View>
               <Image source={{uri: `${BASE_URL}${route.params.profile.avatar_url}`}} style={styles.avatar}/>
             </View>
             <View style={styles.bottomContentField}>
-              <Text style={styles.bottomContentBlockTextHeader}>Joined</Text>
+              <Text style={styles.bottomContentBlockTextHeader}>{t('joined')}</Text>
               <Text style={styles.timestamp}>
                 {new Date(route.params.profile.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
               </Text>
             </View>
             <View style={styles.bottomContentField}>
-              <Text style={styles.bottomContentBlockTextHeader}>Based in</Text>
+              <Text style={styles.bottomContentBlockTextHeader}>{t('based_in')}</Text>
               <Text style={styles.bottomContentBlockText}>{route.params.profile.based_in}</Text>
             </View>
           </View>
@@ -183,6 +219,20 @@ export function SettingsScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  iconSettingLng: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  lngButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  lng: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingRight: 9,
+  },
   timestamp: {
     fontSize: 15,
     fontFamily: 'openSansMedium',

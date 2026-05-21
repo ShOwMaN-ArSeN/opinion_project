@@ -5,9 +5,11 @@ import { Post } from '../components/post';
 import { BASE_URL } from '../shared/tokens';
 import * as SecureStore from 'expo-secure-store';
 import { Padding } from '../components/padding';
-import Back from '../assets/images/back'
+import { useTranslation } from 'react-i18next';
+import Back from '../assets/images/back';
 
 export function LikedScreen({ navigation }) {
+  const { t } = useTranslation();
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true); 
 
@@ -99,7 +101,7 @@ export function LikedScreen({ navigation }) {
         <TouchableOpacity style={styles.headerIconBack} onPress={() => {navigation.goBack()}} activeOpacity={1}>
           <Back />
         </TouchableOpacity>
-        <Text style={styles.headerText}>Liked</Text>
+        <Text style={styles.headerText}>{t('liked')}</Text>
       </View>
       <View style={styles.line}/>
       {isLoading ? (
@@ -117,7 +119,7 @@ export function LikedScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Text style={styles.emptyText}>No liked yet</Text>
+              <Text style={styles.emptyText}>{t('no_liked_yet')}</Text>
             </View>
           }
         />

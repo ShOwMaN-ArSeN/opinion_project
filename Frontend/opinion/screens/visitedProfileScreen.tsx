@@ -11,9 +11,11 @@ import { Post } from '../components/post';
 import Back from '../assets/images/back';
 import UserBox from '../assets/images/userBox';
 import { VisitedUserReply } from '../components/visitedUserReply';
+import { useTranslation } from 'react-i18next';
 import { BottomSheetView, BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export function VisitedProfileScreen({ navigation, route }) {
+  const { t } = useTranslation();
   const snapPointsAbout = useMemo(() => ['38%'], []);
   const bottomSheetAdoutRef = useRef<BottomSheetModal>(null);
   const snapPointsBlock = useMemo(() => ['51%'], []);
@@ -566,23 +568,23 @@ export function VisitedProfileScreen({ navigation, route }) {
         backgroundStyle={styles.sheetBackground}
       >
         <BottomSheetView style={styles.bottomContent}>
-          <Text style={styles.bottomContentText}>About profile</Text>
+          <Text style={styles.bottomContentText}>{t('about_profile')}</Text>
           <View style={styles.bottomContentBlock}>
             <View style={styles.bottomContentFieldAvatar}>
               <View>
-                <Text style={styles.bottomContentBlockTextHeader}>Name</Text>
+                <Text style={styles.bottomContentBlockTextHeader}>{t('name')}</Text>
                 <Text style={styles.bottomContentBlockText}>{profile?.name} ({profile?.user_name})</Text>
               </View>
               <Image source={{uri: `${BASE_URL}${profile?.avatar_url}`}} style={styles.avatar}/>
             </View>
             <View style={styles.bottomContentField}>
-              <Text style={styles.bottomContentBlockTextHeader}>Joined</Text>
+              <Text style={styles.bottomContentBlockTextHeader}>{t('joined')}</Text>
               <Text style={styles.timestamp}>
                 {new Date(profile?.created_at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'})}
               </Text>
             </View>
             <View style={styles.bottomContentField}>
-              <Text style={styles.bottomContentBlockTextHeader}>Based in</Text>
+              <Text style={styles.bottomContentBlockTextHeader}>{t('based_in')}</Text>
               <Text style={styles.bottomContentBlockText}>{profile?.based_in}</Text>
             </View>
           </View>
