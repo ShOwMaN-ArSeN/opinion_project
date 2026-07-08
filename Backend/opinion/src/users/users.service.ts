@@ -84,7 +84,6 @@ export class UsersService {
       where: {
         AND: [
           { parent_id: null },
-          // { root_id: null },
           { author_id: user_id } 
       ]},
       include: {
@@ -260,7 +259,6 @@ export class UsersService {
           following_count: { increment: 1 }
         }
       });
-
       return { 'accept': true };
     });
   }
@@ -270,7 +268,6 @@ export class UsersService {
       data: {
         author_id: user_id,
         parent_id: null,
-        // root_id: null,
         content: content,
       }
     });

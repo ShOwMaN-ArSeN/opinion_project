@@ -29,6 +29,8 @@ export const text = {
       newFollower: "Новый подписчик",
       newFollowRequest: "Новый запрос на подписку",
       push: "Пуш уведомления",
+      public: "Публичный",
+      private: "Приватный",
     }
   },
   en: {
@@ -57,6 +59,8 @@ export const text = {
       newFollower: "New follower",
       newFollowRequest: "New follow request",
       push: "Push notifications",
+      public: "Public",
+      private: "Private",
     }
   }
 };
