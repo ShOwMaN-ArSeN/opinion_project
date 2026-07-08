@@ -42,7 +42,7 @@ const MediaItem = ({ media, photoMedia, setImageIndex, setVisible }) => {
   const player = useVideoPlayer(uri, (player) => {
     player.loop = true;
     player.muted = true;
-    player.pause();
+    player.play();
   });
 
   if (media.media_type === 'video') {

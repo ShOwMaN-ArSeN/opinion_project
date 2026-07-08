@@ -153,7 +153,7 @@ export function SettingsScreen({ navigation, route }) {
               <Text style={styles.settingText}>{t('privacy')}</Text>
             </View>
             <View style={styles.privacyTextBlock}>
-              <Text style={styles.privacyText}>{route.params.profile.is_private ? 'Private' : 'Public'}</Text>
+              <Text style={styles.privacyText}>{route.params.profile.is_private ? t('private') : t('public')}</Text>
               <Go />
             </View>
           </View>
